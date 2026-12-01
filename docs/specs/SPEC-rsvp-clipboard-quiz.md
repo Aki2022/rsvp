@@ -2,7 +2,7 @@
 id: SPEC-rsvp-clipboard-quiz
 status: active
 created_at: 2026-10-01
-updated_at: 2026-10-06
+updated_at: 2026-10-24
 related_guides:
   - GUIDE-rsvp-clipboard
 affected_workstreams: []

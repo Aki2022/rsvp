@@ -6,7 +6,7 @@ workstream: none
 priority: medium
 due: none
 created_at: 2026-09-27
-updated_at: 2026-09-28
+updated_at: 2026-10-24
 branch: ISSUE-20260927-rsvp-japanese-light-chunking
 pr: ""
 related_specs: []

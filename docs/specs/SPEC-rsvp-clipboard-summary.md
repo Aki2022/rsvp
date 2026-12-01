@@ -2,7 +2,7 @@
 id: SPEC-rsvp-clipboard-summary
 status: active
 created_at: 2026-09-29
-updated_at: 2026-10-01
+updated_at: 2026-10-24
 related_guides:
   - GUIDE-rsvp-clipboard
 affected_workstreams: []
