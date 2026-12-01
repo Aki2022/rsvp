@@ -35,6 +35,7 @@ Read this file first. Do not scan all docs unless needed. Read the active workst
 - [ADR-20260930-rsvp-launch-reader-app-bundle](adrs/ADR-20260930-rsvp-launch-reader-app-bundle.md) — launch the signed Swift reader through macOS Launch Services
 - [ADR-20260930-rsvp-subscription-only-cli-environment](adrs/ADR-20260930-rsvp-subscription-only-cli-environment.md) — keep the summary CLI on subscription authentication
 - [ADR-20261001-rsvp-disposable-html-diagram-hjkl](adrs/ADR-20261001-rsvp-disposable-html-diagram-hjkl.md) — open temporary diagrams in the browser and add HJKL controls
+- [ADR-20261201-rsvp-pnpm](adrs/ADR-20261201-rsvp-pnpm.md) — use pnpm with one pinned version and one lockfile; esbuild's install script is ignored
 
 ## Active Issues
 

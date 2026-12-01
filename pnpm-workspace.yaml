@@ -1,0 +1,7 @@
+# pnpm 10 does not run a dependency's install script unless it is allowed. esbuild's only
+# script (postinstall) swaps its JavaScript launcher for the platform binary; the launcher runs
+# the same binary without it, so esbuild is ignored here and not run.
+# tests/package-manager.test.js fails when an installed dependency with an install script is in
+# neither this list nor onlyBuiltDependencies.
+ignoredBuiltDependencies:
+  - esbuild

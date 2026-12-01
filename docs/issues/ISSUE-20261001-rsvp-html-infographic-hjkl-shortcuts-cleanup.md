@@ -6,7 +6,7 @@ workstream: none
 priority: high
 due: none
 created_at: 2026-10-01
-updated_at: 2026-10-01
+updated_at: 2026-12-01
 branch: ""
 pr: ""
 related_specs: [SPEC-rsvp-html-infographic]
@@ -27,7 +27,7 @@ Add `f` to generate a static diagram from the launch-time clipboard with the con
 - Escape or closing RSVP cancels active generation and removes that session's complete HTML directory; the next launch removes crash leftovers without touching active sessions.
 - `h` / `l` seek backward / forward by 10 seconds; `k` / `j` adjust WPM up / down by 25. This uses `j` for the final speed-down action because `l` is already assigned to forward seek and the requested keys mirror the arrow directions.
 - No API key or direct metered API route is used. HTML is static, self-contained, and blocks scripts and external requests.
-- verify: machine — `npm test` and `npm run build -- --non-interactive --output /private/tmp/rsvp-extension-build` pass; GUI smoke test — synthetic input + fake local CLI opens the diagram and Esc removes the session.
+- verify: machine — `pnpm test` and `pnpm run build --non-interactive --output /private/tmp/rsvp-extension-build` pass; GUI smoke test — synthetic input + fake local CLI opens the diagram and Esc removes the session.
   <!-- `machine — <command and expected result>`, or `human-review — <who reviews what>` -->
 
 ## Current Status

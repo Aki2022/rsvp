@@ -160,7 +160,7 @@ export default async function main() {
     await showToast({
       style: Toast.Style.Failure,
       title: "RSVPの読み込みに失敗しました",
-      message: "Extensionを npm run dev で再ビルドしてください。",
+      message: "Extensionを pnpm run dev で再ビルドしてください。",
     });
     return;
   }

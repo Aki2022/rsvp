@@ -1,8 +1,13 @@
 # setup and verify for reinstall's post:project-restore (and anyone starting fresh).
+# `mise run` uses the tools declared here, whether or not the shell activated mise.
+[tools]
+# Keep this equal to "packageManager" in package.json; tests/package-manager.test.js checks it.
+pnpm = "10.34.9"
+
 [tasks.setup]
-description = "Install the locked npm dependencies"
-run = "npm ci"
+description = "Install the locked pnpm dependencies"
+run = "pnpm install --frozen-lockfile"
 
 [tasks.verify]
 description = "Run the Python, Node and Swift tests"
-run = "npm test"
+run = "pnpm test"

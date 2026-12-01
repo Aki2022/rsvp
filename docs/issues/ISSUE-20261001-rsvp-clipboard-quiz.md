@@ -6,7 +6,7 @@ workstream: none
 priority: medium
 due: none
 created_at: 2026-10-01
-updated_at: 2026-10-06
+updated_at: 2026-12-01
 branch: ""
 pr: ""
 related_specs: [SPEC-rsvp-clipboard-quiz]
@@ -23,7 +23,7 @@ Add an in-reader quiz that tests understanding of the launch-time clipboard text
 
 ## Acceptance
 
-- verify: machine — npm test and npm run build -- --non-interactive --output /private/tmp/rsvp-clipboard-quiz-build pass; focused tests cover question decoding and count limits, key mapping, answer locking, score and reader restoration without calling a real LLM CLI
+- verify: machine — pnpm test and pnpm run build --non-interactive --output /private/tmp/rsvp-clipboard-quiz-build pass; focused tests cover question decoding and count limits, key mapping, answer locking, score and reader restoration without calling a real LLM CLI
   <!-- `machine — <command and expected result>`, or `human-review — <who reviews what>` -->
 - `q` starts a quiz from the original clipboard text with URLs removed while the original or summary is playing, paused, or finished, and preserves the prior reading position.
 - The editable prompt is created at `~/Library/Application Support/RSVP Clipboard/quiz.md` without overwriting later user edits.

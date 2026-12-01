@@ -30,15 +30,15 @@ RSVP Clipboard は、macOS の Raycast 拡張機能です。クリップボー�
 
 - macOS 15 以降
 - Raycast
-- Node.js と npm
+- Node.js と pnpm（版は `package.json` の `packageManager` で固定。`mise install` でも入ります）
 - ネイティブReaderのビルド用に Swift と `codesign`（Xcode Command Line Tools で利用可能）
 - 要約・クイズ・図解用の Claude Code 互換CLI。既定のコマンド名は `claude2`
 
 ## ローカルで起動する
 
 ```sh
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 初期速度は Raycast の **Settings → Extensions → RSVP Clipboard → Preferences → 読み上げ速度 (WPM)** で設定します。既定値は毎分300語で、30〜1200の整数を指定できます。矢印キーと HJKL による速度変更は、現在のReaderセッションにだけ適用されます。
@@ -52,7 +52,7 @@ npm run dev
 自動チェックを実行するには次のコマンドを使います。
 
 ```sh
-npm test
+pnpm test
 ```
 
 ## クリップボードとCLIに渡すデータ
