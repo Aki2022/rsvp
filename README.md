@@ -30,15 +30,15 @@ RSVP Clipboard is a macOS Raycast extension that reads the text on your clipboar
 
 - macOS 15 or later
 - Raycast
-- Node.js and npm
+- Node.js and pnpm (the version is pinned by `packageManager` in `package.json`; `mise install` provides it)
 - Swift and `codesign` (available with the Xcode Command Line Tools) to build the native reader app
 - A Claude Code-compatible command for summaries, quizzes, and infographics; the default is `claude2`
 
 ## Run locally
 
 ```sh
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 Set the initial speed in Raycast **Settings → Extensions → RSVP Clipboard → Preferences → 読み上げ速度 (WPM)**. The default is 300 WPM; accepted values are integers from 30 to 1200. Arrow and HJKL speed changes apply to the current reader session only.
@@ -52,7 +52,7 @@ Set **要約コマンド** to an executable name or absolute path if the default
 Run the automated checks with:
 
 ```sh
-npm test
+pnpm test
 ```
 
 ## Clipboard and CLI data

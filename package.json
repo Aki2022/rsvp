@@ -9,12 +9,13 @@
   "platforms": ["macOS"],
   "categories": ["Productivity"],
   "type": "module",
+  "packageManager": "pnpm@10.34.9",
   "scripts": {
     "build:reader": "node scripts/build-reader-app.mjs",
-    "test": "python3 -m unittest discover -s tests -v && node --test tests/prompt-file.test.js && bash tests/run-swift-tests.sh",
-    "predev": "npm run build:reader",
+    "test": "python3 -m unittest discover -s tests -v && node --test tests/prompt-file.test.js tests/package-manager.test.js && bash tests/run-swift-tests.sh",
+    "predev": "pnpm run build:reader",
     "dev": "ray develop",
-    "prebuild": "npm run build:reader",
+    "prebuild": "pnpm run build:reader",
     "build": "ray build"
   },
   "dependencies": {

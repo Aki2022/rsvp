@@ -1,6 +1,6 @@
 ---
 id: GUIDE-rsvp-clipboard
-updated_at: 2026-10-19
+updated_at: 2026-12-01
 source_issues: [ISSUE-20260926-rsvp-clipboard-overlay, ISSUE-20260927-rsvp-japanese-light-chunking, ISSUE-20260927-rsvp-window-escape, ISSUE-20260927-raycast-speed-preference, ISSUE-20260929-rsvp-clipboard-summary, ISSUE-20261001-rsvp-html-infographic-hjkl-shortcuts-cleanup, ISSUE-20261001-rsvp-clipboard-quiz]
 source_workstreams: []
 related_specs: [SPEC-rsvp-clipboard-summary, SPEC-rsvp-html-infographic, SPEC-rsvp-clipboard-quiz]
@@ -10,7 +10,7 @@ related_specs: [SPEC-rsvp-clipboard-summary, SPEC-rsvp-html-infographic, SPEC-rs
 
 ## What It Does
 
-RSVP Clipboard is a macOS Raycast Extension. It reads the latest plain-text clipboard content when launched, writes the snapshot to a private one-time file, and opens the packaged, signed `RSVPReader.app` through Launch Services. The app receives the file path and settings as launch arguments; clipboard text itself is never placed in process arguments. The input file is mode `0600` inside a mode `0700` temporary directory, and the Swift reader removes it after loading. The Raycast command removes the temporary directory after the reader reports that its window is ready. The app presents one token at a time in a centered, resizable AppKit window. `npm run dev` and `npm run build` compile and sign the app bundle before Raycast builds the Extension. The window starts up to 960 × 460 points, constrained by the active screen, and the displayed text scales and wraps to fit it.
+RSVP Clipboard is a macOS Raycast Extension. It reads the latest plain-text clipboard content when launched, writes the snapshot to a private one-time file, and opens the packaged, signed `RSVPReader.app` through Launch Services. The app receives the file path and settings as launch arguments; clipboard text itself is never placed in process arguments. The input file is mode `0600` inside a mode `0700` temporary directory, and the Swift reader removes it after loading. The Raycast command removes the temporary directory after the reader reports that its window is ready. The app presents one token at a time in a centered, resizable AppKit window. `pnpm run dev` and `pnpm run build` compile and sign the app bundle before Raycast builds the Extension. The window starts up to 960 × 460 points, constrained by the active screen, and the displayed text scales and wraps to fit it.
 
 Press `Space` to pause or resume from the same phrase; the remaining display interval is preserved and a pause indicator appears. Press `↑` / `↓` or `k` / `j` to adjust the current session's WPM by 25, within the 30–1200 range; the lower-left shows current speed. Press `←` / `→` or `h` / `l` to seek about 10 seconds backward or forward on the estimated reading timeline. The lower-right shows reading position / estimated total time, follows seeks, and freezes while paused; the final token's indefinite hold is excluded from the estimate. Changing WPM updates the estimate while preserving progress through the current phrase.
 
@@ -44,7 +44,7 @@ These native rules approximate bunsetsu-like reading chunks; they are not a full
 
 ## How To Use
 
-1. From the project folder, run `npm install` once and then `npm run dev` to load the local extension into Raycast.
+1. From the project folder, run `pnpm install` once and then `pnpm run dev` to load the local extension into Raycast.
 2. In Raycast, set the preferred speed under **Settings → Extensions → RSVP Clipboard → Preferences**.
 3. Copy text to the clipboard, search for **RSVP Clipboard**, and launch it.
 4. Press `Space` to pause or resume. Use `↑` / `k` to raise speed, `↓` / `j` to lower it, and `←` / `h` or `→` / `l` to seek about 10 seconds. Press `s` for a Japanese RSVP summary or `f` for a browser infographic based on the launch-time clipboard text.
@@ -52,7 +52,7 @@ These native rules approximate bunsetsu-like reading chunks; they are not a full
 
 ## Maintenance Notes
 
-The extension manifest and preferences are in `package.json`; the command entry point is `src/rsvp-clipboard.js`; the AppKit reader source and Japanese chunking rules are in `assets/rsvp.swift`; quiz presentation and wrapped-text layout are in `assets/RSVPQuizPresentation.swift`; keyboard mappings are in `assets/RSVPKeyAction.swift`; HTML validation and temp-file cleanup are in `assets/RSVPDiagramHTML.swift` and `assets/RSVPDiagramStore.swift`; the app-bundle build is in `scripts/build-reader-app.mjs`; and editable defaults are `assets/summary-prompt.md` and `assets/diagram-prompt.md`. npm compiles the source to `assets/RSVPReader.app` before development and production builds. Run `npm test` for the Python environment-bridge checks and the Swift quiz presentation, key, HTML, permissions, and cleanup harness. Update this guide if the launch flow, speed range or keyboard controls, chunking, summary or diagram behavior, or dismissal behavior changes.
+The extension manifest and preferences are in `package.json`; the command entry point is `src/rsvp-clipboard.js`; the AppKit reader source and Japanese chunking rules are in `assets/rsvp.swift`; quiz presentation and wrapped-text layout are in `assets/RSVPQuizPresentation.swift`; keyboard mappings are in `assets/RSVPKeyAction.swift`; HTML validation and temp-file cleanup are in `assets/RSVPDiagramHTML.swift` and `assets/RSVPDiagramStore.swift`; the app-bundle build is in `scripts/build-reader-app.mjs`; and editable defaults are `assets/summary-prompt.md` and `assets/diagram-prompt.md`. The `predev` and `prebuild` scripts compile the source to `assets/RSVPReader.app` before development and production builds. Run `pnpm test` for the Python environment-bridge checks, the package-manager checks in `tests/package-manager.test.js`, and the Swift quiz presentation, key, HTML, permissions, and cleanup harness. The project uses pnpm only: `packageManager` in `package.json` and `pnpm` in `mise.toml` name the same version, `pnpm-lock.yaml` is the only lockfile, and `pnpm-workspace.yaml` records that esbuild's install script is ignored on purpose (see [ADR-20261201-rsvp-pnpm](../adrs/ADR-20261201-rsvp-pnpm.md)). Pass flags to `ray` without `--`, for example `pnpm run build --non-interactive --output <directory>`: pnpm hands a literal `--` to the script, which npm does not, and `ray` then stops with `Unexpected arguments`. `pnpm install` leaves a `node_modules` that npm made in place, so in a checkout installed with npm, delete `node_modules` first and then run `pnpm install --frozen-lockfile`. Update this guide if the launch flow, speed range or keyboard controls, chunking, summary or diagram behavior, or dismissal behavior changes.
 
 ## Known Limitations
 
