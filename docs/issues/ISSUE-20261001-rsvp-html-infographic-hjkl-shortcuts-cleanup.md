@@ -61,6 +61,7 @@ The duplicate `l` binding is interpreted as `j` for speed down. This workspace h
 - 2026-10-01 — Created this issue from the approved infographic draft. The user added `h` / `l` / `k` / `l`; because `l` was duplicated and the mappings mirror arrows, the last key is interpreted as `j` (down).
 - 2026-10-01 — Added the native diagram action, bounded static HTML validation, per-session cleanup and stale-session recovery, editable prompt handoff, and arrow-equivalent HJKL mappings. `npm test` and the Raycast build pass; a GUI launch smoke test was attempted with synthetic text and a fake CLI but Launch Services returned `kLSNoExecutableErr` from the tool process.
 - 2026-10-01 — Final `npm test` passed (5 Python tests and the Swift key/HTML/temp-store harness); the Raycast extension build completed and docs validation examined all 5 open work units. Removed the temporary build output and synthetic test fixture.
+- 2026-12-01 — The `verify:` command is now pnpm (`pnpm test`, `pnpm run build --non-interactive --output ...`; the output directory is unchanged), following [Aki2022/rsvp#3](https://github.com/Aki2022/rsvp/pull/3) and [ADR-20261201-rsvp-pnpm](../adrs/ADR-20261201-rsvp-pnpm.md). The `npm` commands in the earlier log lines and in the `as of 2026-10-01` status record what was run at the time and are not rewritten. Status stays `in_progress` until the GUI smoke test is done; Next Actions is unchanged.
 
 ## Completion
 

@@ -67,6 +67,7 @@ as of 2026-10-06 — The user reports the quiz is now somewhat functional, but t
 - 2026-10-04 — Ran `npm run dev`; `ray develop` reported `ready` after rebuilding the signed Reader with the diagnostics helper. The next `q` run can now show a classified error or safe stream byte counts.
 - 2026-10-04 — The next screenshot showed an unclassified 2.6 KB request with 56 B stdout and 172 B stderr. Added a failure-only `d` view for a 320-character sanitized stderr excerpt, held in memory and cleared on Space, Escape, or window close. No files or clipboard data are written; the updated `ray develop` reports `ready`.
 - 2026-10-06 — The user reports the quiz is somewhat functional. Reconciled the active requirement with the user's earlier decision for exactly ten questions; the implementation and default prompt still permit fewer, so full completion and GUI acceptance remain open.
+- 2026-12-01 — The `verify:` command is now pnpm (`pnpm test`, `pnpm run build --non-interactive --output ...`; the output directory is unchanged), following [Aki2022/rsvp#3](https://github.com/Aki2022/rsvp/pull/3) and [ADR-20261201-rsvp-pnpm](../adrs/ADR-20261201-rsvp-pnpm.md). The `npm` commands in the earlier log lines record what was run at the time and are not rewritten. Status and Next Actions are unchanged.
 
 ## Completion
 
