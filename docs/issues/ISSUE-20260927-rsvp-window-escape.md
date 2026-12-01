@@ -6,7 +6,7 @@ workstream: none
 priority: high
 due: none
 created_at: 2026-09-27
-updated_at: 2026-09-29
+updated_at: 2026-10-24
 branch: ISSUE-20260927-rsvp-window-escape
 pr: ""
 related_specs: []
