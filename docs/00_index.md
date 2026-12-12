@@ -1,5 +1,5 @@
 ---
-updated_at: 2026-10-19
+updated_at: 2026-12-13
 current_focus:
 ---
 
@@ -11,7 +11,7 @@ Read this file first. Do not scan all docs unless needed. Read the active workst
 
 ## Current Focus
 
-- [ISSUE-20261001-rsvp-clipboard-quiz](issues/ISSUE-20261001-rsvp-clipboard-quiz.md) — implement the approved in-reader clipboard comprehension quiz
+- [WS-20261213-rsvp-mac-standalone-phase1](workstreams/WS-20261213-rsvp-mac-standalone-phase1.md) — Phase 1: standalone macOS app for the limited beta
 
 ## Active Workstreams
 
@@ -39,12 +39,12 @@ Read this file first. Do not scan all docs unless needed. Read the active workst
 - [ADR-20261001-rsvp-disposable-html-diagram-hjkl](adrs/ADR-20261001-rsvp-disposable-html-diagram-hjkl.md) — open temporary diagrams in the browser and add HJKL controls
 - [ADR-20261201-rsvp-pnpm](adrs/ADR-20261201-rsvp-pnpm.md) — use pnpm with one pinned version and one lockfile; esbuild's install script is ignored
 - [ADR-20261212-rsvp-apple-first-swift-portable-core](adrs/ADR-20261212-rsvp-apple-first-swift-portable-core.md) — stay Swift, Mac first, SwiftUI reader, core guarded by golden fixtures; Rust deferred until Windows
+- [ADR-20261213-rsvp-retire-raycast-standalone-app](adrs/ADR-20261213-rsvp-retire-raycast-standalone-app.md) — retire the Raycast extension; the standalone app is the only entry
 - [ADR-20261212-rsvp-llm-provider-adapters](adrs/ADR-20261212-rsvp-llm-provider-adapters.md) — on-device Apple Foundation Models by default; Claude Code / Codex subscription CLIs switchable on Mac
 
 ## Active Issues
 
 <!-- own-doc-update:generated active-issues begin -->
-- [ISSUE-20260927-raycast-speed-preference](issues/ISSUE-20260927-raycast-speed-preference.md) — Configure RSVP speed in Raycast settings · medium · due none
 - [ISSUE-20260927-rsvp-japanese-light-chunking](issues/ISSUE-20260927-rsvp-japanese-light-chunking.md) — Japanese RSVP chunking with native NaturalLanguage rules · medium · due none
 - [ISSUE-20260927-rsvp-window-escape](issues/ISSUE-20260927-rsvp-window-escape.md) — Use a resizable RSVP window with keyboard controls · high · due none
 - [ISSUE-20260929-rsvp-clipboard-summary](issues/ISSUE-20260929-rsvp-clipboard-summary.md) — Implement RSVP clipboard summary · medium · due none

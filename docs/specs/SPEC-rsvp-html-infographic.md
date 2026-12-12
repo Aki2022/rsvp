@@ -2,13 +2,16 @@
 id: SPEC-rsvp-html-infographic
 status: active
 created_at: 2026-09-30
-updated_at: 2026-10-24
+updated_at: 2026-12-13
 related_guides:
   - GUIDE-rsvp-clipboard
 affected_workstreams: []
 ---
 
 # RSVPのクリップボード本文をHTML図解にする
+
+
+> この仕様のうち、Raycast・CLI だけで生成する、に関する要件は、[SPEC-rsvp-mac-standalone-app](SPEC-rsvp-mac-standalone-app.md) が実装された時点で置き換わる。それ以外の要件は引き続き有効。
 
 ## Purpose
 

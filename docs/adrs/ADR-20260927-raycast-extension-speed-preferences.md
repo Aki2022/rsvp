@@ -1,15 +1,15 @@
 ---
 id: ADR-20260927-raycast-extension-speed-preferences
-status: accepted
+status: superseded
 scope: development
 created_at: 2026-09-27
-updated_at: 2026-09-27
+updated_at: 2026-12-13
 source_workstreams: []
 source_issues: [ISSUE-20260927-raycast-speed-preference]
 related_specs: []
 related_guides: [GUIDE-rsvp-clipboard]
 supersedes: "ADR-20260926-large-type-rsvp-script-command"
-superseded_by: ""
+superseded_by: "ADR-20261213-rsvp-retire-raycast-standalone-app"
 ---
 
 # Decision: Use Raycast Extension preferences to configure native RSVP reading speed
@@ -45,7 +45,11 @@ This supersedes the original Script Command and script-constant decisions. The r
 
 ## Links
 
-- Source issue: [ISSUE-20260927-raycast-speed-preference](../issues/ISSUE-20260927-raycast-speed-preference.md)
+- Source issue: [ISSUE-20260927-raycast-speed-preference](../issues/archive/ISSUE-20260927-raycast-speed-preference.md)
 - Current behavior: [GUIDE-rsvp-clipboard](../guides/GUIDE-rsvp-clipboard.md)
 - [Raycast Manifest preferences](https://developers.raycast.com/information/manifest)
 - [Raycast Preferences API](https://developers.raycast.com/api-reference/preferences)
+
+## Superseded
+
+Superseded by [ADR-20261213-rsvp-retire-raycast-standalone-app](ADR-20261213-rsvp-retire-raycast-standalone-app.md): the Raycast extension is retired in favor of a standalone app.

@@ -1,12 +1,12 @@
 ---
 schema_version: 2
 id: ISSUE-20260927-raycast-speed-preference
-status: active
+status: archived
 workstream: none
 priority: medium
 due: none
 created_at: 2026-09-27
-updated_at: 2026-10-24
+updated_at: 2026-12-13
 branch: ""
 pr: ""
 related_specs: []
@@ -32,11 +32,13 @@ Allow users to save RSVP reading speed in Raycast Settings while preserving the 
 
 ## Current Status
 
-as of 2026-09-27 — With the user's explicit approval, dependencies were installed. The user confirmed that RSVP opened, but startup took about 15 seconds. The helper is now compiled during `npm run dev` / `npm run build`, and the updated Extension build succeeded with an executable for this Apple Silicon Mac. Each reading session now launches the native executable directly; the startup improvement, playback speed, Escape, and close-button behavior still need a manual run review. npm reported that the installed `@raycast/api` package requires Node >=22.22.2 while the shell uses Node 20.19.0; the Raycast build still succeeded.
+as of 2026-12-13 — Closed without the pending manual review: the Raycast extension is being retired ([ADR-20261213-rsvp-retire-raycast-standalone-app](../../adrs/ADR-20261213-rsvp-retire-raycast-standalone-app.md)), and the WPM setting moves to the standalone app's settings screen under WS-20261213-rsvp-mac-standalone-phase1.
+
+Previous status: as of 2026-09-27 — With the user's explicit approval, dependencies were installed. The user confirmed that RSVP opened, but startup took about 15 seconds. The helper is now compiled during `npm run dev` / `npm run build`, and the updated Extension build succeeded with an executable for this Apple Silicon Mac. Each reading session now launches the native executable directly; the startup improvement, playback speed, Escape, and close-button behavior still need a manual run review. npm reported that the installed `@raycast/api` package requires Node >=22.22.2 while the shell uses Node 20.19.0; the Raycast build still succeeded.
 
 ## Next Actions
 
-1. Run the command with non-sensitive sample text and review launch time, visible pace, Escape, and close-button behavior.
+1. None. Superseded by WS-20261213-rsvp-mac-standalone-phase1.
 
 <!-- First bullet = the very next command or step (or what unblocks a blocked issue). Required once work starts; the validator rejects an empty section. -->
 
@@ -47,7 +49,7 @@ as of 2026-09-27 — With the user's explicit approval, dependencies were instal
 
 ## Notes
 
-- [ADR-20260927-raycast-extension-speed-preferences](../adrs/ADR-20260927-raycast-extension-speed-preferences.md) records the architecture and dependency decision.
+- [ADR-20260927-raycast-extension-speed-preferences](../../adrs/ADR-20260927-raycast-extension-speed-preferences.md) records the architecture and dependency decision.
 - The supplied project folder has no Git repository, so no branch is available.
 
 ## Log
@@ -60,10 +62,10 @@ as of 2026-09-27 — With the user's explicit approval, dependencies were instal
 
 ## Completion
 
-- [ ] Implementation completed or intentionally not needed
-- [ ] Specs updated if direction or requirements changed
-- [ ] Guide impact classified before implementation
-- [ ] Guides updated in the same slice if implemented behavior changed
-- [ ] Branch merged and cleaned up (or intentionally kept — note why)
-- [ ] 00_index.md updated
-- [ ] Moved to docs/issues/archive/ when complete
+- [x] Implementation completed or intentionally not needed (manual review not needed: extension retired)
+- [x] Specs updated if direction or requirements changed (direction recorded in SPEC-rsvp-mac-standalone-app)
+- [x] Guide impact classified before implementation (required)
+- [x] Guides updated in the same slice if implemented behavior changed (GUIDE-rsvp-clipboard documents the current Raycast setting; its replacement is ISSUE-11 of the workstream)
+- [x] Branch merged and cleaned up (or intentionally kept — note why) (no branch: the work predates the Git repository)
+- [x] 00_index.md updated (by archive_issue.py)
+- [x] Moved to docs/issues/archive/ when complete

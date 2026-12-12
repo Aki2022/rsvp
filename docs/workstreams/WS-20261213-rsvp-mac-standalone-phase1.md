@@ -6,7 +6,7 @@ priority: high
 due: none
 created_at: 2026-12-13
 updated_at: 2026-12-13
-branch: ""
+branch: "WS-20261213-rsvp-mac-standalone-phase1"
 pr: ""
 human_boundary_confirmed_at: 2026-12-13
 next_human_gate: xcode-installed
@@ -56,7 +56,7 @@ related_guides: [GUIDE-rsvp-clipboard]
 
 | Issue | Status | Depends on | Outcome |
 | --- | --- | --- | --- |
-| ISSUE-01-docs-supersede-raycast-era | pending | none | Raycast 時代の ADR・仕様を置き換え、Current Focus を更新する |
+| ISSUE-01-docs-supersede-raycast-era | complete | none | Raycast 時代の ADR・仕様を置き換え、Current Focus を更新する |
 | ISSUE-02-core-package-golden-fixtures | pending | none | UI に依存しないコアを SwiftPM のパッケージに切り出し、ゴールデンフィクスチャで固定する |
 | ISSUE-03-budoux-comparison | pending | ISSUE-02 | BudouX を実装し、NaturalLanguage と比べて採用を決める |
 | ISSUE-04-app-shell-reader | pending | ISSUE-02 | メニューバー・ホットキー・クリップボード・SwiftUI の Reader |
@@ -70,7 +70,7 @@ related_guides: [GUIDE-rsvp-clipboard]
 
 ### ISSUE-01-docs-supersede-raycast-era
 
-- status: pending
+- status: complete
 - depends_on: []
 - runnability: ready
 - guide_impact: none
@@ -89,11 +89,11 @@ related_guides: [GUIDE-rsvp-clipboard]
 
 #### Current Status
 
-as of 2026-12-13 — 未着手。
+as of 2026-12-13 — 完了。ADR-20261213-rsvp-retire-raycast-standalone-app を作り、3 本の ADR を superseded にした。旧仕様 3 本に置き換わる要件を明記し、ISSUE-20260927-raycast-speed-preference を閉じて archive した。Current Focus をこの workstream に向けた。validate_repo_docs.py は exit 0。
 
 #### Next Actions
 
-- `create_adr.py` で Raycast 廃止の ADR を作り、置き換える 3 本の `superseded_by` を埋める。
+- なし。
 
 ### ISSUE-02-core-package-golden-fixtures
 

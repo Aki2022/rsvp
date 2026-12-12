@@ -1,15 +1,15 @@
 ---
 id: ADR-20261201-rsvp-pnpm
-status: accepted
+status: superseded
 scope: development
 created_at: 2026-12-01
-updated_at: 2026-12-01
+updated_at: 2026-12-13
 source_workstreams: []
 source_issues: []
 related_specs: []
 related_guides: [GUIDE-rsvp-clipboard]
 supersedes: ""
-superseded_by: ""
+superseded_by: "ADR-20261213-rsvp-retire-raycast-standalone-app"
 ---
 
 # Decision: Use pnpm instead of npm for the RSVP Clipboard project
@@ -60,3 +60,7 @@ Before changing anything, the npm build and the pnpm build were compared in a sc
 - Affected guide: [GUIDE-rsvp-clipboard](../guides/GUIDE-rsvp-clipboard.md)
 - Check: `tests/package-manager.test.js`
 - Earlier record that mentions npm: [ADR-20260927-raycast-extension-speed-preferences](ADR-20260927-raycast-extension-speed-preferences.md)
+
+## Superseded
+
+Superseded by [ADR-20261213-rsvp-retire-raycast-standalone-app](ADR-20261213-rsvp-retire-raycast-standalone-app.md): the Raycast extension is retired in favor of a standalone app.
