@@ -147,11 +147,11 @@ as of 2026-12-13 — 完了。`RSVPCore/`（SwiftPM、macOS 26.4）に TextClean
 
 #### Current Status
 
-as of 2026-12-13 — 未着手。
+as of 2026-12-13 — 依存の追加の確認待ち。google/budoux は Apache-2.0、日本語モデルは `budoux/models/ja.json`（19,653 バイト）。これを `RSVPCore` にリソースとして同梱し、ライセンス表記を添える案を所有者に確認中。
 
 #### Next Actions
 
-- BudouX のモデルの入手先とライセンスを調べ、取り込みの確認を所有者に出す。
+- 所有者の承認後、`ja.json` を取り込み、推論を Swift で実装して、比較の資料（日本語 10 本）を作る。
 
 ### ISSUE-04-app-shell-reader
 
@@ -177,11 +177,11 @@ as of 2026-12-13 — 未着手。
 
 #### Current Status
 
-as of 2026-12-13 — Xcode のインストール待ち。
+as of 2026-12-13 — Xcode のインストール待ち（ゲート `xcode-installed`）。ISSUE-01・ISSUE-02 は完了し、Xcode なしで進められる作業は ISSUE-03 の承認待ちを除いて残っていない。
 
 #### Next Actions
 
-- 所有者が Xcode を入れたら、`xcode-select -p` で確認してから着手する。
+- 所有者が Xcode を入れたら、`xcode-select -p` が Xcode を指していることを確かめてから着手する。
 
 ### ISSUE-05-reading-history
 
