@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "domain": "rsvp",
+  "summary": "RSVP リーダーの製品と開発で使う語（読む・AI の接続先・検証）",
+  "entries": [
+    {
+      "id": "term-reader",
+      "kind": "term",
+      "text": "Reader",
+      "meaning": "本文を短い語句ごとに一定の速度で表示する画面",
+      "boundary": "アプリ全体（メニューバー・設定画面・オンボーディングを含む）とは区別する"
+    },
+    {
+      "id": "term-provider",
+      "kind": "term",
+      "text": "接続先",
+      "meaning": "要約・クイズ・図解を生成する AI の実行経路（Apple Foundation Models・Claude Code・Codex）",
+      "boundary": "接続先を通して使われるモデルそのものや、課金の契約とは区別する"
+    },
+    {
+      "id": "term-reading-history",
+      "kind": "term",
+      "text": "読書履歴",
+      "meaning": "読み終えたセッションごとの日付・文字数・WPM・クイズの正解数と出題数の記録",
+      "boundary": "本文・タイトル・本文の一部は含まない。外部へ送る計測データとは区別する"
+    },
+    {
+      "id": "term-golden-fixture",
+      "kind": "term",
+      "text": "ゴールデンフィクスチャ",
+      "meaning": "コアの挙動を JSON で固定した期待値の集まり。プラットフォームに依存しない層（表示時間・URL の除去・クイズの解析・問題数の規則）と、OS に依存する層（NaturalLanguage による日本語の分割）に分ける",
+      "boundary": "特定の実装の単体テストとは区別する。依存しない層はどの実装も厳密に一致させ、OS に依存する層は macOS の版ごとの回帰テストとして扱う"
+    },
+    {
+      "id": "term-limited-beta",
+      "kind": "term",
+      "text": "限定ベータ",
+      "meaning": "知人に配布して使ってもらい、需要と有効性を確かめる段階",
+      "boundary": "LP から見知らぬ人がダウンロードできる公開ベータとは区別する"
+    },
+    {
+      "id": "term-on-device-model",
+      "kind": "term",
+      "text": "端末内モデル",
+      "meaning": "Apple Foundation Models のうち、Mac の中で動くモデル（SystemLanguageModel）",
+      "boundary": "本文を端末の外に送るクラウドモデルとは区別する"
+    },
+    {
+      "id": "term-cloud-model",
+      "kind": "term",
+      "text": "クラウドモデル",
+      "meaning": "Apple Foundation Models のうち、Apple の Private Cloud Compute で動くモデル（PrivateCloudComputeLanguageModel）。macOS 27 以降",
+      "boundary": "Claude Code・Codex の CLI 経由の接続先とは区別する"
+    },
+    {
+      "id": "term-session",
+      "kind": "term",
+      "text": "セッション",
+      "meaning": "1 回の Reader の起動から閉じるまで。原文の最後の語句まで表示したとき「読み終えた」と確定する",
+      "boundary": "アプリの起動から終了まで（常駐中ずっと）とは区別する"
+    }
+  ]
+}

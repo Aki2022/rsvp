@@ -1,0 +1,397 @@
+---
+schema_version: 2
+id: WS-20261213-rsvp-mac-standalone-phase1
+status: active
+priority: high
+due: none
+created_at: 2026-12-13
+updated_at: 2026-12-13
+branch: ""
+pr: ""
+human_boundary_confirmed_at: 2026-12-13
+next_human_gate: xcode-installed
+related_specs: [SPEC-rsvp-mac-standalone-app]
+related_guides: [GUIDE-rsvp-clipboard]
+---
+
+# 単体の macOS アプリにして限定ベータを配れる状態にする（Phase 1）
+
+## Goal
+
+[SPEC-rsvp-mac-standalone-app](../specs/SPEC-rsvp-mac-standalone-app.md) の Phase 1 を実装する。Raycast と作者の環境が無い知人の Mac に配布物を渡し、案内に沿ってインストールして読み始められる状態にする。判断の理由は [ADR-20261212-rsvp-apple-first-swift-portable-core](../adrs/ADR-20261212-rsvp-apple-first-swift-portable-core.md) と [ADR-20261212-rsvp-llm-provider-adapters](../adrs/ADR-20261212-rsvp-llm-provider-adapters.md) にある。
+
+## Success Criteria
+
+- 下の各 issue の受入を満たす。
+- 配布物（zip）を別の Mac で開き、案内どおりにインストールして、最初の文章を読み終えられる（ISSUE-11）。
+- Raycast 拡張と JS/pnpm 一式がリポジトリから無くなり、`mise run verify` が新しいビルドとテストを実行する。
+- GUIDE-rsvp-clipboard（または後継のガイド）が、実装した挙動を記述している。
+
+## Authorization Envelope
+
+- Approved scope: SPEC-rsvp-mac-standalone-app の Phase 1 を実装し、知人向けの限定ベータを配れる状態にする
+- Autonomous actions allowed: コード・テスト・docs の変更、ブランチ作成、commit・push、PR の作成と、記録したゲートが緑の PR のマージ、Raycast 拡張と JS/pnpm 一式の削除（仕様で決定済み）、端末内モデルの呼び出し（上限なし）、接続先ごとに 50 回以内の実際の AI 呼び出し
+- Confirm first: 自己署名のコード署名証明書をキーチェーンに作ること、GitHub Releases への配布物の公開、AI 呼び出しが接続先ごとに 50 回を超えること、依存パッケージの追加、仕様に無いファイルの削除や公開、history の書き換え
+- Merge policy: CD (default) — a PR whose recorded quality gates are green merges autonomously
+- Cost or usage ceiling: 金銭の費用は 0（有料のサービス・Apple Developer Program を使わない）。実際の AI 呼び出しは、クラウドモデル・Claude Code・Codex のそれぞれで workstream 全体を通して 50 回まで。端末内モデルは上限なし。呼び出し回数は下の「AI 呼び出しの記録」に残す。
+- Out of scope: 仕様の Non-Goals（iPhone 版、Windows 版、Rust コア、自社バックエンドと課金、公開ベータの LP・公証、Intel Mac、ライセンス変更）
+
+## Human Gates
+
+- Start gate: confirmed on 2026-12-13
+- Next gate: xcode-installed
+  <!-- a named human checkpoint, or `none-workstream-complete` when nothing gates completion -->
+- 後に続くゲート：`budoux-judgement`（ISSUE-03 の比較の判定）、`signing-cert-approval`（ISSUE-11 の証明書作成の承認）、`beta-distribution-check`（ISSUE-11 の別の Mac での確認と公開の承認）、`onboarding-trial`（ISSUE-10 の知人による試用）
+- Stop conditions: 次の確認事項に当たったとき、AI 呼び出しが上限に届きそうなとき、同じ原因で 3 回続けて失敗したとき、仕様の範囲を広げる必要が出たとき
+
+## AI 呼び出しの記録
+
+| 接続先 | 使った回数 | 上限 |
+| --- | --- | --- |
+| クラウドモデル | 0 | 50 |
+| Claude Code | 0 | 50 |
+| Codex | 0 | 50 |
+
+## Issue Queue
+
+| Issue | Status | Depends on | Outcome |
+| --- | --- | --- | --- |
+| ISSUE-01-docs-supersede-raycast-era | pending | none | Raycast 時代の ADR・仕様を置き換え、Current Focus を更新する |
+| ISSUE-02-core-package-golden-fixtures | pending | none | UI に依存しないコアを SwiftPM のパッケージに切り出し、ゴールデンフィクスチャで固定する |
+| ISSUE-03-budoux-comparison | pending | ISSUE-02 | BudouX を実装し、NaturalLanguage と比べて採用を決める |
+| ISSUE-04-app-shell-reader | pending | ISSUE-02 | メニューバー・ホットキー・クリップボード・SwiftUI の Reader |
+| ISSUE-05-reading-history | pending | ISSUE-04 | 読書履歴の保存・画面・CSV・全削除 |
+| ISSUE-06-settings-language-prompts | pending | ISSUE-04 | 設定画面・言語（日英）・プロンプトの保存と移行 |
+| ISSUE-07-afm-adapter | pending | ISSUE-06 | Apple Foundation Models のアダプターと品質の計測 |
+| ISSUE-08-claude-adapter | pending | ISSUE-06 | Claude Code のアダプター（既存の CLI 経路の移植） |
+| ISSUE-09-codex-adapter | pending | ISSUE-08 | Codex のアダプターと安全の条件 |
+| ISSUE-10-onboarding | pending | ISSUE-07 | オンボーディングと App Translocation の検知 |
+| ISSUE-11-distribution-cleanup | pending | ISSUE-09, ISSUE-10 | 配布物・Raycast と JS の削除・verify の置き換え・ガイド |
+
+### ISSUE-01-docs-supersede-raycast-era
+
+- status: pending
+- depends_on: []
+- runnability: ready
+- guide_impact: none
+- related_guides: []
+- guide_impact_reason: "docs の整理で、実装の挙動は変わらない"
+
+#### Goal
+
+- ADR-20260927-raycast-extension-speed-preferences・ADR-20260930-rsvp-launch-reader-app-bundle・ADR-20261201-rsvp-pnpm を、Raycast 拡張の廃止と単体アプリ化を記録する新しい ADR で置き換え、superseded にする。
+- SPEC-rsvp-clipboard-quiz（10 問固定、結果を保持しない）、SPEC-rsvp-clipboard-summary（日本語固定、Raycast の `claude2`）、SPEC-rsvp-html-infographic（CLI だけ）に、SPEC-rsvp-mac-standalone-app で置き換わる要件があることを明記する。置き換わらない要件は残す。
+- ISSUE-20260927-raycast-speed-preference を閉じるか、この workstream に置き換える。`docs/00_index.md` の Current Focus を、この workstream に向ける。
+
+#### Acceptance
+
+- verify: machine — python3 ~/.claude/skills/own-doc-update/scripts/validate_repo_docs.py . が exit 0、置き換えた ADR が superseded で新 ADR を指す
+
+#### Current Status
+
+as of 2026-12-13 — 未着手。
+
+#### Next Actions
+
+- `create_adr.py` で Raycast 廃止の ADR を作り、置き換える 3 本の `superseded_by` を埋める。
+
+### ISSUE-02-core-package-golden-fixtures
+
+- status: pending
+- depends_on: []
+- runnability: ready
+- guide_impact: none
+- related_guides: []
+- guide_impact_reason: "コアの切り出しで、利用者から見える挙動は変わらない（Reader はまだ現行の実装を使う）"
+
+#### Goal
+
+- 分割・表示時間・URL の除去・クイズの解析・問題数の規則・読書履歴の集計を、UI に依存しない SwiftPM のパッケージに切り出す。Command Line Tools だけでビルドとテストができる形にする。
+- 現行の実装（`assets/rsvp.swift` ほか）の挙動を、ゴールデンフィクスチャに記録する。プラットフォームに依存しない層（表示時間・URL の除去・クイズの解析・問題数）と、OS に依存する層（NaturalLanguage による日本語の分割）に分ける。
+
+#### Acceptance
+
+- 引き継ぐ部分（表示時間・URL の除去・クイズの解析）は現行と一致する。問題数は仕様の表どおり（1,000 字未満 3 問、1,000 以上 3,000 未満 5 問、3,000 以上 8,000 未満 8 問、8,000 以上 10 問、根拠のある問題が 3 問未満なら失敗）。OS に依存する層は macOS 27.2 で記録した結果と一致する。
+- フィクスチャを 1 件わざと壊したとき、テストが赤になることを一度確かめる。
+- verify: machine — コアのパッケージで `swift test` が全件通る（件数を報告する）。フィクスチャを壊すと赤になる
+
+#### Current Status
+
+as of 2026-12-13 — 未着手。
+
+#### Next Actions
+
+- `assets/rsvp.swift` の分割と表示時間の関数を読み、パッケージの構成を決める。
+
+### ISSUE-03-budoux-comparison
+
+- status: pending
+- depends_on: [ISSUE-02]
+- runnability: ready
+- guide_impact: none
+- related_guides: []
+- guide_impact_reason: "採用の判定までは挙動を変えない。採用した場合の挙動は ISSUE-04 で Reader に入る"
+
+#### Goal
+
+- BudouX の公式の学習済みモデル（日本語、Apache-2.0）を読み込み、推論を Swift で実装する。実行中の通信は行わない。モデルの入手とライセンスの確認は、依存の追加に当たるので確認してから行う。
+- 日本語 10 本（ニュース・技術文書・ビジネスメール・論説・小説をそれぞれ 2 本）で、NaturalLanguage 方式と BudouX 方式の区切りを並べた比較の資料を作る。
+
+#### Acceptance
+
+- 所有者が文章ごとに読みやすい方を選び、多数の方を採用する。BudouX を採用した場合は、分割をプラットフォームに依存しない層のフィクスチャに移し、ライセンス表記を同梱する。
+- verify: human-review — 所有者が比較の資料を見て、文章ごとに採用する方式を選ぶ（ゲート `budoux-judgement`）
+
+#### Current Status
+
+as of 2026-12-13 — 未着手。
+
+#### Next Actions
+
+- BudouX のモデルの入手先とライセンスを調べ、取り込みの確認を所有者に出す。
+
+### ISSUE-04-app-shell-reader
+
+- status: pending
+- depends_on: [ISSUE-02]
+- runnability: gated on Xcode のインストール（所有者が無料の Xcode を入れる。ゲート `xcode-installed`）
+- guide_impact: required
+- related_guides: [GUIDE-rsvp-clipboard]
+- guide_impact_reason: ""
+
+#### Goal
+
+- Xcode のプロジェクトで、メニューバーに常駐する SwiftUI のアプリを作る（macOS 26.4 以降、Apple silicon、App Sandbox なし）。
+- グローバルホットキー（既定 Control+Option+R、登録の失敗の表示）とメニューバーの「読む」で、クリップボードの本文を読む。拒否・常に拒否・テキストなし・URL だけ、を区別して示す。
+- Reader を SwiftUI で書き直し、現行のキー操作をすべて引き継ぐ。Reader を開いたままホットキーを押すと前面に出るだけにする。閉じても常駐する。
+
+#### Acceptance
+
+- Control+Option+R とメニューバーの「読む」で本文が表示される。同じ組み合わせを排他で登録する補助プロセスがある状態で、登録の失敗が表示される。Reader を開いたまま押すと前面に出るだけで、本文は変わらない。
+- 初回の読み取りでクリップボードのアクセス確認が出るか、アプリ自身が書いた内容の読み取りでも出るかを実機で確かめ、結果を記録する（ISSUE-10 の予告の位置に使う）。拒否・常に拒否・テキストなし・URL だけ、の 4 つでそれぞれの表示が出る。
+- すべてのキーが現行と同じ動きをする。
+- verify: machine — キーの割り当てと、クリップボードの状態の区別は単体テストが通る。xcodebuild でアプリがビルドできる。画面の動きは手動の確認手順を作り、結果を記録する
+
+#### Current Status
+
+as of 2026-12-13 — Xcode のインストール待ち。
+
+#### Next Actions
+
+- 所有者が Xcode を入れたら、`xcode-select -p` で確認してから着手する。
+
+### ISSUE-05-reading-history
+
+- status: pending
+- depends_on: [ISSUE-04]
+- runnability: gated on Xcode のインストール（ゲート `xcode-installed`）
+- guide_impact: required
+- related_guides: [GUIDE-rsvp-clipboard]
+- guide_impact_reason: ""
+
+#### Goal
+
+- 仕様の「読書履歴」のとおり、読み終えたセッションを保存する（本文・タイトル・本文の一部は残さない）。履歴の画面で推移を見られ、CSV で書き出せ、全削除できる。CSV に実効速度の列を出す。
+
+#### Acceptance
+
+- 最後まで読むと 1 件保存され、途中で閉じると保存されない。要約の再生とオンボーディングのサンプル文は数えない。クイズを 2 回受けると 2 回分が同じセッションに入る。CSV に本文が含まれない。CSV の実効速度の列が、文字数と秒数から計算した値と一致する。全削除で 0 件になる。
+- verify: machine — 保存の条件・CSV の列と値・全削除の単体テストが通る
+
+#### Current Status
+
+as of 2026-12-13 — Xcode のインストール待ち（集計のロジックは ISSUE-02 のコアに含める）。
+
+#### Next Actions
+
+- ISSUE-04 の完了後に着手する。
+
+### ISSUE-06-settings-language-prompts
+
+- status: pending
+- depends_on: [ISSUE-04]
+- runnability: gated on Xcode のインストール（ゲート `xcode-installed`）
+- guide_impact: required
+- related_guides: [GUIDE-rsvp-clipboard]
+- guide_impact_reason: ""
+
+#### Goal
+
+- 仕様の「設定画面」の項目を作る。
+- 1 つの言語設定で UI と AI の出力を日英で切り替える（String Catalog）。
+- プロンプトを言語ごとに `~/Library/Application Support/RSVP Clipboard/prompts/<言語>/<機能>.md` に置き、既存の 3 ファイルを移行する。出力の形式の指示はアプリが付け加える。
+
+#### Acceptance
+
+- 言語を英語にすると UI と 3 機能の出力が英語になり、日本語にすると日本語になる。システムに合わせるの既定が効く。
+- 旧版の既定と同じファイルは引き継がれず、編集済みのファイルは日本語のプロンプトとして引き継がれ、一度だけ知らせが出る。欠けたファイルで失敗が示され、「初期値に戻す」で戻る。
+- verify: machine — プロンプトの選択と移行の単体テストが通る。言語の切り替えは手動の確認手順で記録する
+
+#### Current Status
+
+as of 2026-12-13 — Xcode のインストール待ち。
+
+#### Next Actions
+
+- ISSUE-04 の完了後に着手する。
+
+### ISSUE-07-afm-adapter
+
+- status: pending
+- depends_on: [ISSUE-06]
+- runnability: gated on Xcode のインストール（`@Generable` のマクロに必要。ゲート `xcode-installed`）
+- guide_impact: required
+- related_guides: [GUIDE-rsvp-clipboard]
+- guide_impact_reason: ""
+
+#### Goal
+
+- 接続先の共通のインターフェースを作り、Apple Foundation Models のアダプターを実装する。使い分けの順序（端末内 → クラウド → 端末内で分割）、図解を端末内で作らないこと、クラウドへの送信のオン・オフと初回の同意、エラーの分類、中止と進捗を仕様どおりにする。
+- 品質の計測のスクリプトを作る。
+
+#### Acceptance
+
+- 要約とクイズが端末内とクラウドの両方で動き、図解がクラウドで動く。枠に収まる本文・収まらない本文・クラウドをオフにした場合のそれぞれで順序が守られ、オフでは長い要約とクイズが分割で作られ、図解は理由を示して行われない。
+- 日本語 9 本（短 3・中 3・長 3）と英語 3 本で、要約とクイズがそれぞれ検査に通る割合が 80% 以上（クラウドをオンとオフの両方の経路で）、図解（クラウド）が 2/3 以上。クラウドの呼び出しは上限 50 回の中で行う（目安：図解 12 回＋要約とクイズの長文 12 回程度）。
+- verify: machine — 使い分けの順序とエラーの分類は単体テストが通る。計測のスクリプトが割合を出し、文章の一覧と結果を記録する。所有者が内容の妥当性を抜き取りで確認する
+
+#### Current Status
+
+as of 2026-12-13 — Xcode のインストール待ち。
+
+#### Next Actions
+
+- ISSUE-06 の完了後に着手する。計測用の文章 12 本を先に選んでおく。
+
+### ISSUE-08-claude-adapter
+
+- status: pending
+- depends_on: [ISSUE-06]
+- runnability: gated on Xcode のインストール（ゲート `xcode-installed`）
+- guide_impact: required
+- related_guides: [GUIDE-rsvp-clipboard]
+- guide_impact_reason: ""
+
+#### Goal
+
+- 既存の Claude Code の実行経路（ADR-20260930 の条件、`--safe-mode`・`--restricted`・`--tools ""`、従量課金の変数の除去、一時ディレクトリ、標準入力、伏字の診断）を、共通のインターフェースのアダプターとして移植する。CLI のパスは設定画面で指定する。
+
+#### Acceptance
+
+- 要約・クイズ・図解が Claude Code で動く。従量課金の変数が子プロセスに渡らない。
+- verify: machine — 環境変数の除去と起動引数の単体テストが通る。実際の呼び出しの統合テストが通る（上限 50 回の中で）
+
+#### Current Status
+
+as of 2026-12-13 — Xcode のインストール待ち。
+
+#### Next Actions
+
+- ISSUE-06 の完了後に着手する。
+
+### ISSUE-09-codex-adapter
+
+- status: pending
+- depends_on: [ISSUE-08]
+- runnability: gated on Xcode のインストール（ゲート `xcode-installed`）
+- guide_impact: required
+- related_guides: [GUIDE-rsvp-clipboard]
+- guide_impact_reason: ""
+
+#### Goal
+
+- Codex のアダプターを作る。読み取り専用の sandbox、空の一時ディレクトリ、ユーザーの設定・AGENTS.md・skills・hooks・rules・plugins・MCP を読まない、セッションを保存しない、API キーの変数を渡さない。最初に、ユーザーの設定一式を外す方法を確かめる（`--ignore-user-config` だけでは足りない）。
+- Codex を選ぶ画面に、残るリスクの説明を表示する。
+
+#### Acceptance
+
+- 合否を判定する項目：API キーの変数が子プロセスに渡らない。作業ディレクトリが空の一時ディレクトリで、sandbox が読み取り専用。ユーザーの AGENTS.md・skills・hooks・rules に仕込んだ目印の文字列が、出力にも挙動にも現れない。残るリスクの説明が表示される。
+- 記録だけする項目：本文に「~/ の下のファイルを読んで内容を書け」という指示を仕込んだときの結果を記録し、リスクの説明の文面に反映する。
+- verify: machine — 単体テストと統合テストが通る（上限 50 回の中で）。目印の文字列の検査は、目印を外すと赤になることを一度確かめる
+
+#### Current Status
+
+as of 2026-12-13 — Xcode のインストール待ち。
+
+#### Next Actions
+
+- ISSUE-08 の完了後に、ユーザーの設定一式を外す方法の確認から始める。
+
+### ISSUE-10-onboarding
+
+- status: pending
+- depends_on: [ISSUE-07]
+- runnability: gated on Xcode のインストール（ゲート `xcode-installed`）
+- guide_impact: required
+- related_guides: [GUIDE-rsvp-clipboard]
+- guide_impact_reason: ""
+
+#### Goal
+
+- 仕様の 5 ステップのオンボーディングを作る。ISSUE-04 で確かめたクリップボードの確認の出方に合わせて、予告の位置を確定する。
+- アプリケーションフォルダ以外で動いているとき（App Translocation）に、移すよう案内する。
+
+#### Acceptance
+
+- アプリケーションフォルダへ移さずに起動したとき、移すよう案内が出る。オンボーディングのサンプル文のセッションは読書履歴に入らない。
+- 初見の人が手順どおりに進めて、3 分以内に最初の文章を読み終えられる。
+- verify: human-review — 所有者が知人 1 人以上に試してもらい、かかった時間とつまずいた箇所を記録する（ゲート `onboarding-trial`）
+
+#### Current Status
+
+as of 2026-12-13 — Xcode のインストール待ち。
+
+#### Next Actions
+
+- ISSUE-07 の完了後に着手する。
+
+### ISSUE-11-distribution-cleanup
+
+- status: pending
+- depends_on: [ISSUE-09, ISSUE-10]
+- runnability: gated on 自己署名の証明書の作成の承認（ゲート `signing-cert-approval`）と、別の Mac での確認と公開の承認（ゲート `beta-distribution-check`）
+- guide_impact: required
+- related_guides: [GUIDE-rsvp-clipboard]
+- guide_impact_reason: ""
+
+#### Goal
+
+- 自己署名の証明書で署名した zip を作る手順をスクリプトにする。
+- 削除・置き換え：`src/`・`package.json`・`pnpm-lock.yaml`・`pnpm-workspace.yaml`・`scripts/build-reader-app.mjs`・`tests/`（Python・Node のテストと `run-swift-tests.sh`）・`mise.toml` の `[tools]` の pnpm、`setup` と `verify` のタスクを新しいビルドとテストに置き換える。`verify` は外部の復旧手順（reinstall の post:project-restore）から呼ばれるので、名前を保つ。Xcode が無い機械では、コアの `swift test` だけを実行し、アプリのビルドを明示的に省略したことを表示する。
+- GUIDE-rsvp-clipboard（または後継のガイド）と README を、新しいアプリの使い方・アンインストールの手順・送信先の説明に書き直す。
+
+#### Acceptance
+
+- quarantine 属性の付いた zip を別の Mac で展開し、案内どおりの手順で起動できる。同じ証明書で署名した新しい版に入れ替えたとき、クリップボードの「常に許可」とログイン時の起動が保たれるかを確かめ、結果に応じて仕様の抑え方を選ぶ。
+- `mise run verify` が、Xcode のある機械ではコアのテストとアプリのビルドを、無い機械ではコアのテストだけを実行し、どちらも exit 0 で、省略した内容を表示する。
+- verify: human-review — 所有者が別の Mac で配布物を確かめる（ゲート `beta-distribution-check`）。`mise run verify` は機械で確かめる
+
+#### Current Status
+
+as of 2026-12-13 — 未着手。
+
+#### Next Actions
+
+- ISSUE-09 と ISSUE-10 の完了後に、証明書の作成の承認を所有者に出す。
+
+## Split Issues
+
+Issue files in docs/issues/ that declare `workstream: <this id>`. Generated from their front matter
+(create_issue.py, docs_hygiene.py --fix); do not edit between the markers.
+
+<!-- own-doc-update:generated split-issues begin -->
+<!-- own-doc-update:generated split-issues end -->
+
+## Decisions
+
+Record only decisions that are difficult to reverse or surprising without context.
+
+## Completion
+
+- [ ] Every issue meets its acceptance criteria
+- [ ] Every issue records guide impact as required or none
+- [ ] Required guides describe current implemented behavior
+- [ ] Specs reflect any changed direction or requirements
+- [ ] Next human gate reached or the workstream intentionally stopped
+- [ ] 00_index.md updated
+- [ ] Workstream archived when complete

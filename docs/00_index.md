@@ -17,6 +17,7 @@ Read this file first. Do not scan all docs unless needed. Read the active workst
 
 <!-- own-doc-update:generated active-workstreams begin -->
 - [WS-20261024-erase-data-protection](workstreams/WS-20261024-erase-data-protection.md) — 消去の前に、ここにしか無いデータを守る · high · due none
+- [WS-20261213-rsvp-mac-standalone-phase1](workstreams/WS-20261213-rsvp-mac-standalone-phase1.md) — 単体の macOS アプリにして限定ベータを配れる状態にする（Phase 1） · high · due none
 <!-- own-doc-update:generated active-workstreams end -->
 
 ## Specs
@@ -24,6 +25,7 @@ Read this file first. Do not scan all docs unless needed. Read the active workst
 - [SPEC-rsvp-html-infographic](specs/SPEC-rsvp-html-infographic.md) — `f` で図解HTMLを開き、一時ファイルを終了時に削除する。`h/j/k/l` 操作も追加
 - [SPEC-rsvp-clipboard-summary](specs/SPEC-rsvp-clipboard-summary.md) — 起動時の本文を日本語で要約し、同じReaderでRSVP再生する
 - [SPEC-rsvp-clipboard-quiz](specs/SPEC-rsvp-clipboard-quiz.md) — `q` で本文理解クイズを行い、`a`・`b`・`c` で回答する
+- [SPEC-rsvp-mac-standalone-app](specs/SPEC-rsvp-mac-standalone-app.md) — Phase 1: 単体の macOS アプリ・設定画面・オンボーディング・AI 接続先の切り替え・限定ベータ
 
 ## ADRs
 
@@ -36,6 +38,8 @@ Read this file first. Do not scan all docs unless needed. Read the active workst
 - [ADR-20260930-rsvp-subscription-only-cli-environment](adrs/ADR-20260930-rsvp-subscription-only-cli-environment.md) — keep the summary CLI on subscription authentication
 - [ADR-20261001-rsvp-disposable-html-diagram-hjkl](adrs/ADR-20261001-rsvp-disposable-html-diagram-hjkl.md) — open temporary diagrams in the browser and add HJKL controls
 - [ADR-20261201-rsvp-pnpm](adrs/ADR-20261201-rsvp-pnpm.md) — use pnpm with one pinned version and one lockfile; esbuild's install script is ignored
+- [ADR-20261212-rsvp-apple-first-swift-portable-core](adrs/ADR-20261212-rsvp-apple-first-swift-portable-core.md) — stay Swift, Mac first, SwiftUI reader, core guarded by golden fixtures; Rust deferred until Windows
+- [ADR-20261212-rsvp-llm-provider-adapters](adrs/ADR-20261212-rsvp-llm-provider-adapters.md) — on-device Apple Foundation Models by default; Claude Code / Codex subscription CLIs switchable on Mac
 
 ## Active Issues
 
