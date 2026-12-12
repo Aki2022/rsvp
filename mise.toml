@@ -8,6 +8,10 @@ pnpm = "10.34.9"
 description = "Install the locked pnpm dependencies"
 run = "pnpm install --frozen-lockfile"
 
+[tasks.test-core]
+description = "Run the RSVPCore package tests (golden fixtures included)"
+run = "RSVPCore/Scripts/test.sh"
+
 [tasks.verify]
-description = "Run the Python, Node and Swift tests"
-run = "pnpm test"
+description = "Run the Python, Node and Swift tests, then the RSVPCore package tests"
+run = ["pnpm test", "RSVPCore/Scripts/test.sh"]

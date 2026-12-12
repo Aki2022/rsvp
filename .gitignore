@@ -1,6 +1,8 @@
 .DS_Store
 node_modules/
 build/
+.build/
+.swiftpm/
 dist/
 raycast-env.d.ts
 /assets/RSVPReader.app/

@@ -1,0 +1,53 @@
+{
+  "texts": [
+    "",
+    "   ",
+    "https://example.com/path?q=1",
+    "詳しくは https://example.com/docs を参照してください。",
+    "See www.example.org, then example.com/page. Done!",
+    "公式アカウントは @example.com です。",
+    "今日は良い天気です。明日は雨が降るでしょう。",
+    "新しい予算案が国会で承認され、来年度から施行される予定です。",
+    "彼は資料を読んで、会議に出席しました。",
+    "東京都千代田区霞が関の行政機関で働いています。",
+    "AIを使った業務改善プロジェクトは、3か月で完了した。",
+    "The quick brown fox jumps over the lazy dog.",
+    "First, read the report; then, decide: approve or reject?",
+    "Antidisestablishmentarianismisaverylongwordthatkeepsgoingonandon end.",
+    "日本語とEnglishが混ざった文章、mixed text です。",
+    "……！？",
+    "「引用符」の中の文章。『二重』もある。",
+    "1. 最初の項目\n2. 次の項目\n- 箇条書き",
+    "改行を\n含む\n\n文章です。"
+  ],
+  "markdown": [
+    "# 見出し\n本文です。",
+    "**太字**と_斜体_と`コード`。",
+    "[リンク](https://example.com)の文章。",
+    "> 引用\n- 項目一\n1) 項目二",
+    "```swift\nlet x = 1\n```",
+    "  余分な   空白  "
+  ],
+  "timing": [
+    ["今日は", 300],
+    ["良い天気です。", 300],
+    ["予算案が、", 300],
+    ["word", 300],
+    ["extraordinarily", 300],
+    ["end.", 600],
+    ["first,", 150],
+    ["question?", 1200],
+    ["a", 30],
+    ["東京都千代田区霞が関の行政機関", 300]
+  ],
+  "quizOutputs": [
+    "{\"questions\":[{\"question\":\"何が増えた？\",\"choices\":{\"a\":\"人口\",\"b\":\"予算\",\"c\":\"税金\"},\"correctAnswer\":\"b\",\"explanation\":\"本文で予算が増えたとある。\"}]}",
+    "```json\n{\"questions\":[{\"question\":\"Q1\",\"choices\":{\"a\":\"x\",\"b\":\"y\",\"c\":\"z\"},\"correctAnswer\":\"a\",\"explanation\":\"E\"}]}\n```",
+    "{\"questions\":[]}",
+    "not json",
+    "{\"questions\":[{\"question\":\"Q\",\"choices\":{\"a\":\"same\",\"b\":\"Same\",\"c\":\"z\"},\"correctAnswer\":\"a\",\"explanation\":\"E\"}]}",
+    "{\"questions\":[{\"question\":\"Q\",\"choices\":{\"a\":\"x\",\"b\":\"y\",\"c\":\"z\"},\"correctAnswer\":\"a\",\"explanation\":\"E\"},{\"question\":\" q \",\"choices\":{\"a\":\"x\",\"b\":\"y\",\"c\":\"z\"},\"correctAnswer\":\"b\",\"explanation\":\"E\"}]}",
+    "{\"questions\":[{\"question\":\"Q\",\"choices\":{\"a\":\"x\",\"b\":\"y\",\"c\":\"z\"},\"correctAnswer\":\"d\",\"explanation\":\"E\"}]}",
+    "{\"questions\":[{\"question\":\"Q\",\"choices\":{\"a\":\"x\",\"b\":\"y\",\"c\":\"z\"},\"correctAnswer\":\"a\",\"explanation\":\"  \"}]}"
+  ]
+}

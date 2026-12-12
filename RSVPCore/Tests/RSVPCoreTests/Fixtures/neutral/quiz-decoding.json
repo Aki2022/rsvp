@@ -1,0 +1,64 @@
+[
+  {
+    "input" : "{\"questions\":[{\"question\":\"何が増えた？\",\"choices\":{\"a\":\"人口\",\"b\":\"予算\",\"c\":\"税金\"},\"correctAnswer\":\"b\",\"explanation\":\"本文で予算が増えたとある。\"}]}",
+    "quiz" : {
+      "questions" : [
+        {
+          "choices" : {
+            "a" : "人口",
+            "b" : "予算",
+            "c" : "税金"
+          },
+          "correctAnswer" : "b",
+          "explanation" : "本文で予算が増えたとある。",
+          "question" : "何が増えた？"
+        }
+      ]
+    }
+  },
+  {
+    "input" : "```json\n{\"questions\":[{\"question\":\"Q1\",\"choices\":{\"a\":\"x\",\"b\":\"y\",\"c\":\"z\"},\"correctAnswer\":\"a\",\"explanation\":\"E\"}]}\n```",
+    "quiz" : {
+      "questions" : [
+        {
+          "choices" : {
+            "a" : "x",
+            "b" : "y",
+            "c" : "z"
+          },
+          "correctAnswer" : "a",
+          "explanation" : "E",
+          "question" : "Q1"
+        }
+      ]
+    }
+  },
+  {
+    "input" : "{\"questions\":[]}",
+    "quiz" : {
+      "questions" : [
+
+      ]
+    }
+  },
+  {
+    "error" : "invalidResponse",
+    "input" : "not json"
+  },
+  {
+    "error" : "invalidResponse",
+    "input" : "{\"questions\":[{\"question\":\"Q\",\"choices\":{\"a\":\"same\",\"b\":\"Same\",\"c\":\"z\"},\"correctAnswer\":\"a\",\"explanation\":\"E\"}]}"
+  },
+  {
+    "error" : "invalidResponse",
+    "input" : "{\"questions\":[{\"question\":\"Q\",\"choices\":{\"a\":\"x\",\"b\":\"y\",\"c\":\"z\"},\"correctAnswer\":\"a\",\"explanation\":\"E\"},{\"question\":\" q \",\"choices\":{\"a\":\"x\",\"b\":\"y\",\"c\":\"z\"},\"correctAnswer\":\"b\",\"explanation\":\"E\"}]}"
+  },
+  {
+    "error" : "invalidResponse",
+    "input" : "{\"questions\":[{\"question\":\"Q\",\"choices\":{\"a\":\"x\",\"b\":\"y\",\"c\":\"z\"},\"correctAnswer\":\"d\",\"explanation\":\"E\"}]}"
+  },
+  {
+    "error" : "invalidResponse",
+    "input" : "{\"questions\":[{\"question\":\"Q\",\"choices\":{\"a\":\"x\",\"b\":\"y\",\"c\":\"z\"},\"correctAnswer\":\"a\",\"explanation\":\"  \"}]}"
+  }
+]

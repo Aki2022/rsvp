@@ -57,7 +57,7 @@ related_guides: [GUIDE-rsvp-clipboard]
 | Issue | Status | Depends on | Outcome |
 | --- | --- | --- | --- |
 | ISSUE-01-docs-supersede-raycast-era | complete | none | Raycast 時代の ADR・仕様を置き換え、Current Focus を更新する |
-| ISSUE-02-core-package-golden-fixtures | pending | none | UI に依存しないコアを SwiftPM のパッケージに切り出し、ゴールデンフィクスチャで固定する |
+| ISSUE-02-core-package-golden-fixtures | complete | none | UI に依存しないコアを SwiftPM のパッケージに切り出し、ゴールデンフィクスチャで固定する |
 | ISSUE-03-budoux-comparison | pending | ISSUE-02 | BudouX を実装し、NaturalLanguage と比べて採用を決める |
 | ISSUE-04-app-shell-reader | pending | ISSUE-02 | メニューバー・ホットキー・クリップボード・SwiftUI の Reader |
 | ISSUE-05-reading-history | pending | ISSUE-04 | 読書履歴の保存・画面・CSV・全削除 |
@@ -97,7 +97,7 @@ as of 2026-12-13 — 完了。ADR-20261213-rsvp-retire-raycast-standalone-app �
 
 ### ISSUE-02-core-package-golden-fixtures
 
-- status: pending
+- status: complete
 - depends_on: []
 - runnability: ready
 - guide_impact: none
@@ -117,11 +117,14 @@ as of 2026-12-13 — 完了。ADR-20261213-rsvp-retire-raycast-standalone-app �
 
 #### Current Status
 
-as of 2026-12-13 — 未着手。
+as of 2026-12-13 — 完了。`RSVPCore/`（SwiftPM、macOS 26.4）に TextCleaner・ReadingTiming・NaturalLanguageChunker・Quiz・QuizQuestionCount・ReadingSession/ReadingHistoryCSV を切り出した。フィクスチャは新しいコアを使わずに旧実装から `RSVPCore/Scripts/record-legacy-fixtures.sh` で記録した（URL 19・Markdown 6・表示時間 10・クイズ 8・分割 19 件）。`RSVPCore/Scripts/test.sh` で 11 テストが通る。分割と表示時間のフィクスチャを 1 件ずつ壊して赤になることを確かめた。`mise run verify` にコアのテストを加え、exit 0。
+
+- 観察：CLT だけの環境では、swift-testing のマクロのプラグインが読み込まれないことが不定期に起きた（クリーンビルドでも）。プラグインのディレクトリを明示的に渡すと 5/5・差分 3/3 で通ったので、`test.sh` はそうしている。
+- 観察（旧実装の挙動をそのまま記録したもの）：空白だけの入力は空白の語句 3 つになる。URL を除いた跡の句読点が前の語に付く（`See,`）。Reader に入る前の入力の検査で弾かれる想定だが、ISSUE-04 で入口の検査を確かめる。
 
 #### Next Actions
 
-- `assets/rsvp.swift` の分割と表示時間の関数を読み、パッケージの構成を決める。
+- なし。
 
 ### ISSUE-03-budoux-comparison
 
