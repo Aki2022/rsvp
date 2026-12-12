@@ -2,13 +2,16 @@
 id: SPEC-rsvp-clipboard-quiz
 status: active
 created_at: 2026-10-01
-updated_at: 2026-10-24
+updated_at: 2026-12-13
 related_guides:
   - GUIDE-rsvp-clipboard
 affected_workstreams: []
 ---
 
 # RSVPでクリップボード本文の理解度クイズを行う
+
+
+> この仕様のうち、Raycast・`claude2`・10 問固定・前回の問題や正解数を保持しない、に関する要件は、[SPEC-rsvp-mac-standalone-app](SPEC-rsvp-mac-standalone-app.md) が実装された時点で置き換わる。それ以外の要件は引き続き有効。
 
 ## Purpose
 

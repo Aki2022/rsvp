@@ -1,15 +1,15 @@
 ---
 id: ADR-20260930-rsvp-launch-reader-app-bundle
-status: accepted
+status: superseded
 scope: development
 created_at: 2026-09-30
-updated_at: 2026-09-30
+updated_at: 2026-12-13
 source_workstreams: []
 source_issues: [ISSUE-20260929-rsvp-clipboard-summary]
 related_specs: [SPEC-rsvp-clipboard-summary]
 related_guides: [GUIDE-rsvp-clipboard]
 supersedes: ""
-superseded_by: ""
+superseded_by: "ADR-20261213-rsvp-retire-raycast-standalone-app"
 ---
 
 # Decision: Launch the RSVP reader as a signed macOS app bundle
@@ -54,3 +54,7 @@ The reader continues to invoke only the user-configured Claude Code-compatible C
 - Source issue: [ISSUE-20260929-rsvp-clipboard-summary](../issues/ISSUE-20260929-rsvp-clipboard-summary.md)
 - Summary behavior: [SPEC-rsvp-clipboard-summary](../specs/SPEC-rsvp-clipboard-summary.md)
 - Usage guide: [GUIDE-rsvp-clipboard](../guides/GUIDE-rsvp-clipboard.md)
+
+## Superseded
+
+Superseded by [ADR-20261213-rsvp-retire-raycast-standalone-app](ADR-20261213-rsvp-retire-raycast-standalone-app.md): the Raycast extension is retired in favor of a standalone app.
