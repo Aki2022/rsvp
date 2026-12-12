@@ -1,0 +1,52 @@
+[
+  {
+    "seconds" : 0.20000000000000001,
+    "token" : "今日は",
+    "wordsPerMinute" : 300
+  },
+  {
+    "seconds" : 0.40000000000000002,
+    "token" : "良い天気です。",
+    "wordsPerMinute" : 300
+  },
+  {
+    "seconds" : 0.28999999999999998,
+    "token" : "予算案が、",
+    "wordsPerMinute" : 300
+  },
+  {
+    "seconds" : 0.20000000000000001,
+    "token" : "word",
+    "wordsPerMinute" : 300
+  },
+  {
+    "seconds" : 0.27386127875258309,
+    "token" : "extraordinarily",
+    "wordsPerMinute" : 300
+  },
+  {
+    "seconds" : 0.20000000000000001,
+    "token" : "end.",
+    "wordsPerMinute" : 600
+  },
+  {
+    "seconds" : 0.57999999999999996,
+    "token" : "first,",
+    "wordsPerMinute" : 150
+  },
+  {
+    "seconds" : 0.10606601717798213,
+    "token" : "question?",
+    "wordsPerMinute" : 1200
+  },
+  {
+    "seconds" : 2,
+    "token" : "a",
+    "wordsPerMinute" : 30
+  },
+  {
+    "seconds" : 0.27386127875258309,
+    "token" : "東京都千代田区霞が関の行政機関",
+    "wordsPerMinute" : 300
+  }
+]

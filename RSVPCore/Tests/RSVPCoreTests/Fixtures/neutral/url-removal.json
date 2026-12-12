@@ -1,0 +1,78 @@
+[
+  {
+    "input" : "",
+    "output" : ""
+  },
+  {
+    "input" : "   ",
+    "output" : "   "
+  },
+  {
+    "input" : "https://example.com/path?q=1",
+    "output" : ""
+  },
+  {
+    "input" : "詳しくは https://example.com/docs を参照してください。",
+    "output" : "詳しくは を参照してください。"
+  },
+  {
+    "input" : "See www.example.org, then example.com/page. Done!",
+    "output" : "See , then . Done!"
+  },
+  {
+    "input" : "公式アカウントは @example.com です。",
+    "output" : "公式アカウントは @example.com です。"
+  },
+  {
+    "input" : "今日は良い天気です。明日は雨が降るでしょう。",
+    "output" : "今日は良い天気です。明日は雨が降るでしょう。"
+  },
+  {
+    "input" : "新しい予算案が国会で承認され、来年度から施行される予定です。",
+    "output" : "新しい予算案が国会で承認され、来年度から施行される予定です。"
+  },
+  {
+    "input" : "彼は資料を読んで、会議に出席しました。",
+    "output" : "彼は資料を読んで、会議に出席しました。"
+  },
+  {
+    "input" : "東京都千代田区霞が関の行政機関で働いています。",
+    "output" : "東京都千代田区霞が関の行政機関で働いています。"
+  },
+  {
+    "input" : "AIを使った業務改善プロジェクトは、3か月で完了した。",
+    "output" : "AIを使った業務改善プロジェクトは、3か月で完了した。"
+  },
+  {
+    "input" : "The quick brown fox jumps over the lazy dog.",
+    "output" : "The quick brown fox jumps over the lazy dog."
+  },
+  {
+    "input" : "First, read the report; then, decide: approve or reject?",
+    "output" : "First, read the report; then, decide: approve or reject?"
+  },
+  {
+    "input" : "Antidisestablishmentarianismisaverylongwordthatkeepsgoingonandon end.",
+    "output" : "Antidisestablishmentarianismisaverylongwordthatkeepsgoingonandon end."
+  },
+  {
+    "input" : "日本語とEnglishが混ざった文章、mixed text です。",
+    "output" : "日本語とEnglishが混ざった文章、mixed text です。"
+  },
+  {
+    "input" : "……！？",
+    "output" : "……！？"
+  },
+  {
+    "input" : "「引用符」の中の文章。『二重』もある。",
+    "output" : "「引用符」の中の文章。『二重』もある。"
+  },
+  {
+    "input" : "1. 最初の項目\n2. 次の項目\n- 箇条書き",
+    "output" : "1. 最初の項目\n2. 次の項目\n- 箇条書き"
+  },
+  {
+    "input" : "改行を\n含む\n\n文章です。",
+    "output" : "改行を\n含む\n\n文章です。"
+  }
+]
