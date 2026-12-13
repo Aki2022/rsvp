@@ -58,7 +58,7 @@ related_guides: [GUIDE-rsvp-clipboard]
 | --- | --- | --- | --- |
 | ISSUE-01-docs-supersede-raycast-era | complete | none | Raycast 時代の ADR・仕様を置き換え、Current Focus を更新する |
 | ISSUE-02-core-package-golden-fixtures | complete | none | UI に依存しないコアを SwiftPM のパッケージに切り出し、ゴールデンフィクスチャで固定する |
-| ISSUE-03-budoux-comparison | pending | ISSUE-02 | BudouX を実装し、NaturalLanguage と比べて採用を決める |
+| ISSUE-03-budoux-comparison | in_progress | ISSUE-02 | BudouX を実装し、NaturalLanguage と比べて採用を決める |
 | ISSUE-04-app-shell-reader | pending | ISSUE-02 | メニューバー・ホットキー・クリップボード・SwiftUI の Reader |
 | ISSUE-05-reading-history | pending | ISSUE-04 | 読書履歴の保存・画面・CSV・全削除 |
 | ISSUE-06-settings-language-prompts | pending | ISSUE-04 | 設定画面・言語（日英）・プロンプトの保存と移行 |
@@ -128,9 +128,9 @@ as of 2026-12-13 — 完了。`RSVPCore/`（SwiftPM、macOS 26.4）に TextClean
 
 ### ISSUE-03-budoux-comparison
 
-- status: pending
+- status: in_progress
 - depends_on: [ISSUE-02]
-- runnability: ready
+- runnability: gated on 所有者の比較の判定（ゲート `budoux-judgement`）
 - guide_impact: none
 - related_guides: []
 - guide_impact_reason: "採用の判定までは挙動を変えない。採用した場合の挙動は ISSUE-04 で Reader に入る"
@@ -147,11 +147,22 @@ as of 2026-12-13 — 完了。`RSVPCore/`（SwiftPM、macOS 26.4）に TextClean
 
 #### Current Status
 
-as of 2026-12-13 — 依存の追加の確認待ち。google/budoux は Apache-2.0、日本語モデルは `budoux/models/ja.json`（19,653 バイト）。これを `RSVPCore` にリソースとして同梱し、ライセンス表記を添える案を所有者に確認中。
+as of 2026-12-13 — 実装と比較の資料ができ、所有者の判定待ち（ゲート `budoux-judgement`）。
+- 所有者が取り込みを承認した（2026-12-13）。google/budoux の commit bc38e2d から `ja.json` と LICENSE を `RSVPCore/Sources/RSVPCore/Resources/BudouX/` にそのまま取り込み、NOTICE を添えた。
+- 推論は `BudouXParser`（`parser.py` の移植）と `BudouXChunker`。Reader にはまだ入れていない。
+- テストの正解は 3 つ。どれも上流のコードを実行せずに用意した：
+  - 上流の `tests/test_parser.py` の期待値を書き写した `Fixtures/neutral/budoux-ja.json`
+  - 上流の品質データ `tests/quality/ja.tsv` をそのまま使う `budoux-ja-quality.tsv`
+  - 特徴ごとの窓を 1 つずつ固定する手書きのテスト
+
+  品質データだけでは TW2 の 2 倍の抜けを検出できなかったため、3 つ目を足した。足した後、3 種類の壊し方（TW2 の係数・窓の範囲・TW1 の位置）がどれも赤になることを確かめた。
+- 比較の資料は [budoux-comparison-20261213](../log/budoux-comparison-20261213.md)。方式を伏せた A/B で、`swift run chunk-comparison` で作り直せる。
+- 分かったこと：いまの NaturalLanguage 方式は、macOS 27 では助詞や語尾をつなぐ処理がほとんど効かず、平均 1.6〜2.1 文字の塊に分かれる。BudouX は平均 3.8〜5.3 文字。
 
 #### Next Actions
 
-- 所有者の承認後、`ja.json` を取り込み、推論を Swift で実装して、比較の資料（日本語 10 本）を作る。
+- 所有者が比較の資料で文章ごとに A か B を選ぶ。
+- BudouX が多数なら、Reader の分割を BudouX に替え、分割のフィクスチャをプラットフォームに依存しない層に移す（ISSUE-04 で Reader に入れる）。NaturalLanguage が多数なら、`BudouX` 一式と `chunk-comparison` を外す。
 
 ### ISSUE-04-app-shell-reader
 
@@ -177,7 +188,7 @@ as of 2026-12-13 — 依存の追加の確認待ち。google/budoux は Apache-2
 
 #### Current Status
 
-as of 2026-12-13 — Xcode のインストール待ち（ゲート `xcode-installed`）。ISSUE-01・ISSUE-02 は完了し、Xcode なしで進められる作業は ISSUE-03 の承認待ちを除いて残っていない。
+as of 2026-12-13 — Xcode のインストール待ち（ゲート `xcode-installed`）。ISSUE-01・ISSUE-02 は完了し、ISSUE-03 は所有者の判定待ち。Xcode なしで進められる作業は残っていない。Xcode は所有者の希望で、Nix（nix-darwin の Mac App Store の宣言）で入れて管理する。宣言の変更は所有者の環境のリポジトリで PR になっている。サインイン・switch・`xcode-select -s` は所有者が行う。
 
 #### Next Actions
 

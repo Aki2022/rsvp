@@ -6,9 +6,17 @@ let package = Package(
     platforms: [.macOS("26.4")],
     products: [
         .library(name: "RSVPCore", targets: ["RSVPCore"]),
+        .executable(name: "chunk-comparison", targets: ["ChunkComparison"]),
     ],
     targets: [
-        .target(name: "RSVPCore"),
+        .target(
+            name: "RSVPCore",
+            resources: [.copy("Resources/BudouX")]
+        ),
+        .executableTarget(
+            name: "ChunkComparison",
+            dependencies: ["RSVPCore"]
+        ),
         .testTarget(
             name: "RSVPCoreTests",
             dependencies: ["RSVPCore"],
