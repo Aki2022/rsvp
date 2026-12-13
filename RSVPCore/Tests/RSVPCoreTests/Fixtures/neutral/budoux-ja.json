@@ -1,0 +1,313 @@
+{
+  "source": {
+    "repository": "google/budoux",
+    "commit": "bc38e2d344455994b9cb026c5f860caad5258d1d",
+    "license": "Apache-2.0",
+    "transcribed_from": "tests/test_parser.py (expected values only; upstream code was not executed)",
+    "quality_data": "tests/quality/ja.tsv -> budoux-ja-quality.tsv (verbatim)",
+    "model": "budoux/models/ja.json",
+    "model_sha256": "20c26c8ef7467474d7c95cf63296deee1947c995e5fe1619ee83e44bedd8af9f"
+  },
+  "custom_model_cases": [
+    {
+      "model": {
+        "UW4": {
+          "a": 10000
+        }
+      },
+      "input": "abcdeabcd",
+      "chunks": [
+        "abcde",
+        "abcd"
+      ]
+    },
+    {
+      "model": {
+        "UW4": {
+          "b": 10000
+        }
+      },
+      "input": "abcdeabcd",
+      "chunks": [
+        "a",
+        "bcdea",
+        "bcd"
+      ]
+    },
+    {
+      "model": {},
+      "input": "",
+      "chunks": []
+    },
+    {
+      "model": {
+        "UW4": {
+          "d": 1000,
+          "e": 1000
+        },
+        "UW2": {
+          "c": -2000
+        }
+      },
+      "input": "abc​def",
+      "chunks": [
+        "abc​",
+        "def"
+      ]
+    },
+    {
+      "model": {
+        "UW4": {
+          "d": 1000,
+          "e": 1000
+        },
+        "UW2": {
+          "c": -2000
+        }
+      },
+      "input": "​",
+      "chunks": [
+        "​"
+      ]
+    },
+    {
+      "model": {
+        "UW1": {
+          "x": -1
+        }
+      },
+      "input": "abc",
+      "chunks": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "model": {
+        "UW1": {
+          "x": -1
+        }
+      },
+      "input": "がら",
+      "chunks": [
+        "が",
+        "ら"
+      ]
+    },
+    {
+      "model": {
+        "UW1": {
+          "x": -1
+        }
+      },
+      "input": "กีa",
+      "chunks": [
+        "กี",
+        "a"
+      ]
+    },
+    {
+      "model": {
+        "UW1": {
+          "x": -1
+        }
+      },
+      "input": "a❤️b",
+      "chunks": [
+        "a",
+        "❤️",
+        "b"
+      ]
+    },
+    {
+      "model": {
+        "UW1": {
+          "x": -1
+        }
+      },
+      "input": "葛󠄀飾",
+      "chunks": [
+        "葛󠄀",
+        "飾"
+      ]
+    },
+    {
+      "model": {
+        "UW1": {
+          "x": -1
+        }
+      },
+      "input": "1️⃣a",
+      "chunks": [
+        "1️⃣",
+        "a"
+      ]
+    },
+    {
+      "model": {
+        "UW1": {
+          "x": -1
+        }
+      },
+      "input": "👍🏽a",
+      "chunks": [
+        "👍🏽",
+        "a"
+      ]
+    },
+    {
+      "model": {
+        "UW1": {
+          "x": -1
+        }
+      },
+      "input": "👨‍👩‍👧a",
+      "chunks": [
+        "👨‍👩‍👧",
+        "a"
+      ]
+    },
+    {
+      "model": {
+        "UW1": {
+          "x": -1
+        }
+      },
+      "input": "🇯🇵🇹🇼🇯",
+      "chunks": [
+        "🇯🇵",
+        "🇹🇼",
+        "🇯"
+      ]
+    },
+    {
+      "model": {
+        "UW1": {
+          "x": -1
+        }
+      },
+      "input": "ｶﾞﾊﾟ",
+      "chunks": [
+        "ｶﾞ",
+        "ﾊﾟ"
+      ]
+    },
+    {
+      "model": {
+        "UW1": {
+          "x": -1
+        }
+      },
+      "input": "กำa",
+      "chunks": [
+        "กำ",
+        "a"
+      ]
+    },
+    {
+      "model": {
+        "UW1": {
+          "x": -1
+        }
+      },
+      "input": "ກຳa",
+      "chunks": [
+        "ກຳ",
+        "a"
+      ]
+    },
+    {
+      "model": {
+        "UW1": {
+          "x": -1
+        }
+      },
+      "input": "a‌b",
+      "chunks": [
+        "a‌",
+        "b"
+      ]
+    },
+    {
+      "model": {
+        "UW1": {
+          "x": -1
+        }
+      },
+      "input": "🏴󠁧󠁢󠁥󠁮󠁧󠁿a",
+      "chunks": [
+        "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+        "a"
+      ]
+    },
+    {
+      "model": {
+        "UW1": {
+          "x": -1
+        }
+      },
+      "input": "a\r\nb",
+      "chunks": [
+        "a",
+        "\r\n",
+        "b"
+      ]
+    },
+    {
+      "model": {
+        "UW1": {
+          "x": -1
+        }
+      },
+      "input": "a\nb",
+      "chunks": [
+        "a",
+        "\n",
+        "b"
+      ]
+    },
+    {
+      "model": {
+        "UW1": {
+          "x": -1
+        }
+      },
+      "input": "か​゙",
+      "chunks": [
+        "か​",
+        "゙"
+      ]
+    },
+    {
+      "model": {
+        "UW1": {
+          "x": -1
+        }
+      },
+      "input": "🇯​🇵🇷",
+      "chunks": [
+        "🇯​",
+        "🇵🇷"
+      ]
+    }
+  ],
+  "japanese_model_cases": [
+    {
+      "input": "Google の使命は、世界中の情報を整理し、世界中の人がアクセスできて使えるようにすることです。",
+      "chunks": [
+        "Google の",
+        "使命は、",
+        "世界中の",
+        "情報を",
+        "整理し、",
+        "世界中の",
+        "人が",
+        "アクセスできて",
+        "使えるように",
+        "する",
+        "ことです。"
+      ]
+    }
+  ]
+}

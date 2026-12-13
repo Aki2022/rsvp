@@ -1,0 +1,10 @@
+BudouX
+Copyright 2021 Google LLC
+Licensed under the Apache License, Version 2.0 (see LICENSE in this directory).
+
+ja.json is copied unmodified from google/budoux at commit
+bc38e2d344455994b9cb026c5f860caad5258d1d (budoux/models/ja.json).
+LICENSE is the same commit's LICENSE file.
+
+RSVPCore's BudouXParser.swift is a Swift port of budoux/parser.py at the same
+commit (inference only; HTML processing is not ported).
