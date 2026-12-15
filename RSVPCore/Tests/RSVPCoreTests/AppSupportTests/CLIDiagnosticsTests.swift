@@ -18,7 +18,7 @@ struct CLIDiagnosticsTests {
 
     @Test func redactsSecretsURLsEmailsIdentifiersAndPaths() {
         let stderr = """
-        \u{1B}[31mError\u{1B}[0m at https://api.example.com/v1?key=abc see user@example.com
+        \u{1B}[31mError\u{1B}[0m at https://api.example.test/v1?key=abc see a@example.test
         ANTHROPIC_API_KEY=sk-ant-abcdefgh12345 OPENAI_API_KEY=sk-proj-zzzzzzzz
         CLAUDE_CODE_OAUTH_TOKEN=oauth-value AWS_SECRET_ACCESS_KEY=aws-value
         Authorization: Bearer abc.def.ghi token=plainsecret
@@ -29,8 +29,8 @@ struct CLIDiagnosticsTests {
         let excerpt = CLIDiagnostics.safeStandardErrorExcerpt(stderr, request: "", homeDirectory: "/srv/rsvp-home")
 
         #expect(!excerpt.contains("\u{1B}"))
-        #expect(!excerpt.contains("api.example.com"))
-        #expect(!excerpt.contains("user@example.com"))
+        #expect(!excerpt.contains("api.example.test"))
+        #expect(!excerpt.contains("a@example.test"))
         #expect(!excerpt.contains("sk-ant-abcdefgh12345"))
         #expect(!excerpt.contains("sk-proj-zzzzzzzz"))
         #expect(!excerpt.contains("oauth-value"))
