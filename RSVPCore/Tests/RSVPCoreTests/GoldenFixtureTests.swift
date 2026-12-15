@@ -2,9 +2,15 @@ import Foundation
 import Testing
 @testable import RSVPCore
 
-/// Golden fixtures recorded from the legacy reader by Scripts/record-legacy-fixtures.sh.
-/// Neutral fixtures must match on every platform; the OS fixture is a regression
-/// test for NaturalLanguage-based chunking on the macOS version it was recorded on.
+/// Swift string equality uses canonical equivalence; compare Unicode scalars so a
+/// chunk boundary inside a decomposed character cannot pass unnoticed.
+private func scalars(_ strings: [String]) -> [[UInt32]] {
+    strings.map { $0.unicodeScalars.map(\.value) }
+}
+
+/// Golden fixtures. Every fixture is platform-neutral and must match on every
+/// platform. The url/markdown/timing/quiz records were captured from the legacy
+/// reader; the chunking record is the expected output of BudouXChunker.
 enum Fixtures {
     static func load(_ path: String) throws -> Any {
         let url = try #require(Bundle.module.url(forResource: "Fixtures/\(path)", withExtension: "json"))
@@ -50,6 +56,19 @@ struct NeutralGoldenFixtureTests {
         }
     }
 
+    @Test func budouxChunkingMatchesFixture() throws {
+        let cases = try Fixtures.cases("neutral/chunking-budoux")
+        #expect(!cases.isEmpty)
+        let chunker = try BudouXChunker()
+        for item in cases {
+            let input = try #require(item["input"] as? String)
+            let expected = try #require(item["chunks"] as? [String])
+            let actual = chunker.chunks(for: input)
+            #expect(scalars(actual) == scalars(expected), "input: \(input)")
+            #expect(actual == expected, "input: \(input)")
+        }
+    }
+
     @Test func quizDecodingMatchesLegacy() throws {
         let cases = try Fixtures.cases("neutral/quiz-decoding")
         #expect(!cases.isEmpty)
@@ -71,20 +90,6 @@ struct NeutralGoldenFixtureTests {
                     #expect("\(error)" == expectedError, "input: \(input)")
                 }
             }
-        }
-    }
-}
-
-@Suite("OS-dependent golden fixtures")
-struct OSGoldenFixtureTests {
-    @Test func naturalLanguageChunkingMatchesRecording() throws {
-        let fixture = try #require(Fixtures.load("os/tokenize-macos27") as? [String: Any])
-        let cases = try #require(fixture["cases"] as? [[String: Any]])
-        #expect(!cases.isEmpty)
-        for item in cases {
-            let input = try #require(item["input"] as? String)
-            let expected = try #require(item["tokens"] as? [String])
-            #expect(NaturalLanguageChunker().chunks(for: input) == expected, "input: \(input)")
         }
     }
 }

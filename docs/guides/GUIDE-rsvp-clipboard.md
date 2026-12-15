@@ -1,14 +1,26 @@
 ---
 id: GUIDE-rsvp-clipboard
-updated_at: 2026-12-01
+updated_at: 2026-12-15
 source_issues: [ISSUE-20260926-rsvp-clipboard-overlay, ISSUE-20260927-rsvp-japanese-light-chunking, ISSUE-20260927-rsvp-window-escape, ISSUE-20260927-raycast-speed-preference, ISSUE-20260929-rsvp-clipboard-summary, ISSUE-20261001-rsvp-html-infographic-hjkl-shortcuts-cleanup, ISSUE-20261001-rsvp-clipboard-quiz]
-source_workstreams: []
-related_specs: [SPEC-rsvp-clipboard-summary, SPEC-rsvp-html-infographic, SPEC-rsvp-clipboard-quiz]
+source_workstreams: [WS-20261213-rsvp-mac-standalone-phase1]
+related_specs: [SPEC-rsvp-mac-standalone-app, SPEC-rsvp-clipboard-summary, SPEC-rsvp-html-infographic, SPEC-rsvp-clipboard-quiz]
 ---
 
-# RSVP Clipboard for Raycast
+# RSVP Clipboard
 
-## What It Does
+## Standalone macOS App Shell (`RSVPApp/`, in progress)
+
+`RSVPApp/RSVPClipboard.xcodeproj` builds the standalone macOS 26.4+ (Apple silicon, App Sandbox disabled, `LSUIElement = YES`) SwiftUI application **RSVP Clipboard** backed by the `RSVPCore` SwiftPM package (`RSVPCore/Package.swift`).
+
+- **Menu bar & global hotkey**: The app stays resident in the menu bar and registers `Control+Option+R` (physical key code `15`) via Carbon `RegisterEventHotKey` with `kEventHotKeyExclusive`. If exclusive registration fails (for example, another exclusive owner returns `eventHotKeyExistsErr`), the menu bar indicates the failure while keeping the menu bar "Read Clipboard" command active.
+- **Clipboard classification**: `ClipboardReader` distinguishes `.text`, `.alwaysDenied` (`NSPasteboard.AccessBehavior.alwaysDeny`), `.denied` (`.string` advertised but unreadable), `.emptyText`, and `.urlsOnly` (nothing left after URL removal), offering a System Settings link when access is denied.
+- **Single Reader window**: Triggering the hotkey or menu command while a Reader window is already open brings the existing window forward without replacing the active reading session. Closing the Reader (`Esc` or window close) cleans up disposable diagram sessions while keeping the app running in the menu bar.
+- **Japanese chunking (BudouX)**: `RSVPCore` uses `BudouXChunker` (Apache-2.0 Japanese phrase model in `RSVPCore/Sources/RSVPCore/Resources/BudouX/`, plus 32-character maximum chunk splitting) instead of `NaturalLanguage`. Chunking expectations live in the platform-neutral fixture `RSVPCore/Tests/RSVPCoreTests/Fixtures/neutral/chunking-budoux.json`.
+- **Verification**: Run `RSVPCore/Scripts/test.sh` for core + AppSupport unit tests and `xcodebuild -project RSVPApp/RSVPClipboard.xcodeproj -scheme RSVPClipboard -destination 'platform=macOS,arch=arm64' test` for the Xcode app tests. Interactive GUI behavior (pasteboard permission prompt timing and menu bar visuals) must still be verified in a signed/GUI run.
+
+## Legacy Raycast Extension (kept until ISSUE-11 retires it)
+
+### What It Does
 
 RSVP Clipboard is a macOS Raycast Extension. It reads the latest plain-text clipboard content when launched, writes the snapshot to a private one-time file, and opens the packaged, signed `RSVPReader.app` through Launch Services. The app receives the file path and settings as launch arguments; clipboard text itself is never placed in process arguments. The input file is mode `0600` inside a mode `0700` temporary directory, and the Swift reader removes it after loading. The Raycast command removes the temporary directory after the reader reports that its window is ready. The app presents one token at a time in a centered, resizable AppKit window. `pnpm run dev` and `pnpm run build` compile and sign the app bundle before Raycast builds the Extension. The window starts up to 960 × 460 points, constrained by the active screen, and the displayed text scales and wraps to fit it.
 
@@ -36,13 +48,13 @@ Authentication errors from the CLI are converted to a short, safe message with a
 
 If the executable name cannot be resolved from Raycast, set **要約コマンド** to the executable's absolute path. Resolution errors distinguish an invalid setting, a command not found, and a file that cannot be executed; the raw path and CLI error text are not shown.
 
-## Japanese Segmentation
+### Japanese Segmentation (Legacy AppKit Reader)
 
 When Natural Language recognizes the clipboard text as Japanese, `assets/rsvp.swift` uses `NLTagger` lexical classes to group reading tokens into short phrases. Particles and a small set of common auxiliary forms join the preceding token; adjacent nouns join while the phrase stays within `maximumJapanesePhraseLength` (12 Swift characters); a verb following a `て`/`で` connector joins that phrase. Punctuation remains attached to the preceding phrase.
 
 These native rules approximate bunsetsu-like reading chunks; they are not a full Japanese grammar parser. Results depend on Apple's Natural Language tagging, so some compounds or auxiliary forms may still split unexpectedly. The reader removes URLs beginning with `http://`, `https://`, or `www.`, plus bare domain names with optional paths, before language detection. If the clipboard contains only URLs, the command asks for body text. This is a lightweight regex filter; unusual URL formats may remain. The existing 32-character `maximumTokenLength` split remains a final safeguard for unusually long tokens. English and other text keep the existing word-token behavior.
 
-## How To Use
+### How To Use (Legacy)
 
 1. From the project folder, run `pnpm install` once and then `pnpm run dev` to load the local extension into Raycast.
 2. In Raycast, set the preferred speed under **Settings → Extensions → RSVP Clipboard → Preferences**.
@@ -50,11 +62,11 @@ These native rules approximate bunsetsu-like reading chunks; they are not a full
 4. Press `Space` to pause or resume. Use `↑` / `k` to raise speed, `↓` / `j` to lower it, and `←` / `h` or `→` / `l` to seek about 10 seconds. Press `s` for a Japanese RSVP summary or `f` for a browser infographic based on the launch-time clipboard text.
 5. Press `Esc` or click the close button to stop reading. During summary or diagram generation, `Esc` also terminates the CLI process and removes diagram-session files.
 
-## Maintenance Notes
+### Maintenance Notes (Legacy)
 
 The extension manifest and preferences are in `package.json`; the command entry point is `src/rsvp-clipboard.js`; the AppKit reader source and Japanese chunking rules are in `assets/rsvp.swift`; quiz presentation and wrapped-text layout are in `assets/RSVPQuizPresentation.swift`; keyboard mappings are in `assets/RSVPKeyAction.swift`; HTML validation and temp-file cleanup are in `assets/RSVPDiagramHTML.swift` and `assets/RSVPDiagramStore.swift`; the app-bundle build is in `scripts/build-reader-app.mjs`; and editable defaults are `assets/summary-prompt.md` and `assets/diagram-prompt.md`. The `predev` and `prebuild` scripts compile the source to `assets/RSVPReader.app` before development and production builds. Run `pnpm test` for the Python environment-bridge checks, the package-manager checks in `tests/package-manager.test.js`, and the Swift quiz presentation, key, HTML, permissions, and cleanup harness. The project uses pnpm only: `packageManager` in `package.json` and `pnpm` in `mise.toml` name the same version, `pnpm-lock.yaml` is the only lockfile, and `pnpm-workspace.yaml` records that esbuild's install script is ignored on purpose (see [ADR-20261201-rsvp-pnpm](../adrs/ADR-20261201-rsvp-pnpm.md)). Pass flags to `ray` without `--`, for example `pnpm run build --non-interactive --output <directory>`: pnpm hands a literal `--` to the script, which npm does not, and `ray` then stops with `Unexpected arguments`. `pnpm install` leaves a `node_modules` that npm made in place, so in a checkout installed with npm, delete `node_modules` first and then run `pnpm install --frozen-lockfile`. Update this guide if the launch flow, speed range or keyboard controls, chunking, summary or diagram behavior, or dismissal behavior changes.
 
-## Known Limitations
+### Known Limitations (Legacy)
 
 - The extension is macOS-only because its reader uses AppKit and NaturalLanguage, and it requires Swift to be available.
 - Japanese chunking uses lightweight NaturalLanguage heuristics, not a dedicated Japanese parser; review the displayed chunks on the text you read most often.
