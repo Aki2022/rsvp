@@ -44,6 +44,7 @@ struct ReaderView: View {
 
     var body: some View {
         ReaderSurface(viewModel: viewModel)
+            .environment(\.locale, viewModel.locale)
             .preferredColorScheme(viewModel.appearance.theme.preferredColorScheme)
             .background(KeyEventCaptureView { keyCode, isARepeat in
                 viewModel.handleKeyCode(keyCode, isARepeat: isARepeat)

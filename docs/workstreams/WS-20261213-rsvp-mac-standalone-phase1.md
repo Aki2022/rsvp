@@ -61,8 +61,8 @@ related_guides: [GUIDE-rsvp-clipboard]
 | ISSUE-02-core-package-golden-fixtures | complete | none | UI に依存しないコアを SwiftPM のパッケージに切り出し、ゴールデンフィクスチャで固定する |
 | ISSUE-03-budoux-comparison | complete | ISSUE-02 | BudouX を実装し、NaturalLanguage と比べて採用を決める |
 | ISSUE-04-app-shell-reader | complete | ISSUE-02 | メニューバー・ホットキー・クリップボード・SwiftUI の Reader |
-| ISSUE-05-reading-history | pending | ISSUE-04 | 読書履歴の保存・画面・CSV・全削除 |
-| ISSUE-06-settings-language-prompts | pending | ISSUE-04 | 設定画面・言語（日英）・プロンプトの保存と移行 |
+| ISSUE-05-reading-history | complete | ISSUE-04 | 読書履歴の保存・画面・CSV・全削除 |
+| ISSUE-06-settings-language-prompts | complete | ISSUE-04 | 設定画面・言語（日英）・プロンプトの保存と移行 |
 | ISSUE-07-afm-adapter | pending | ISSUE-06 | Apple Foundation Models のアダプターと品質の計測 |
 | ISSUE-08-claude-adapter | pending | ISSUE-06 | Claude Code のアダプター（既存の CLI 経路の移植） |
 | ISSUE-09-codex-adapter | pending | ISSUE-08 | Codex のアダプターと安全の条件 |
@@ -194,12 +194,12 @@ as of 2026-12-15 — 実装・単体テスト・ビルド検証完了（実機�
 
 ### ISSUE-05-reading-history
 
-- status: pending
+- status: complete
 - depends_on: [ISSUE-04]
 - runnability: ready
 - guide_impact: required
 - related_guides: [GUIDE-rsvp-clipboard]
-- guide_impact_reason: ""
+- guide_impact_reason: "読書履歴の保存・Charts 画面・CSV 書き出し・全削除を GUIDE-rsvp-clipboard に反映"
 
 #### Goal
 
@@ -212,20 +212,22 @@ as of 2026-12-15 — 実装・単体テスト・ビルド検証完了（実機�
 
 #### Current Status
 
-as of 2026-12-13 — Xcode のインストール待ち（集計のロジックは ISSUE-02 のコアに含める）。
+as of 2026-12-15 — 完了。`HistoryCoordinator`・`ReadingHistorySummary`・`HistoryView`（Swift Charts 推移＋一覧＋CSV 書き出し＋全削除確認）・`HistoryWindowController` を実装し、`AppState` とメニューバーに統合した。
+- 原文を最後まで読んだときのみ `ReadingHistoryStore`（数値と日時のみ保存、本文・タイトル・一部は保存せず）へ記録し、途中終了・要約再生・オンボーディングのサンプル文は保存しない。クイズ複数回も同一セッションへ紐付け、終了前クイズは完読時のみ確定する。
+- `HistoryTests` 15 件（`isOnboardingSample` ガード反転での赤→緑確認含む）を含む `xcodebuild test` 全 123 件が通過。
 
 #### Next Actions
 
-- ISSUE-04 の完了後に着手する。
+- なし。
 
 ### ISSUE-06-settings-language-prompts
 
-- status: pending
+- status: complete
 - depends_on: [ISSUE-04]
 - runnability: ready
 - guide_impact: required
 - related_guides: [GUIDE-rsvp-clipboard]
-- guide_impact_reason: ""
+- guide_impact_reason: "設定画面 7 項目・日英言語切り替え・言語別プロンプトと旧ファイル移行を GUIDE-rsvp-clipboard に反映"
 
 #### Goal
 
@@ -241,11 +243,13 @@ as of 2026-12-13 — Xcode のインストール待ち（集計のロジック�
 
 #### Current Status
 
-as of 2026-12-13 — Xcode のインストール待ち。
+as of 2026-12-15 — 完了。`SettingsStore`・`LoginItemManager`（`SMAppService.mainApp`）・`HotkeyRecorderView`（録音中の Carbon ホットキー一時解除つき）・`SettingsView`（仕様の 7 項目のみ）・`PromptEditorModel`・`SettingsWindowController` を実装し、`Localizable.xcstrings`（183 キー、日英）と `AppState` / Reader / History へ統合した。
+- 言語設定（システム / 日本語 / 英語）でアプリ内 `.environment(\.locale)` と `.lproj` バンドルを即時切替し、プロンプト欠損・空ファイル時は黙って既定値に戻さず明示エラーと「初期値に戻す」を表示する。
+- `SettingsTests` 48 件・`AppState` 統合テスト含む `xcodebuild test` 全 123 tests / 0 failures、`RSVPCore/Scripts/test.sh` 全 124 tests / 14 suites、`pnpm test` すべて通過。実機 GUI の言語切替・`SMAppService` 動作確認は手動チェック手順（ISSUE-10 試用時）で確認する。
 
 #### Next Actions
 
-- ISSUE-04 の完了後に着手する。
+- なし（手動 GUI 確認手順は ISSUE-10 試用時に併せて確認する）。
 
 ### ISSUE-07-afm-adapter
 

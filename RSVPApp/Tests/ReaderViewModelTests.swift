@@ -495,6 +495,14 @@ final class OpenReaderTests: XCTestCase {
     }
 
     private func makeHarness() -> Harness {
+        let suiteName = "com.rsvpclipboard.tests.openreader.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        let tempDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("rsvp-openreader-test-\(UUID().uuidString)", isDirectory: true)
+        let settingsStore = SettingsStore(defaults: defaults)
+        let historyStore = ReadingHistoryStore(fileURL: tempDir.appendingPathComponent("history.json"))
+        let historyCoordinator = HistoryCoordinator(store: historyStore)
+        let promptStore = PromptStore(baseDirectory: tempDir)
         let pasteboard = MockPasteboard()
         let notices = MockNoticePresenter()
         var created: [MockPresenter] = []
@@ -507,6 +515,9 @@ final class OpenReaderTests: XCTestCase {
             ),
             clipboardReader: ClipboardReader(pasteboard: pasteboard),
             chunker: WhitespaceChunker(),
+            settingsStore: settingsStore,
+            historyCoordinator: historyCoordinator,
+            promptStore: promptStore,
             presenterFactory: { _, onClosed in
                 let presenter = MockPresenter()
                 presenter.onClosed = onClosed
@@ -515,6 +526,10 @@ final class OpenReaderTests: XCTestCase {
             },
             noticePresenter: notices
         )
+        addTeardownBlock {
+            defaults.removePersistentDomain(forName: suiteName)
+            try? FileManager.default.removeItem(at: tempDir)
+        }
         return Harness(state: state, pasteboard: pasteboard, notices: notices, presenters: { created })
     }
 
@@ -616,5 +631,43 @@ final class OpenReaderTests: XCTestCase {
         XCTAssertEqual(closedCount, 1)
         controller.close()
         XCTAssertEqual(closedCount, 1)
+    }
+
+    func testAppStateWiresSettingsHistoryAndHotkeyRecording() throws {
+        let harness = makeHarness()
+        harness.state.settingsStore.initialWPM = 450
+        harness.state.settingsStore.theme = .light
+        harness.state.settingsStore.fontSize = 96
+        harness.state.settingsStore.appLanguage = .english
+        harness.state.settingsStore.hotkeyKeyCode = 111
+        harness.state.settingsStore.hotkeyModifiers = UInt32(controlKey | optionKey | cmdKey | shiftKey)
+
+        harness.state.start()
+        defer { harness.state.hotkeyManager.unregister() }
+        XCTAssertEqual(harness.state.hotkeyManager.registrationStatus, .registered)
+        XCTAssertNotNil(harness.state.promptMigrationResult)
+
+        harness.state.setHotkeyRecordingActive(true)
+        XCTAssertNil(harness.state.hotkeyManager.registrationStatus)
+        harness.state.setHotkeyRecordingActive(false)
+        XCTAssertEqual(harness.state.hotkeyManager.registrationStatus, .registered)
+
+        harness.pasteboard.string = "one"
+        harness.state.readClipboard()
+        let viewModel = try XCTUnwrap(harness.state.readerViewModel)
+        XCTAssertEqual(viewModel.wordsPerMinute, 450)
+        XCTAssertEqual(viewModel.appearance.theme, .light)
+        XCTAssertEqual(viewModel.appearance.maximumFontSize, 96)
+        XCTAssertEqual(viewModel.locale, Locale(identifier: "en"))
+
+        viewModel.start()
+        XCTAssertEqual(harness.state.historyCoordinator.sessions.count, 1)
+        harness.presenters()[0].close()
+
+        // Onboarding sample must never enter history.
+        harness.state.openReader(for: "sample", isOnboardingSample: true)
+        let sampleVM = try XCTUnwrap(harness.state.readerViewModel)
+        sampleVM.start()
+        XCTAssertEqual(harness.state.historyCoordinator.sessions.count, 1)
     }
 }
