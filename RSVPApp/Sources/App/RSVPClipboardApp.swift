@@ -1,0 +1,140 @@
+import AppKit
+import Carbon
+import SwiftUI
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    let appState = AppState()
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // Unit tests host this app; they register their own shortcuts.
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        appState.start()
+    }
+
+    /// The app lives in the menu bar: closing the Reader must not quit it.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        false
+    }
+}
+
+@main
+struct RSVPClipboardApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
+    var body: some Scene {
+        MenuBarExtra {
+            MenuBarContent(appState: appDelegate.appState)
+        } label: {
+            MenuBarIcon(hotkeyManager: appDelegate.appState.hotkeyManager)
+        }
+        .menuBarExtraStyle(.menu)
+    }
+}
+
+/// Warns in the menu bar itself when the shortcut could not be registered.
+struct MenuBarIcon: View {
+    let hotkeyManager: GlobalHotkeyManager
+
+    var body: some View {
+        if case .failed = hotkeyManager.registrationStatus {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .accessibilityLabel(Text("menu.a11y.hotkeyFailed"))
+        } else {
+            Image(systemName: "text.book.closed")
+                .accessibilityLabel(Text("menu.a11y.title"))
+        }
+    }
+}
+
+struct MenuBarContent: View {
+    let appState: AppState
+
+    private var hotkeyManager: GlobalHotkeyManager { appState.hotkeyManager }
+
+    var body: some View {
+        // Always usable, even when the shortcut could not be registered.
+        Button("menu.readClipboard") {
+            appState.readClipboard()
+        }
+        .keyboardShortcutIfAvailable(HotkeyDisplay.shortcut(
+            keyCode: hotkeyManager.keyCode,
+            carbonModifiers: hotkeyManager.carbonModifiers
+        ))
+
+        if case let .failed(status)? = hotkeyManager.registrationStatus {
+            Divider()
+            Text(String(
+                format: String(localized: "menu.hotkey.failed"),
+                HotkeyDisplay.text(
+                    keyCode: hotkeyManager.keyCode,
+                    carbonModifiers: hotkeyManager.carbonModifiers
+                )
+            ))
+            Text(String(format: String(localized: "menu.hotkey.failedDetail"), Int(status)))
+        }
+
+        Divider()
+        // Filled in by the history and settings work.
+        Button("menu.history") {}
+            .disabled(true)
+        Button("menu.settings") {}
+            .disabled(true)
+
+        Divider()
+        Button("menu.quit") {
+            NSApp.terminate(nil)
+        }
+        .keyboardShortcut("q")
+    }
+}
+
+extension View {
+    @ViewBuilder
+    func keyboardShortcutIfAvailable(_ shortcut: KeyboardShortcut?) -> some View {
+        if let shortcut {
+            keyboardShortcut(shortcut)
+        } else {
+            self
+        }
+    }
+}
+
+/// Turns the configured Carbon shortcut into what the menu displays.
+enum HotkeyDisplay {
+    private static let letters: [UInt32: Character] = [
+        0: "a", 11: "b", 8: "c", 2: "d", 14: "e", 3: "f", 5: "g", 4: "h", 34: "i", 38: "j",
+        40: "k", 37: "l", 46: "m", 45: "n", 31: "o", 35: "p", 12: "q", 15: "r", 1: "s", 17: "t",
+        32: "u", 9: "v", 13: "w", 7: "x", 16: "y", 6: "z",
+        18: "1", 19: "2", 20: "3", 21: "4", 23: "5", 22: "6", 26: "7", 28: "8", 25: "9", 29: "0",
+    ]
+
+    static func eventModifiers(carbonModifiers: UInt32) -> SwiftUI.EventModifiers {
+        var modifiers: SwiftUI.EventModifiers = []
+        if carbonModifiers & UInt32(controlKey) != 0 { modifiers.insert(.control) }
+        if carbonModifiers & UInt32(optionKey) != 0 { modifiers.insert(.option) }
+        if carbonModifiers & UInt32(shiftKey) != 0 { modifiers.insert(.shift) }
+        if carbonModifiers & UInt32(cmdKey) != 0 { modifiers.insert(.command) }
+        return modifiers
+    }
+
+    /// `nil` for keys without a printable character (function keys and so on).
+    static func shortcut(keyCode: UInt32, carbonModifiers: UInt32) -> KeyboardShortcut? {
+        guard let character = letters[keyCode] else { return nil }
+        return KeyboardShortcut(
+            KeyEquivalent(character),
+            modifiers: eventModifiers(carbonModifiers: carbonModifiers)
+        )
+    }
+
+    /// Human readable form, for example `⌃⌥R`.
+    static func text(keyCode: UInt32, carbonModifiers: UInt32) -> String {
+        var text = ""
+        if carbonModifiers & UInt32(controlKey) != 0 { text += "⌃" }
+        if carbonModifiers & UInt32(optionKey) != 0 { text += "⌥" }
+        if carbonModifiers & UInt32(shiftKey) != 0 { text += "⇧" }
+        if carbonModifiers & UInt32(cmdKey) != 0 { text += "⌘" }
+        text += letters[keyCode].map { String($0).uppercased() } ?? "#\(keyCode)"
+        return text
+    }
+}
