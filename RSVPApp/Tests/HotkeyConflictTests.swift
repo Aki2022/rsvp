@@ -90,18 +90,25 @@ final class HotkeyConflictTests: XCTestCase {
         contender.unregister()
     }
 
-    /// Measured on macOS 27.2 (and with plain command line and AppKit helpers): a
-    /// *different process* holding the same combination does not make
-    /// `RegisterEventHotKey` fail, so the OS status cannot reveal conflicts with other
-    /// apps or system shortcuts. This pins that fact; if a future macOS starts
-    /// reporting cross-process conflicts this test fails and the menu copy must be revisited.
-    func testAnotherProcessHoldingTheCombinationDoesNotFailRegistration() throws {
+    /// When another process registers the same combination exclusively
+    /// (`kEventHotKeyExclusive`), `RegisterEventHotKey` returns `eventHotKeyExistsErr`
+    /// and the manager reports `.failed`, then recovers once the helper exits.
+    func testAnotherProcessHoldingExclusiveHotKeyFailsRegistration() throws {
         let helper = try HotkeyHelperProcess(keyCode: Self.testKeyCode, modifiers: Self.testModifiers)
         defer { helper.stop() }
         try helper.waitUntilRegistered()
         XCTAssertTrue(helper.log.contains("STATUS 0"), "the helper itself must own the combination: \(helper.log)")
 
         let manager = makeManager()
+        manager.register()
+        guard case let .failed(status)? = manager.registrationStatus else {
+            XCTFail("expected a cross-process exclusive conflict, got \(String(describing: manager.registrationStatus))")
+            return
+        }
+        XCTAssertEqual(status, OSStatus(eventHotKeyExistsErr))
+        XCTAssertFalse(manager.isRegistered)
+
+        helper.stop()
         manager.register()
         XCTAssertEqual(manager.registrationStatus, .registered)
         manager.unregister()
@@ -137,7 +144,7 @@ private final class HotkeyHelperProcess: @unchecked Sendable {
     var eventType = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
     InstallEventHandler(GetApplicationEventTarget(), { _, _, _ in noErr }, 1, &eventType, nil, nil)
     var reference: EventHotKeyRef?
-    let status = RegisterEventHotKey(keyCode, modifiers, EventHotKeyID(signature: 0x48454C50, id: 7), GetApplicationEventTarget(), 0, &reference)
+    let status = RegisterEventHotKey(keyCode, modifiers, EventHotKeyID(signature: 0x48454C50, id: 7), GetApplicationEventTarget(), OptionBits(kEventHotKeyExclusive), &reference)
     print("STATUS \\(status)")
     if status != 0 { exit(1) }
     RunLoop.main.run()

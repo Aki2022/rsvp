@@ -5,11 +5,11 @@ status: active
 priority: high
 due: none
 created_at: 2026-12-13
-updated_at: 2026-12-13
+updated_at: 2026-12-15
 branch: "WS-20261213-rsvp-mac-standalone-phase1"
 pr: ""
 human_boundary_confirmed_at: 2026-12-13
-next_human_gate: xcode-installed
+next_human_gate: onboarding-trial
 related_specs: [SPEC-rsvp-mac-standalone-app]
 related_guides: [GUIDE-rsvp-clipboard]
 ---
@@ -39,9 +39,10 @@ related_guides: [GUIDE-rsvp-clipboard]
 ## Human Gates
 
 - Start gate: confirmed on 2026-12-13
-- Next gate: xcode-installed
+- Next gate: onboarding-trial
   <!-- a named human checkpoint, or `none-workstream-complete` when nothing gates completion -->
-- 後に続くゲート：`budoux-judgement`（ISSUE-03 の比較の判定）、`signing-cert-approval`（ISSUE-11 の証明書作成の承認）、`beta-distribution-check`（ISSUE-11 の別の Mac での確認と公開の承認）、`onboarding-trial`（ISSUE-10 の知人による試用）
+- 通過済みのゲート：`xcode-installed`（Xcode 27.2 Build 27B52 を確認）、`budoux-judgement`（2026-12-15 に所有者から一任を受け、全 10 本の比較結果から BudouX を採用）
+- 後に続くゲート：`onboarding-trial`（ISSUE-10 の知人による試用）、`signing-cert-approval`（ISSUE-11 の証明書作成の承認）、`beta-distribution-check`（ISSUE-11 の別の Mac での確認と公開の承認）
 - Stop conditions: 次の確認事項に当たったとき、AI 呼び出しが上限に届きそうなとき、同じ原因で 3 回続けて失敗したとき、仕様の範囲を広げる必要が出たとき
 
 ## AI 呼び出しの記録
@@ -58,8 +59,8 @@ related_guides: [GUIDE-rsvp-clipboard]
 | --- | --- | --- | --- |
 | ISSUE-01-docs-supersede-raycast-era | complete | none | Raycast 時代の ADR・仕様を置き換え、Current Focus を更新する |
 | ISSUE-02-core-package-golden-fixtures | complete | none | UI に依存しないコアを SwiftPM のパッケージに切り出し、ゴールデンフィクスチャで固定する |
-| ISSUE-03-budoux-comparison | in_progress | ISSUE-02 | BudouX を実装し、NaturalLanguage と比べて採用を決める |
-| ISSUE-04-app-shell-reader | pending | ISSUE-02 | メニューバー・ホットキー・クリップボード・SwiftUI の Reader |
+| ISSUE-03-budoux-comparison | complete | ISSUE-02 | BudouX を実装し、NaturalLanguage と比べて採用を決める |
+| ISSUE-04-app-shell-reader | complete | ISSUE-02 | メニューバー・ホットキー・クリップボード・SwiftUI の Reader |
 | ISSUE-05-reading-history | pending | ISSUE-04 | 読書履歴の保存・画面・CSV・全削除 |
 | ISSUE-06-settings-language-prompts | pending | ISSUE-04 | 設定画面・言語（日英）・プロンプトの保存と移行 |
 | ISSUE-07-afm-adapter | pending | ISSUE-06 | Apple Foundation Models のアダプターと品質の計測 |
@@ -128,12 +129,12 @@ as of 2026-12-13 — 完了。`RSVPCore/`（SwiftPM、macOS 26.4）に TextClean
 
 ### ISSUE-03-budoux-comparison
 
-- status: in_progress
+- status: complete
 - depends_on: [ISSUE-02]
-- runnability: gated on 所有者の比較の判定（ゲート `budoux-judgement`）
-- guide_impact: none
-- related_guides: []
-- guide_impact_reason: "採用の判定までは挙動を変えない。採用した場合の挙動は ISSUE-04 で Reader に入る"
+- runnability: ready
+- guide_impact: required
+- related_guides: [GUIDE-rsvp-clipboard]
+- guide_impact_reason: "Reader の日本語分割を BudouX に切り替え、OS 非依存フィクスチャ層へ移したため GUIDE-rsvp-clipboard に反映"
 
 #### Goal
 
@@ -147,31 +148,23 @@ as of 2026-12-13 — 完了。`RSVPCore/`（SwiftPM、macOS 26.4）に TextClean
 
 #### Current Status
 
-as of 2026-12-13 — 実装と比較の資料ができ、所有者の判定待ち（ゲート `budoux-judgement`）。
-- 所有者が取り込みを承認した（2026-12-13）。google/budoux の commit bc38e2d から `ja.json` と LICENSE を `RSVPCore/Sources/RSVPCore/Resources/BudouX/` にそのまま取り込み、NOTICE を添えた。
-- 推論は `BudouXParser`（`parser.py` の移植）と `BudouXChunker`。Reader にはまだ入れていない。
-- テストの正解は 3 つ。どれも上流のコードを実行せずに用意した：
-  - 上流の `tests/test_parser.py` の期待値を書き写した `Fixtures/neutral/budoux-ja.json`
-  - 上流の品質データ `tests/quality/ja.tsv` をそのまま使う `budoux-ja-quality.tsv`
-  - 特徴ごとの窓を 1 つずつ固定する手書きのテスト
-
-  品質データだけでは TW2 の 2 倍の抜けを検出できなかったため、3 つ目を足した。足した後、3 種類の壊し方（TW2 の係数・窓の範囲・TW1 の位置）がどれも赤になることを確かめた。
-- 比較の資料は [budoux-comparison-20261213](../log/budoux-comparison-20261213.md)。方式を伏せた A/B で、`swift run chunk-comparison` で作り直せる。
-- 分かったこと：いまの NaturalLanguage 方式は、macOS 27 では助詞や語尾をつなぐ処理がほとんど効かず、平均 1.6〜2.1 文字の塊に分かれる。BudouX は平均 3.8〜5.3 文字。
+as of 2026-12-15 — 完了。所有者の委任を受け、比較資料（全 10 本で現行 NaturalLanguage 1.6〜2.1 文字に対し BudouX 3.8〜5.3 文字）に基づき BudouX を採用した。
+- `BudouXChunker` に 32 文字超の語句分割（`maximumChunkLength = 32`）を加え、`NaturalLanguageChunker`・`ChunkComparison`・`Fixtures/os/tokenize-macos27.json`・`RecordLegacyFixtures` を削除した。
+- プラットフォームに依存しないフィクスチャ `RSVPCore/Tests/RSVPCoreTests/Fixtures/neutral/chunking-budoux.json`（12 件）を追加し、`NeutralGoldenFixtureTests` で検証した（1 件改変で赤、復元で緑を確認）。
+- Wave 1C として純 Swift の AppSupport モジュール群（`ReaderKeyAction`、`QuizSession`、`DiagramHTMLValidator`、`CLIDiagnostics`、`ReadingHistoryStore`、`PromptStore`、`LLMProviderTypes`）も `RSVPCore` に追加し、`RSVPCore/Scripts/test.sh` で 124 tests / 14 suites 全通（exit 0）。
 
 #### Next Actions
 
-- 所有者が比較の資料で文章ごとに A か B を選ぶ。
-- BudouX が多数なら、Reader の分割を BudouX に替え、分割のフィクスチャをプラットフォームに依存しない層に移す（ISSUE-04 で Reader に入れる）。NaturalLanguage が多数なら、`BudouX` 一式と `chunk-comparison` を外す。
+- なし。
 
 ### ISSUE-04-app-shell-reader
 
-- status: pending
+- status: complete
 - depends_on: [ISSUE-02]
-- runnability: gated on Xcode のインストール（所有者が無料の Xcode を入れる。ゲート `xcode-installed`）
+- runnability: ready
 - guide_impact: required
 - related_guides: [GUIDE-rsvp-clipboard]
-- guide_impact_reason: ""
+- guide_impact_reason: "単体 macOS アプリのメニューバー常駐・ホットキー・クリップボード判定・SwiftUI Reader を GUIDE-rsvp-clipboard に反映"
 
 #### Goal
 
@@ -188,17 +181,22 @@ as of 2026-12-13 — 実装と比較の資料ができ、所有者の判定待�
 
 #### Current Status
 
-as of 2026-12-13 — Xcode のインストール待ち（ゲート `xcode-installed`）。ISSUE-01・ISSUE-02 は完了し、ISSUE-03 は所有者の判定待ち。Xcode なしで進められる作業は残っていない。Xcode は所有者の希望で、Nix（nix-darwin の Mac App Store の宣言）で入れて管理する。宣言の変更は所有者の環境のリポジトリで PR になっている。サインイン・switch・`xcode-select -s` は所有者が行う。
+as of 2026-12-15 — 実装・単体テスト・ビルド検証完了（実機の GUI 対話確認は手動チェック項目として記録）。
+- `RSVPApp/RSVPClipboard.xcodeproj`（objectVersion 77・`PBXFileSystemSynchronizedRootGroup`・macOS 26.4・arm64・App Sandbox 無効・`LSUIElement = YES`・local SwiftPM `../RSVPCore` 参照）を構築。
+- `GlobalHotkeyManager` は Carbon `RegisterEventHotKey` に `OptionBits(kEventHotKeyExclusive)` を渡すことで、別プロセスが排他登録した状態での衝突（`eventHotKeyExistsErr = -9878`）検出と解放後の再登録を `HotkeyConflictTests` の実プロセス試験で確認した（他アプリが非排他で持つ場合は macOS 仕様上 `RegisterEventHotKey` が 0 を返すため、将来的な系統競合の案内は未対象）。
+- `ClipboardReader`（`.text` / `.alwaysDenied` / `.denied` / `.emptyText` / `.urlsOnly` の 5 分岐とシステム設定遷移）、`ReaderViewModel`（BudouX・`ReadingTiming`・`QuizSession`・`DiagramHTMLValidator`・一時停止/速度変更/10 秒シーク・Reader 開設中の前面復帰）、`KeyEventCaptureView`（全 13 物理 keyCode）と `Localizable.xcstrings`（日英）を実装。
+- `xcodebuild -project RSVPApp/RSVPClipboard.xcodeproj -scheme RSVPClipboard -destination 'platform=macOS,arch=arm64' test` で 59 tests / 0 failures、`pnpm test` も全通。
+- 実機のクリップボード確認記録：`NSPasteboard.general.accessBehavior` API の利用を確認（CLI プロセス側では `2 = .alwaysAllow` を返却）。GUI の初回アプリバンドル起動時の確認ダイアログ出方（一般テキスト vs アプリ自身がコピーしたサンプル文）はヘッドレス環境から対話クリックできないため、オンボーディング（ISSUE-10）および手動 GUI チェック手順での実機確認事項として記録（ISSUE-10 Step 3 では仕様どおりアプリ内コピー直前・ホットキー実行前に「許可」と「常に許可」の案内を配置する）。
 
 #### Next Actions
 
-- 所有者が Xcode を入れたら、`xcode-select -p` が Xcode を指していることを確かめてから着手する。
+- なし（手動 GUI 確認手順は ISSUE-10 試用時に併せて確認する）。
 
 ### ISSUE-05-reading-history
 
 - status: pending
 - depends_on: [ISSUE-04]
-- runnability: gated on Xcode のインストール（ゲート `xcode-installed`）
+- runnability: ready
 - guide_impact: required
 - related_guides: [GUIDE-rsvp-clipboard]
 - guide_impact_reason: ""
@@ -224,7 +222,7 @@ as of 2026-12-13 — Xcode のインストール待ち（集計のロジック�
 
 - status: pending
 - depends_on: [ISSUE-04]
-- runnability: gated on Xcode のインストール（ゲート `xcode-installed`）
+- runnability: ready
 - guide_impact: required
 - related_guides: [GUIDE-rsvp-clipboard]
 - guide_impact_reason: ""
@@ -253,7 +251,7 @@ as of 2026-12-13 — Xcode のインストール待ち。
 
 - status: pending
 - depends_on: [ISSUE-06]
-- runnability: gated on Xcode のインストール（`@Generable` のマクロに必要。ゲート `xcode-installed`）
+- runnability: ready
 - guide_impact: required
 - related_guides: [GUIDE-rsvp-clipboard]
 - guide_impact_reason: ""
@@ -281,7 +279,7 @@ as of 2026-12-13 — Xcode のインストール待ち。
 
 - status: pending
 - depends_on: [ISSUE-06]
-- runnability: gated on Xcode のインストール（ゲート `xcode-installed`）
+- runnability: ready
 - guide_impact: required
 - related_guides: [GUIDE-rsvp-clipboard]
 - guide_impact_reason: ""
@@ -307,7 +305,7 @@ as of 2026-12-13 — Xcode のインストール待ち。
 
 - status: pending
 - depends_on: [ISSUE-08]
-- runnability: gated on Xcode のインストール（ゲート `xcode-installed`）
+- runnability: ready
 - guide_impact: required
 - related_guides: [GUIDE-rsvp-clipboard]
 - guide_impact_reason: ""
@@ -335,7 +333,7 @@ as of 2026-12-13 — Xcode のインストール待ち。
 
 - status: pending
 - depends_on: [ISSUE-07]
-- runnability: gated on Xcode のインストール（ゲート `xcode-installed`）
+- runnability: gated on 知人による試用（ゲート `onboarding-trial`）
 - guide_impact: required
 - related_guides: [GUIDE-rsvp-clipboard]
 - guide_impact_reason: ""

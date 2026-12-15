@@ -71,7 +71,7 @@ final class GlobalHotkeyManager {
             carbonModifiers,
             identifier,
             GetApplicationEventTarget(),
-            0,
+            OptionBits(kEventHotKeyExclusive),
             &reference
         )
         if status == noErr, let reference {

@@ -2,14 +2,13 @@ import AppKit
 import Foundation
 import RSVPCore
 
-/// Splits text into reading chunks. `BudouXChunker` and `NaturalLanguageChunker`
-/// both conform, so the Reader does not depend on which one is chosen.
+/// Splits text into reading chunks. `BudouXChunker` conforms by default;
+/// tests can inject a lightweight stub.
 protocol ReaderChunking: Sendable {
     func chunks(for source: String) -> [String]
 }
 
 extension BudouXChunker: ReaderChunking {}
-extension NaturalLanguageChunker: ReaderChunking {}
 
 enum ReaderTheme: String, CaseIterable, Equatable, Sendable {
     case system

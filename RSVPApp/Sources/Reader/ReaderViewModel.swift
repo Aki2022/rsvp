@@ -89,7 +89,7 @@ final class ReaderViewModel {
     @ObservationIgnored private var diagramTask: Task<Void, Never>?
     @ObservationIgnored private var quizTask: Task<Void, Never>?
     @ObservationIgnored private var diagramReturnMode: ReaderPlaybackMode?
-    @ObservationIgnored private var quizSession: ReaderQuizSession?
+    @ObservationIgnored private var quizSession: QuizSession?
     @ObservationIgnored private var quizReturnState: QuizReturnState?
     @ObservationIgnored private var quizFailureDetail: String?
     @ObservationIgnored private var quizDiagnosticExcerpt: String?
@@ -570,9 +570,15 @@ final class ReaderViewModel {
         switch result {
         case let .failure(error):
             restoreAfterDiagram(status: diagramFailureStatus(failureDetail(for: error).detail))
-        case let .success(html):
-            guard html.utf8.count <= DiagramTempStore.maximumByteCount else {
+        case let .success(rawHTML):
+            let html: String
+            do {
+                html = try DiagramHTMLValidator.prepare(rawHTML)
+            } catch DiagramHTMLError.tooLarge {
                 restoreAfterDiagram(status: diagramFailureStatus(String(localized: "reader.diagram.tooLarge")))
+                return
+            } catch {
+                restoreAfterDiagram(status: diagramFailureStatus(String(localized: "reader.diagram.invalidHTML")))
                 return
             }
             let url: URL
@@ -665,7 +671,7 @@ final class ReaderViewModel {
             case .insufficient:
                 showQuizFailure(detail: String(localized: "reader.error.quizInsufficient"), diagnostic: nil)
             case let .accept(count):
-                quizSession = ReaderQuizSession(questions: Array(quiz.questions.prefix(count)))
+                quizSession = QuizSession(questions: Array(quiz.questions.prefix(count)))
                 playbackMode = .quiz
                 showQuizQuestion()
             }
@@ -683,7 +689,7 @@ final class ReaderViewModel {
         statusText = String(localized: "reader.quiz.answerHint")
     }
 
-    private func quizProgressText(_ session: ReaderQuizSession) -> String {
+    private func quizProgressText(_ session: QuizSession) -> String {
         String(format: String(localized: "reader.quiz.progress"), session.questionNumber, session.questions.count)
     }
 

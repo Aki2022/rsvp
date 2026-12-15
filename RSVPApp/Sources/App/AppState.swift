@@ -122,8 +122,22 @@ final class AppState {
             return try BudouXChunker()
         } catch {
             Logger(subsystem: "com.rsvpclipboard.app", category: "chunking")
-                .error("BudouX model unavailable, falling back to NaturalLanguage: \(String(describing: error), privacy: .public)")
-            return NaturalLanguageChunker()
+                .error("BudouX model unavailable, falling back to whitespace splitting: \(String(describing: error), privacy: .public)")
+            return FallbackWhitespaceChunker()
         }
+    }
+}
+
+private struct FallbackWhitespaceChunker: ReaderChunking {
+    func chunks(for source: String) -> [String] {
+        TextCleaner.removingURLs(from: source)
+            .split(whereSeparator: \.isWhitespace)
+            .flatMap { piece -> [String] in
+                let chars = Array(piece)
+                guard chars.count > BudouXChunker.maximumChunkLength else { return [String(piece)] }
+                return stride(from: 0, to: chars.count, by: BudouXChunker.maximumChunkLength).map { start in
+                    String(chars[start..<min(start + BudouXChunker.maximumChunkLength, chars.count)])
+                }
+            }
     }
 }

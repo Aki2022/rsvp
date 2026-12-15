@@ -375,6 +375,23 @@
         }
       }
     },
+    "reader.diagram.invalidHTML": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全なHTMLとして検証できませんでした"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not verify safe HTML"
+          }
+        }
+      }
+    },
     "reader.diagram.openFailed": {
       "extractionState": "manual",
       "localizations": {
