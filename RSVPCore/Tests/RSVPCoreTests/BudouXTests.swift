@@ -151,4 +151,15 @@ struct BudouXChunkerTests {
         #expect(chunker.chunks(for: "").isEmpty)
         #expect(chunker.chunks(for: " \n\t ").isEmpty)
     }
+
+    @Test func unbrokenTokenLongerThanMaximumSplitsIntoBoundedChunks() throws {
+        let chunker = try BudouXChunker()
+        let token = "Antidisestablishmentarianismisaverylongwordthatkeepsgoingonandon"
+        #expect(token.count > BudouXChunker.maximumChunkLength)
+        let chunks = chunker.chunks(for: token + " end.")
+        #expect(chunks.allSatisfy { $0.count <= BudouXChunker.maximumChunkLength })
+        #expect(chunks.allSatisfy { !$0.isEmpty })
+        #expect(scalars(chunks.joined()) == scalars(token + "end."))
+        #expect(chunks.count >= 3)
+    }
 }
