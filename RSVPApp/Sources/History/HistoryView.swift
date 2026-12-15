@@ -6,7 +6,13 @@ import SwiftUI
 /// It shows numbers only; source text, titles and excerpts are never stored, so never shown.
 struct HistoryView: View {
     let coordinator: HistoryCoordinator
+    @Environment(\.locale) private var locale
     @State private var isConfirmingDeleteAll = false
+
+    private var bundle: Bundle {
+        let lang: ResolvedLanguage = locale.identifier.lowercased().hasPrefix("ja") ? .japanese : .english
+        return SettingsPresentation.bundle(for: lang)
+    }
 
     var body: some View {
         let summary = ReadingHistorySummary(sessions: coordinator.sessions)
@@ -29,23 +35,20 @@ struct HistoryView: View {
         .padding(20)
         .frame(minWidth: 560, minHeight: 400)
         .confirmationDialog(
-            String(localized: "history.deleteAll.title", defaultValue: "読書履歴をすべて削除しますか？"),
+            Text("history.deleteAll.title"),
             isPresented: $isConfirmingDeleteAll,
             titleVisibility: .visible
         ) {
-            Button(String(localized: "history.deleteAll.confirm", defaultValue: "削除する"), role: .destructive) {
+            Button("history.deleteAll.confirm", role: .destructive) {
                 do {
                     try coordinator.deleteAll()
                 } catch {
                     coordinator.report(.delete)
                 }
             }
-            Button(String(localized: "history.cancel", defaultValue: "キャンセル"), role: .cancel) {}
+            Button("history.cancel", role: .cancel) {}
         } message: {
-            Text(String(
-                localized: "history.deleteAll.message",
-                defaultValue: "保存された読書履歴はすべて消えます。この操作は取り消せません。"
-            ))
+            Text("history.deleteAll.message")
         }
     }
 
@@ -53,13 +56,13 @@ struct HistoryView: View {
 
     private var header: some View {
         HStack {
-            Text(String(localized: "history.window.title", defaultValue: "読書履歴"))
+            Text("history.window.title")
                 .font(.title2.bold())
             Spacer()
-            Button(String(localized: "history.export", defaultValue: "CSV を書き出す")) {
+            Button("history.export") {
                 coordinator.exportCSVWithSavePanel()
             }
-            Button(String(localized: "history.deleteAll", defaultValue: "すべて削除"), role: .destructive) {
+            Button("history.deleteAll", role: .destructive) {
                 isConfirmingDeleteAll = true
             }
             .disabled(coordinator.sessions.isEmpty)
@@ -68,12 +71,9 @@ struct HistoryView: View {
 
     private var emptyState: some View {
         ContentUnavailableView(
-            String(localized: "history.empty.title", defaultValue: "まだ読書履歴はありません"),
+            "history.empty.title",
             systemImage: "book.closed",
-            description: Text(String(
-                localized: "history.empty.description",
-                defaultValue: "Reader で原文を最後まで読み終えると、ここに記録されます。"
-            ))
+            description: Text("history.empty.description")
         )
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -83,27 +83,27 @@ struct HistoryView: View {
     private func metrics(_ summary: ReadingHistorySummary) -> some View {
         HStack(spacing: 12) {
             metric(
-                String(localized: "history.summary.sessions", defaultValue: "読んだ回数"),
+                "history.summary.sessions",
                 value: "\(summary.totalSessions)"
             )
             metric(
-                String(localized: "history.summary.effectiveSpeed", defaultValue: "平均の実効速度（字/分）"),
+                "history.summary.effectiveSpeed",
                 value: summary.averageEffectiveCharactersPerMinute.map { "\($0)" } ?? "—"
             )
             metric(
-                String(localized: "history.summary.setting", defaultValue: "平均の設定速度（WPM）"),
+                "history.summary.setting",
                 value: summary.averageWordsPerMinute.map { "\($0)" } ?? "—"
             )
             metric(
-                String(localized: "history.summary.quiz", defaultValue: "直近の正答率"),
+                "history.summary.quiz",
                 value: summary.latestQuizAccuracy.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "—"
             )
         }
     }
 
-    private func metric(_ title: String, value: String) -> some View {
+    private func metric(_ titleKey: LocalizedStringKey, value: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title)
+            Text(titleKey)
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Text(value)
@@ -118,19 +118,19 @@ struct HistoryView: View {
 
     private func trends(_ summary: ReadingHistorySummary) -> some View {
         HStack(alignment: .top, spacing: 16) {
-            chartBox(String(localized: "history.chart.speed.title", defaultValue: "速度の推移")) {
+            chartBox("history.chart.speed.title") {
                 speedChart(summary)
             }
-            chartBox(String(localized: "history.chart.quiz.title", defaultValue: "クイズの正答率の推移")) {
+            chartBox("history.chart.quiz.title") {
                 quizChart(summary)
             }
         }
         .frame(height: 200)
     }
 
-    private func chartBox<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+    private func chartBox<Content: View>(_ titleKey: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title)
+            Text(titleKey)
                 .font(.headline)
             content()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -139,9 +139,9 @@ struct HistoryView: View {
     }
 
     private func speedChart(_ summary: ReadingHistorySummary) -> some View {
-        let effectiveLabel = String(localized: "history.chart.effective", defaultValue: "実効速度（字/分）")
-        let settingLabel = String(localized: "history.chart.setting", defaultValue: "設定速度（WPM）")
-        let seriesLabel = String(localized: "history.chart.series", defaultValue: "系列")
+        let effectiveLabel = String(localized: "history.chart.effective", bundle: bundle)
+        let settingLabel = String(localized: "history.chart.setting", bundle: bundle)
+        let seriesLabel = String(localized: "history.chart.series", bundle: bundle)
         return Chart {
             ForEach(summary.speedPoints) { point in
                 if let effective = point.effectiveCharactersPerMinute {
@@ -168,7 +168,7 @@ struct HistoryView: View {
     @ViewBuilder
     private func quizChart(_ summary: ReadingHistorySummary) -> some View {
         if summary.quizPoints.isEmpty {
-            Text(String(localized: "history.chart.quizEmpty", defaultValue: "まだクイズを受けていません"))
+            Text("history.chart.quizEmpty")
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
@@ -194,25 +194,25 @@ struct HistoryView: View {
 
     private var sessionTable: some View {
         Table(rows) {
-            TableColumn(String(localized: "history.table.finishedAt", defaultValue: "読み終えた日時")) { row in
+            TableColumn(String(localized: "history.table.finishedAt", bundle: bundle)) { row in
                 Text(row.finishedAt, format: .dateTime.year().month().day().hour().minute())
             }
-            TableColumn(String(localized: "history.table.characters", defaultValue: "文字数")) { row in
+            TableColumn(String(localized: "history.table.characters", bundle: bundle)) { row in
                 Text(row.characterCount)
             }
-            TableColumn(String(localized: "history.table.wpm", defaultValue: "設定 WPM")) { row in
+            TableColumn(String(localized: "history.table.wpm", bundle: bundle)) { row in
                 Text(row.wordsPerMinute)
             }
-            TableColumn(String(localized: "history.table.effective", defaultValue: "実効（字/分）")) { row in
+            TableColumn(String(localized: "history.table.effective", bundle: bundle)) { row in
                 Text(row.effectiveCharactersPerMinute)
             }
-            TableColumn(String(localized: "history.table.readingSeconds", defaultValue: "読んだ秒数")) { row in
+            TableColumn(String(localized: "history.table.readingSeconds", bundle: bundle)) { row in
                 Text(row.readingSeconds)
             }
-            TableColumn(String(localized: "history.table.skipped", defaultValue: "飛ばした文字数")) { row in
+            TableColumn(String(localized: "history.table.skipped", bundle: bundle)) { row in
                 Text(row.skippedCharacterCount)
             }
-            TableColumn(String(localized: "history.table.quiz", defaultValue: "クイズ（正解 / 出題）")) { row in
+            TableColumn(String(localized: "history.table.quiz", bundle: bundle)) { row in
                 Text(row.quiz)
             }
         }

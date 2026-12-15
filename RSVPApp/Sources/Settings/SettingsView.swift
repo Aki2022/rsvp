@@ -8,6 +8,7 @@ struct SettingsActions {
     let changeHotkey: (UInt32, UInt32) -> Void
     let exportHistoryCSV: () -> Void
     let deleteAllHistory: () -> Void
+    var setHotkeyRecordingActive: (Bool) -> Void = { _ in }
 }
 
 /// Version information from the app bundle.
@@ -49,7 +50,8 @@ struct SettingsView: View {
                 settings: settings,
                 loginItem: loginItem,
                 hotkeyStatus: hotkeyStatus,
-                changeHotkey: actions.changeHotkey
+                changeHotkey: actions.changeHotkey,
+                setHotkeyRecordingActive: actions.setHotkeyRecordingActive
             )
             .tabItem { Label("settings.tab.launch", systemImage: "power") }
             LanguageSettingsTab(settings: settings)
@@ -126,6 +128,7 @@ private struct LaunchSettingsTab: View {
     let loginItem: any LoginItemControlling
     let hotkeyStatus: @MainActor () -> HotkeyRegistrationStatus?
     let changeHotkey: (UInt32, UInt32) -> Void
+    let setHotkeyRecordingActive: (Bool) -> Void
 
     @State private var loginEnabled = false
     @State private var requiresApproval = false
@@ -142,7 +145,8 @@ private struct LaunchSettingsTab: View {
                         settings.hotkeyKeyCode = keyCode
                         settings.hotkeyModifiers = modifiers
                         changeHotkey(keyCode, modifiers)
-                    }
+                    },
+                    onRecordingChanged: setHotkeyRecordingActive
                 )
             }
 

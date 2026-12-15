@@ -8,6 +8,7 @@ struct HotkeyRecorderView: View {
     let carbonModifiers: UInt32
     let registrationStatus: HotkeyRegistrationStatus?
     let onChange: (UInt32, UInt32) -> Void
+    var onRecordingChanged: ((Bool) -> Void)? = nil
 
     @State private var isRecording = false
     @State private var showsModifierHint = false
@@ -34,6 +35,7 @@ struct HotkeyRecorderView: View {
                 Button {
                     showsModifierHint = false
                     isRecording = true
+                    onRecordingChanged?(true)
                 } label: {
                     Group {
                         if isRecording {
@@ -108,8 +110,12 @@ struct HotkeyRecorderView: View {
     }
 
     private func stopRecording() {
+        let wasRecording = isRecording
         isRecording = false
         showsModifierHint = false
+        if wasRecording {
+            onRecordingChanged?(false)
+        }
     }
 }
 

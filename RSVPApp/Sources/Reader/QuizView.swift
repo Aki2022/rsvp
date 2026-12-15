@@ -5,6 +5,12 @@ import SwiftUI
 struct QuizView: View {
     let content: ReaderQuizContent
     let palette: ReaderPalette
+    @Environment(\.locale) private var locale
+
+    private var bundle: Bundle {
+        let lang: ResolvedLanguage = locale.identifier.lowercased().hasPrefix("ja") ? .japanese : .english
+        return SettingsPresentation.bundle(for: lang)
+    }
 
     var body: some View {
         ScrollView(.vertical) {
@@ -32,7 +38,7 @@ struct QuizView: View {
 
     @ViewBuilder
     private func questionBody(_ question: QuizQuestion, number: Int, total: Int) -> some View {
-        Text(String(format: String(localized: "reader.quiz.progress"), number, total))
+        Text(String(format: String(localized: "reader.quiz.progress", bundle: bundle), number, total))
             .font(.system(size: 17, weight: .medium))
             .foregroundStyle(palette.secondaryText)
         Text(verbatim: question.question)
@@ -61,7 +67,7 @@ struct QuizView: View {
             .font(.system(size: 36, weight: .bold))
             .foregroundStyle(isCorrect ? Color.green : palette.focus)
         Text(String(
-            format: String(localized: "reader.quiz.correctAnswer"),
+            format: String(localized: "reader.quiz.correctAnswer", bundle: bundle),
             question.correctAnswer.label,
             question.choices[question.correctAnswer]
         ))
@@ -69,7 +75,7 @@ struct QuizView: View {
         .foregroundStyle(palette.primaryText)
         if !isCorrect {
             Text(String(
-                format: String(localized: "reader.quiz.yourAnswer"),
+                format: String(localized: "reader.quiz.yourAnswer", bundle: bundle),
                 selected.label,
                 question.choices[selected]
             ))
@@ -84,7 +90,7 @@ struct QuizView: View {
             .foregroundStyle(palette.primaryText)
         if let finalScore {
             Text(String(
-                format: String(localized: "reader.quiz.score"),
+                format: String(localized: "reader.quiz.score", bundle: bundle),
                 finalScore.correct,
                 finalScore.total
             ))

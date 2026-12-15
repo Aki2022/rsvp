@@ -25,8 +25,10 @@ struct RSVPClipboardApp: App {
     var body: some Scene {
         MenuBarExtra {
             MenuBarContent(appState: appDelegate.appState)
+                .environment(\.locale, appDelegate.appState.settingsStore.locale)
         } label: {
             MenuBarIcon(hotkeyManager: appDelegate.appState.hotkeyManager)
+                .environment(\.locale, appDelegate.appState.settingsStore.locale)
         }
         .menuBarExtraStyle(.menu)
     }
@@ -65,21 +67,23 @@ struct MenuBarContent: View {
         if case let .failed(status)? = hotkeyManager.registrationStatus {
             Divider()
             Text(String(
-                format: String(localized: "menu.hotkey.failed"),
-                HotkeyDisplay.text(
+                format: String(localized: "menu.hotkey.failed", bundle: appState.localizedBundle),
+                HotkeyFormatter.text(
                     keyCode: hotkeyManager.keyCode,
                     carbonModifiers: hotkeyManager.carbonModifiers
                 )
             ))
-            Text(String(format: String(localized: "menu.hotkey.failedDetail"), Int(status)))
+            Text(String(format: String(localized: "menu.hotkey.failedDetail", bundle: appState.localizedBundle), Int(status)))
         }
 
         Divider()
-        // Filled in by the history and settings work.
-        Button("menu.history") {}
-            .disabled(true)
-        Button("menu.settings") {}
-            .disabled(true)
+        Button("menu.history") {
+            appState.openHistory()
+        }
+        Button("menu.settings") {
+            appState.openSettings()
+        }
+        .keyboardShortcut(",")
 
         Divider()
         Button("menu.quit") {
@@ -127,14 +131,8 @@ enum HotkeyDisplay {
         )
     }
 
-    /// Human readable form, for example `⌃⌥R`.
+    /// Human readable form, delegating to `HotkeyFormatter`.
     static func text(keyCode: UInt32, carbonModifiers: UInt32) -> String {
-        var text = ""
-        if carbonModifiers & UInt32(controlKey) != 0 { text += "⌃" }
-        if carbonModifiers & UInt32(optionKey) != 0 { text += "⌥" }
-        if carbonModifiers & UInt32(shiftKey) != 0 { text += "⇧" }
-        if carbonModifiers & UInt32(cmdKey) != 0 { text += "⌘" }
-        text += letters[keyCode].map { String($0).uppercased() } ?? "#\(keyCode)"
-        return text
+        HotkeyFormatter.text(keyCode: keyCode, carbonModifiers: carbonModifiers)
     }
 }

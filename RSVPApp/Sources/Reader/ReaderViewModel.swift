@@ -46,6 +46,12 @@ final class ReaderViewModel {
     private(set) var focusHighlightEnabled = true
     private(set) var quizContent: ReaderQuizContent?
     var appearance: ReaderAppearance
+    var locale: Locale = .current
+    @ObservationIgnored var localizedBundle: Bundle = .main
+
+    private func localized(_ key: String.LocalizationValue) -> String {
+        String(localized: key, bundle: localizedBundle)
+    }
 
     // MARK: History inputs
 
@@ -172,7 +178,7 @@ final class ReaderViewModel {
     }
 
     var speedText: String {
-        String(format: String(localized: "reader.wpm"), wordsPerMinute)
+        String(format: localized("reader.wpm"), wordsPerMinute)
     }
 
     static func formattedDuration(_ duration: TimeInterval) -> String {
@@ -448,12 +454,12 @@ final class ReaderViewModel {
         isPaused = false
         showsPausedIndicator = false
         playbackMode = .generatingSummary
-        displayText = String(localized: "reader.summary.generating")
+        displayText = localized("reader.summary.generating")
         progressOverride = ""
         statusText = ""
 
         guard let handler = aiHooks.summary else {
-            showSummaryFailure(detail: ReaderAIError.unavailable.detail)
+            showSummaryFailure(detail: ReaderAIError.unavailable(in: localizedBundle).detail)
             return
         }
 
@@ -482,7 +488,7 @@ final class ReaderViewModel {
         case let .success(output):
             let summaryTokens = chunker.chunks(for: TextCleaner.removingMarkdownSyntax(from: output))
             guard !summaryTokens.isEmpty else {
-                showSummaryFailure(detail: String(localized: "reader.summary.empty"))
+                showSummaryFailure(detail: localized("reader.summary.empty"))
                 return
             }
 
@@ -506,7 +512,7 @@ final class ReaderViewModel {
     private func showSummaryFailure(detail: String) {
         playbackMode = .summaryFailed
         showsPausedIndicator = false
-        displayText = String(localized: "reader.summary.failed")
+        displayText = localized("reader.summary.failed")
         statusText = detail
         progressOverride = nil
     }
@@ -527,7 +533,7 @@ final class ReaderViewModel {
             diagramStore = created
             store = created
         } else {
-            statusText = String(localized: "reader.diagram.storageUnavailable")
+            statusText = localized("reader.diagram.storageUnavailable")
             return
         }
 
@@ -538,13 +544,13 @@ final class ReaderViewModel {
         isPaused = true
         showsPausedIndicator = true
         playbackMode = .generatingDiagram
-        displayText = String(localized: "reader.diagram.generating")
+        displayText = localized("reader.diagram.generating")
         progressOverride = ""
         statusText = ""
         store.removeHTML()
 
         guard let handler = aiHooks.diagram else {
-            restoreAfterDiagram(status: diagramFailureStatus(ReaderAIError.unavailable.detail))
+            restoreAfterDiagram(status: diagramFailureStatus(ReaderAIError.unavailable(in: localizedBundle).detail))
             return
         }
 
@@ -575,30 +581,30 @@ final class ReaderViewModel {
             do {
                 html = try DiagramHTMLValidator.prepare(rawHTML)
             } catch DiagramHTMLError.tooLarge {
-                restoreAfterDiagram(status: diagramFailureStatus(String(localized: "reader.diagram.tooLarge")))
+                restoreAfterDiagram(status: diagramFailureStatus(localized("reader.diagram.tooLarge")))
                 return
             } catch {
-                restoreAfterDiagram(status: diagramFailureStatus(String(localized: "reader.diagram.invalidHTML")))
+                restoreAfterDiagram(status: diagramFailureStatus(localized("reader.diagram.invalidHTML")))
                 return
             }
             let url: URL
             do {
                 url = try store.save(html)
             } catch {
-                restoreAfterDiagram(status: diagramFailureStatus(String(localized: "reader.diagram.writeFailed")))
+                restoreAfterDiagram(status: diagramFailureStatus(localized("reader.diagram.writeFailed")))
                 return
             }
             guard openURL(url) else {
                 store.removeHTML()
-                restoreAfterDiagram(status: String(localized: "reader.diagram.openFailed"))
+                restoreAfterDiagram(status: localized("reader.diagram.openFailed"))
                 return
             }
-            restoreAfterDiagram(status: String(localized: "reader.diagram.opened"))
+            restoreAfterDiagram(status: localized("reader.diagram.opened"))
         }
     }
 
     private func diagramFailureStatus(_ detail: String) -> String {
-        String(format: String(localized: "reader.diagram.failed"), detail)
+        String(format: localized("reader.diagram.failed"), detail)
     }
 
     private func restoreAfterDiagram(status: String) {
@@ -635,12 +641,12 @@ final class ReaderViewModel {
         showsPausedIndicator = false
         focusHighlightEnabled = false
         quizContent = nil
-        displayText = String(localized: "reader.quiz.generating")
+        displayText = localized("reader.quiz.generating")
         progressOverride = ""
-        statusText = String(localized: "reader.quiz.generatingDetail")
+        statusText = localized("reader.quiz.generatingDetail")
 
         guard let handler = aiHooks.quiz else {
-            showQuizFailure(detail: ReaderAIError.unavailable.detail, diagnostic: nil)
+            showQuizFailure(detail: ReaderAIError.unavailable(in: localizedBundle).detail, diagnostic: nil)
             return
         }
 
@@ -669,7 +675,7 @@ final class ReaderViewModel {
         case let .success(quiz):
             switch QuizQuestionCount.outcome(target: quizTargetCount, generated: quiz.questions.count) {
             case .insufficient:
-                showQuizFailure(detail: String(localized: "reader.error.quizInsufficient"), diagnostic: nil)
+                showQuizFailure(detail: localized("reader.error.quizInsufficient"), diagnostic: nil)
             case let .accept(count):
                 quizSession = QuizSession(questions: Array(quiz.questions.prefix(count)))
                 playbackMode = .quiz
@@ -686,11 +692,11 @@ final class ReaderViewModel {
         showsPausedIndicator = false
         quizContent = .question(question, number: quizSession.questionNumber, total: quizSession.questions.count)
         progressOverride = quizProgressText(quizSession)
-        statusText = String(localized: "reader.quiz.answerHint")
+        statusText = localized("reader.quiz.answerHint")
     }
 
     private func quizProgressText(_ session: QuizSession) -> String {
-        String(format: String(localized: "reader.quiz.progress"), session.questionNumber, session.questions.count)
+        String(format: localized("reader.quiz.progress"), session.questionNumber, session.questions.count)
     }
 
     private func answerQuiz(with choice: QuizChoice) {
@@ -704,10 +710,10 @@ final class ReaderViewModel {
         let finalScore: ReaderQuizContent.FinalScore?
         if session.isLastQuestion {
             finalScore = .init(correct: session.correctAnswerCount, total: session.questions.count)
-            statusText = String(localized: "reader.quiz.finishHint")
+            statusText = localized("reader.quiz.finishHint")
         } else {
             finalScore = nil
-            statusText = String(localized: "reader.quiz.nextHint")
+            statusText = localized("reader.quiz.nextHint")
         }
         quizContent = .feedback(question, selected: selectedAnswer, isCorrect: isCorrect, finalScore: finalScore)
         progressOverride = quizProgressText(session)
@@ -743,10 +749,10 @@ final class ReaderViewModel {
     private func renderQuizFailure() {
         showsPausedIndicator = false
         quizContent = nil
-        displayText = String(localized: "reader.quiz.failed")
-        let detail = quizFailureDetail ?? String(localized: "reader.quiz.failedDefault")
-        let hint = quizDiagnosticExcerpt == nil ? "" : String(localized: "reader.quiz.diagnosticHint")
-        statusText = String(format: String(localized: "reader.quiz.failedStatus"), detail, hint)
+        displayText = localized("reader.quiz.failed")
+        let detail = quizFailureDetail ?? localized("reader.quiz.failedDefault")
+        let hint = quizDiagnosticExcerpt == nil ? "" : localized("reader.quiz.diagnosticHint")
+        statusText = String(format: localized("reader.quiz.failedStatus"), detail, hint)
         progressOverride = ""
     }
 
@@ -759,9 +765,9 @@ final class ReaderViewModel {
         }
 
         showsPausedIndicator = false
-        displayText = String(localized: "reader.quiz.diagnosticTitle")
+        displayText = localized("reader.quiz.diagnosticTitle")
         quizContent = .diagnostic(diagnostic)
-        statusText = String(localized: "reader.quiz.diagnosticStatus")
+        statusText = localized("reader.quiz.diagnosticStatus")
         progressOverride = ""
     }
 
@@ -800,11 +806,11 @@ final class ReaderViewModel {
         if let quizError = error as? QuizError {
             switch quizError {
             case .invalidResponse:
-                return (String(localized: "reader.error.quizFormat"), nil)
+                return (localized("reader.error.quizFormat"), nil)
             case .tooManyQuestions:
-                return (String(localized: "reader.error.quizTooMany"), nil)
+                return (localized("reader.error.quizTooMany"), nil)
             }
         }
-        return (String(localized: "reader.error.generic"), nil)
+        return (localized("reader.error.generic"), nil)
     }
 }

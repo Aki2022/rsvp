@@ -44,7 +44,11 @@ struct ReaderAIError: Error, Equatable, Sendable {
     var diagnostic: String?
 
     static var unavailable: ReaderAIError {
-        ReaderAIError(detail: String(localized: "reader.error.unavailable"), diagnostic: nil)
+        unavailable(in: .main)
+    }
+
+    static func unavailable(in bundle: Bundle) -> ReaderAIError {
+        ReaderAIError(detail: String(localized: "reader.error.unavailable", bundle: bundle), diagnostic: nil)
     }
 }
 

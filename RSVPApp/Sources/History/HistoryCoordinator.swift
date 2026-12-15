@@ -11,16 +11,18 @@ enum HistoryFailure: Equatable, Sendable {
     case export
     case delete
 
-    var message: String {
+    var message: String { message(in: .main) }
+
+    func message(in bundle: Bundle = .main) -> String {
         switch self {
         case .load:
-            return String(localized: "history.error.load", defaultValue: "読書履歴を読み込めませんでした。")
+            return String(localized: "history.error.load", bundle: bundle)
         case .save:
-            return String(localized: "history.error.save", defaultValue: "読書履歴を保存できませんでした。")
+            return String(localized: "history.error.save", bundle: bundle)
         case .export:
-            return String(localized: "history.error.export", defaultValue: "CSV を書き出せませんでした。")
+            return String(localized: "history.error.export", bundle: bundle)
         case .delete:
-            return String(localized: "history.error.delete", defaultValue: "読書履歴を削除できませんでした。")
+            return String(localized: "history.error.delete", bundle: bundle)
         }
     }
 }
@@ -42,6 +44,7 @@ final class HistoryCoordinator {
     private(set) var lastErrorMessage: String?
 
     @ObservationIgnored private let store: ReadingHistoryStore
+    @ObservationIgnored var bundleProvider: @MainActor () -> Bundle = { .main }
     /// Position in the store of the session the open Reader has saved, once its original text finished.
     private(set) var activeSessionIndex: Int?
     /// Quiz attempts taken before the original text finished. Saved only if it finishes.
@@ -153,6 +156,6 @@ final class HistoryCoordinator {
 
     /// Shows `failure` in the History window.
     func report(_ failure: HistoryFailure) {
-        lastErrorMessage = failure.message
+        lastErrorMessage = failure.message(in: bundleProvider())
     }
 }

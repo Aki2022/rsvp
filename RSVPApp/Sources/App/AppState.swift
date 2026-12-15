@@ -4,53 +4,113 @@ import Observation
 import os
 import RSVPCore
 
-/// Owns the hotkey, the clipboard reader and the (single) Reader window.
+/// Owns the hotkey, clipboard reader, settings, history, prompts and the (single) Reader window.
 @MainActor
 @Observable
 final class AppState {
     typealias ReaderPresenterFactory = (ReaderViewModel, @escaping () -> Void) -> any ReaderPresenting
 
     let hotkeyManager: GlobalHotkeyManager
+    let settingsStore: SettingsStore
+    let historyCoordinator: HistoryCoordinator
+    let promptStore: PromptStore
+    let loginItemManager: any LoginItemControlling
+
     private(set) var clipboardNotice: ClipboardNotice?
     /// The open Reader session, if any.
     private(set) var readerViewModel: ReaderViewModel?
+    private(set) var promptMigrationResult: PromptMigrationResult?
 
     /// AI actions applied to every Reader that opens from now on (set by the provider layer).
     @ObservationIgnored var aiHooks: ReaderAIHooks = .none
-    /// Forwarded to every Reader; the history layer records the finished session.
+    @ObservationIgnored var providerAvailability: [AIProviderKind: ProviderAvailability] = [:]
+    @ObservationIgnored var refreshProviderAvailability: (@MainActor () async -> [AIProviderKind: ProviderAvailability])?
+    /// Forwarded to every Reader alongside `HistoryCoordinator`.
     @ObservationIgnored var onSessionCompleted: ((ReaderSessionResult) -> Void)?
     @ObservationIgnored var onQuizCompleted: ((QuizAttempt) -> Void)?
-    @ObservationIgnored var appearance = ReaderAppearance()
-    @ObservationIgnored var wordsPerMinute = ReadingTiming.defaultWordsPerMinute
+
+    var appearance: ReaderAppearance {
+        get { settingsStore.readerAppearance }
+        set {
+            settingsStore.theme = newValue.theme
+            settingsStore.fontSize = newValue.maximumFontSize
+        }
+    }
+
+    var wordsPerMinute: Int {
+        get { settingsStore.initialWPM }
+        set { settingsStore.initialWPM = newValue }
+    }
+
+    var localizedBundle: Bundle {
+        SettingsPresentation.bundle(for: settingsStore.resolvedLanguage())
+    }
 
     @ObservationIgnored private let clipboardReader: ClipboardReader
     @ObservationIgnored private let chunker: any ReaderChunking
     @ObservationIgnored private let presenterFactory: ReaderPresenterFactory
     @ObservationIgnored private let noticePresenter: any ClipboardNoticePresenting
     @ObservationIgnored private var readerPresenter: (any ReaderPresenting)?
+    @ObservationIgnored private var historyWindowController: HistoryWindowController?
+    @ObservationIgnored private var settingsWindowController: SettingsWindowController?
+    @ObservationIgnored private var promptEditorModel: PromptEditorModel?
 
     init(
         hotkeyManager: GlobalHotkeyManager = GlobalHotkeyManager(),
         clipboardReader: ClipboardReader = ClipboardReader(),
         chunker: (any ReaderChunking)? = nil,
+        settingsStore: SettingsStore? = nil,
+        historyCoordinator: HistoryCoordinator? = nil,
+        promptStore: PromptStore = PromptStore(baseDirectory: PromptStore.defaultBaseDirectory),
+        loginItemManager: any LoginItemControlling = LoginItemManager(),
         presenterFactory: @escaping ReaderPresenterFactory = { viewModel, onClosed in
             ReaderWindowController(viewModel: viewModel, onClosed: onClosed)
         },
         noticePresenter: any ClipboardNoticePresenting = ClipboardNoticeWindowController()
     ) {
+        let resolvedSettings = settingsStore ?? SettingsStore()
+        let resolvedHistory = historyCoordinator ?? HistoryCoordinator()
         self.hotkeyManager = hotkeyManager
         self.clipboardReader = clipboardReader
         self.chunker = chunker ?? Self.defaultChunker()
+        self.settingsStore = resolvedSettings
+        self.historyCoordinator = resolvedHistory
+        self.promptStore = promptStore
+        self.loginItemManager = loginItemManager
         self.presenterFactory = presenterFactory
         self.noticePresenter = noticePresenter
+
+        resolvedHistory.bundleProvider = { [weak self] in
+            self?.localizedBundle ?? .main
+        }
+        if let noticeWindow = noticePresenter as? ClipboardNoticeWindowController {
+            noticeWindow.localeProvider = { [weak self] in
+                self?.settingsStore.locale ?? .current
+            }
+        }
         hotkeyManager.onHotKeyPressed = { [weak self] in self?.readClipboard() }
     }
 
     var isReaderOpen: Bool { readerPresenter != nil }
 
-    /// Registers the global shortcut. A failure is shown in the menu, never fatal.
+    /// Migrates legacy prompts once, creates missing defaults, and registers the saved hotkey.
     func start() {
-        hotkeyManager.register()
+        preparePrompts()
+        hotkeyManager.update(
+            keyCode: settingsStore.hotkeyKeyCode,
+            carbonModifiers: settingsStore.hotkeyModifiers
+        )
+    }
+
+    func preparePrompts() {
+        guard promptMigrationResult == nil else { return }
+        do {
+            promptMigrationResult = try promptStore.migrateLegacyPromptsIfNeeded()
+            try promptStore.ensureInitialFiles()
+        } catch {
+            Logger(subsystem: "com.rsvpclipboard.app", category: "prompts")
+                .error("Prompt setup failed: \(String(describing: error), privacy: .public)")
+        }
     }
 
     /// The menu item and the hotkey both end up here.
@@ -86,18 +146,28 @@ final class AppState {
         guard let viewModel = ReaderViewModel(
             sourceText: text,
             chunker: chunker,
-            wordsPerMinute: wordsPerMinute,
+            wordsPerMinute: settingsStore.initialWPM,
             isOnboardingSample: isOnboardingSample,
-            appearance: appearance
+            appearance: settingsStore.readerAppearance
         ) else {
             clipboardNotice = .urlsOnly
             noticePresenter.show(.urlsOnly)
             return nil
         }
 
+        viewModel.locale = settingsStore.locale
+        viewModel.localizedBundle = localizedBundle
         viewModel.aiHooks = aiHooks
-        viewModel.onSessionCompleted = { [weak self] result in self?.onSessionCompleted?(result) }
-        viewModel.onQuizCompleted = { [weak self] attempt in self?.onQuizCompleted?(attempt) }
+        viewModel.onSessionCompleted = { [weak self] result in
+            self?.historyCoordinator.recordSessionCompletion(result)
+            self?.onSessionCompleted?(result)
+        }
+        viewModel.onQuizCompleted = { [weak self] attempt in
+            self?.historyCoordinator.recordQuizAttempt(attempt)
+            self?.onQuizCompleted?(attempt)
+        }
+
+        historyCoordinator.beginSession(isOnboardingSample: isOnboardingSample)
 
         let presenter = presenterFactory(viewModel) { [weak self] in
             self?.readerDidClose(viewModel)
@@ -108,8 +178,72 @@ final class AppState {
         return viewModel
     }
 
+    func openHistory() {
+        let controller = historyWindowController ?? HistoryWindowController(
+            coordinator: historyCoordinator,
+            settings: settingsStore
+        )
+        historyWindowController = controller
+        controller.show()
+    }
+
+    func openSettings() {
+        preparePrompts()
+        let promptModel = promptEditorModel ?? PromptEditorModel(
+            store: promptStore,
+            settings: settingsStore,
+            migration: promptMigrationResult,
+            language: settingsStore.resolvedLanguage()
+        )
+        promptEditorModel = promptModel
+        promptModel.reload()
+
+        let controller = settingsWindowController ?? makeSettingsWindowController(promptModel: promptModel)
+        settingsWindowController = controller
+        controller.show()
+    }
+
+    func setHotkeyRecordingActive(_ isRecording: Bool) {
+        if isRecording {
+            hotkeyManager.unregister()
+        } else {
+            hotkeyManager.update(
+                keyCode: settingsStore.hotkeyKeyCode,
+                carbonModifiers: settingsStore.hotkeyModifiers
+            )
+        }
+    }
+
+    private func makeSettingsWindowController(promptModel: PromptEditorModel) -> SettingsWindowController {
+        let actions = SettingsActions(
+            changeHotkey: { [weak self] keyCode, modifiers in
+                self?.hotkeyManager.update(keyCode: keyCode, carbonModifiers: modifiers)
+            },
+            exportHistoryCSV: { [weak self] in
+                self?.historyCoordinator.exportCSVWithSavePanel()
+            },
+            deleteAllHistory: { [weak self] in
+                try? self?.historyCoordinator.deleteAll()
+            },
+            setHotkeyRecordingActive: { [weak self] isRecording in
+                self?.setHotkeyRecordingActive(isRecording)
+            }
+        )
+        let view = SettingsView(
+            settings: settingsStore,
+            loginItem: loginItemManager,
+            hotkeyStatus: { [weak self] in self?.hotkeyManager.registrationStatus },
+            promptModel: promptModel,
+            availability: providerAvailability,
+            refreshAvailability: refreshProviderAvailability,
+            actions: actions
+        )
+        return SettingsWindowController(settings: settingsStore, rootView: view)
+    }
+
     private func readerDidClose(_ viewModel: ReaderViewModel) {
         guard readerViewModel === viewModel else { return }
+        historyCoordinator.endSession()
         readerViewModel = nil
         // Release the controller after the window finished closing.
         let presenter = readerPresenter

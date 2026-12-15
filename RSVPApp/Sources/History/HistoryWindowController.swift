@@ -1,4 +1,5 @@
 import AppKit
+import RSVPCore
 import SwiftUI
 
 /// Owns the one History window. Opening it again brings the same window forward
@@ -8,11 +9,13 @@ final class HistoryWindowController {
     static let defaultContentSize = NSSize(width: 760, height: 540)
 
     private let coordinator: HistoryCoordinator
+    private let settings: SettingsStore?
     /// The single window, created on first `show()` and reused afterwards.
     private(set) var window: NSWindow?
 
-    init(coordinator: HistoryCoordinator) {
+    init(coordinator: HistoryCoordinator, settings: SettingsStore? = nil) {
         self.coordinator = coordinator
+        self.settings = settings
     }
 
     /// Shows the window, creating it on first use, and reloads the sessions.
@@ -20,6 +23,11 @@ final class HistoryWindowController {
         coordinator.refresh()
         let window = window ?? makeWindow()
         self.window = window
+        let language = settings?.resolvedLanguage() ?? AppLanguage.system.resolvedLanguage()
+        window.title = String(
+            localized: "history.window.title",
+            bundle: SettingsPresentation.bundle(for: language)
+        )
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
     }
@@ -30,7 +38,8 @@ final class HistoryWindowController {
     }
 
     private func makeWindow() -> NSWindow {
-        let hosting = NSHostingController(rootView: HistoryView(coordinator: coordinator))
+        let rootView = LocalizedHistoryRoot(coordinator: coordinator, settings: settings)
+        let hosting = NSHostingController(rootView: rootView)
         hosting.sizingOptions = []
 
         let window = NSWindow(
@@ -41,10 +50,19 @@ final class HistoryWindowController {
         )
         window.contentViewController = hosting
         window.setContentSize(Self.defaultContentSize)
-        window.title = String(localized: "history.window.title", defaultValue: "読書履歴")
         window.minSize = NSSize(width: 560, height: 400)
         window.isReleasedWhenClosed = false
         window.center()
         return window
+    }
+}
+
+private struct LocalizedHistoryRoot: View {
+    let coordinator: HistoryCoordinator
+    let settings: SettingsStore?
+
+    var body: some View {
+        HistoryView(coordinator: coordinator)
+            .environment(\.locale, settings?.locale ?? .current)
     }
 }

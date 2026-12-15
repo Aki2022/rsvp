@@ -84,6 +84,7 @@ struct ClipboardNoticeView: View {
 @MainActor
 final class ClipboardNoticeWindowController: NSObject, ClipboardNoticePresenting, NSWindowDelegate {
     private var window: NSWindow?
+    var localeProvider: @MainActor () -> Locale = { .current }
 
     func show(_ notice: ClipboardNotice) {
         let view = ClipboardNoticeView(
@@ -94,11 +95,12 @@ final class ClipboardNoticeWindowController: NSObject, ClipboardNoticePresenting
             },
             dismiss: { [weak self] in self?.window?.close() }
         )
+        let localizedView = view.environment(\.locale, localeProvider())
 
-        if let window, let hosting = window.contentViewController as? NSHostingController<ClipboardNoticeView> {
-            hosting.rootView = view
+        if let window, let hosting = window.contentViewController as? NSHostingController<AnyView> {
+            hosting.rootView = AnyView(localizedView)
         } else {
-            let created = NSWindow(contentViewController: NSHostingController(rootView: view))
+            let created = NSWindow(contentViewController: NSHostingController(rootView: AnyView(localizedView)))
             created.styleMask = [.titled, .closable]
             created.title = "RSVP Clipboard"
             created.isReleasedWhenClosed = false
