@@ -3,7 +3,7 @@ id: ADR-20261212-rsvp-llm-provider-adapters
 status: accepted
 scope: spec
 created_at: 2026-12-12
-updated_at: 2026-12-13
+updated_at: 2026-12-16
 source_workstreams: []
 source_issues: []
 related_specs: [SPEC-rsvp-mac-standalone-app, SPEC-rsvp-clipboard-summary, SPEC-rsvp-clipboard-quiz, SPEC-rsvp-html-infographic]
@@ -50,7 +50,7 @@ The owner decided that, for now, AI features are free through Apple Foundation M
 
 ### Negative or Follow-up
 
-- Apple Foundation Models require Apple Intelligence capable hardware and macOS 26.4 or later (for `tokenCount`); the cloud model requires macOS 27. Japanese and English are in `supportedLanguages` on the development Mac, but output quality is not yet measured; the Phase 1 spec sets the measurement and pass rates.
+- Apple Foundation Models require Apple Intelligence capable hardware and macOS 26.4 or later (for `tokenCount`); the cloud model requires macOS 27 and Apple's managed entitlement `com.apple.developer.private-cloud-compute` (paid Apple Developer Program + provisioning). In unentitled zero-cost Phase 1 distributions, `LiveAFMBackend` checks for this entitlement before attempting a session, treats cloud as unavailable without requesting consent, chunks summaries and quizzes on-device, and declines diagrams pointing to Claude Code or Codex (confirmed on 2026-12-16: on-device passed 12/12 summary and 10/12 quiz; PCC live calls rejected with `Operation not permitted` / `ModelManagerError 1046` and deferred to Phase 2). Japanese and English are in `supportedLanguages` on the development Mac.
 - iPhone has only the on-device adapter.
 - The Codex adapter's subscription-only policy and output parsing need their own tests.
 - Specs for summary, quiz and diagram describe the CLI route today and will be updated when the adapter interface is implemented.

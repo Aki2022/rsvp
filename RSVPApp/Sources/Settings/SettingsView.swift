@@ -222,6 +222,7 @@ private struct AISettingsTab: View {
     @Bindable var settings: SettingsStore
     let availability: [AIProviderKind: ProviderAvailability]
     let refresh: (@MainActor () async -> [AIProviderKind: ProviderAvailability])?
+    var cloudEntitled: Bool = LiveAFMBackend.hasPrivateCloudComputeEntitlement()
 
     @State private var refreshed: [AIProviderKind: ProviderAvailability]?
 
@@ -247,9 +248,16 @@ private struct AISettingsTab: View {
 
             Section("settings.ai.cloud.section") {
                 Toggle("settings.ai.cloud.toggle", isOn: $settings.cloudModelEnabled)
+                    .disabled(!cloudEntitled)
                 Text("settings.ai.cloud.note")
                     .font(.callout)
                     .foregroundStyle(.secondary)
+
+                if !cloudEntitled {
+                    Text("settings.ai.cloud.unentitledNote")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
 
                 if settings.cloudConsentGranted {
                     Label("settings.ai.consent.granted", systemImage: "checkmark.seal")
@@ -260,6 +268,7 @@ private struct AISettingsTab: View {
                     Button("settings.ai.consent.button") {
                         settings.cloudConsentGranted = true
                     }
+                    .disabled(!cloudEntitled)
                 }
             }
 
