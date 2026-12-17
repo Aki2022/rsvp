@@ -18,6 +18,8 @@ enum AFMOnDeviceAvailability: Equatable, Sendable {
 enum AFMCloudStatus: Equatable, Sendable {
     /// The cloud model can be used; `contextSize` is its window in tokens (input plus output).
     case available(contextSize: Int)
+    /// This build lacks Apple's managed `com.apple.developer.private-cloud-compute` entitlement.
+    case missingEntitlement
     case unavailable(reason: String)
     /// The usage quota is exhausted; `resetAt` is when it is lifted, when known.
     case quotaReached(resetAt: Date?)

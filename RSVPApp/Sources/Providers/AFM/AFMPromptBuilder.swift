@@ -74,6 +74,7 @@ enum AFMMessages {
         case cloudSendingOff
         case consentDeclined
         case needsMacOS27
+        case missingCloudEntitlement
         case cloudUnavailable(String)
     }
 
@@ -91,6 +92,10 @@ enum AFMMessages {
             return "図解にはクラウドモデルが必要ですが、macOS 27 以降でだけ使えます。別の接続先を選んでください。"
         case (.english, .needsMacOS27):
             return "Diagrams need the cloud model, which requires macOS 27 or later. Choose another provider."
+        case (.japanese, .missingCloudEntitlement):
+            return "この配布版では Apple のクラウドモデルを利用できないため、図解は作れません。設定画面で Claude Code または Codex を選んで使ってください。"
+        case (.english, .missingCloudEntitlement):
+            return "Diagrams are unavailable because this build does not include Apple's cloud model entitlement. Choose Claude Code or Codex in Settings to generate diagrams."
         case (.japanese, .cloudUnavailable(let detail)):
             return "図解に必要なクラウドモデルが今は使えません（\(detail)）。"
         case (.english, .cloudUnavailable(let detail)):

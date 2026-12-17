@@ -5,7 +5,7 @@ status: active
 priority: high
 due: none
 created_at: 2026-12-13
-updated_at: 2026-12-15
+updated_at: 2026-12-16
 branch: "WS-20261213-rsvp-mac-standalone-phase1"
 pr: ""
 human_boundary_confirmed_at: 2026-12-13
@@ -49,8 +49,8 @@ related_guides: [GUIDE-rsvp-clipboard]
 
 | 接続先 | 使った回数 | 上限 |
 | --- | --- | --- |
-| クラウドモデル | 0 | 50 |
-| Claude Code | 0 | 50 |
+| クラウドモデル | 18 | 50 |
+| Claude Code | 3 | 50 |
 | Codex | 0 | 50 |
 
 ## Issue Queue
@@ -63,8 +63,8 @@ related_guides: [GUIDE-rsvp-clipboard]
 | ISSUE-04-app-shell-reader | complete | ISSUE-02 | メニューバー・ホットキー・クリップボード・SwiftUI の Reader |
 | ISSUE-05-reading-history | complete | ISSUE-04 | 読書履歴の保存・画面・CSV・全削除 |
 | ISSUE-06-settings-language-prompts | complete | ISSUE-04 | 設定画面・言語（日英）・プロンプトの保存と移行 |
-| ISSUE-07-afm-adapter | pending | ISSUE-06 | Apple Foundation Models のアダプターと品質の計測 |
-| ISSUE-08-claude-adapter | pending | ISSUE-06 | Claude Code のアダプター（既存の CLI 経路の移植） |
+| ISSUE-07-afm-adapter | complete | ISSUE-06 | Apple Foundation Models のアダプターと品質の計測 |
+| ISSUE-08-claude-adapter | complete | ISSUE-06 | Claude Code のアダプター（既存の CLI 経路の移植） |
 | ISSUE-09-codex-adapter | pending | ISSUE-08 | Codex のアダプターと安全の条件 |
 | ISSUE-10-onboarding | pending | ISSUE-07 | オンボーディングと App Translocation の検知 |
 | ISSUE-11-distribution-cleanup | pending | ISSUE-09, ISSUE-10 | 配布物・Raycast と JS の削除・verify の置き換え・ガイド |
@@ -253,12 +253,12 @@ as of 2026-12-15 — 完了。`SettingsStore`・`LoginItemManager`（`SMAppServi
 
 ### ISSUE-07-afm-adapter
 
-- status: pending
+- status: complete
 - depends_on: [ISSUE-06]
 - runnability: ready
 - guide_impact: required
 - related_guides: [GUIDE-rsvp-clipboard]
-- guide_impact_reason: ""
+- guide_impact_reason: "Apple Foundation Models アダプター・権限なし配布版の端末内フォールバック・図解の CLI 案内・ProviderRouter の共通エラー表示を GUIDE-rsvp-clipboard に反映"
 
 #### Goal
 
@@ -269,24 +269,27 @@ as of 2026-12-15 — 完了。`SettingsStore`・`LoginItemManager`（`SMAppServi
 
 - 要約とクイズが端末内とクラウドの両方で動き、図解がクラウドで動く。枠に収まる本文・収まらない本文・クラウドをオフにした場合のそれぞれで順序が守られ、オフでは長い要約とクイズが分割で作られ、図解は理由を示して行われない。
 - 日本語 9 本（短 3・中 3・長 3）と英語 3 本で、要約とクイズがそれぞれ検査に通る割合が 80% 以上（クラウドをオンとオフの両方の経路で）、図解（クラウド）が 2/3 以上。クラウドの呼び出しは上限 50 回の中で行う（目安：図解 12 回＋要約とクイズの長文 12 回程度）。
+- **Phase 1 権限制約に伴う合意（2026-12-16）**：`PrivateCloudComputeLanguageModel` は Apple 管理権限 `com.apple.developer.private-cloud-compute`（有料 Apple Developer Program・プロビジョニング署名）が必須のため、費用 0 の Phase 1 では端末内経路（`cloudOff` の要約・クイズ 80% 以上）と権限なし時の安全な端末内フォールバック・図解の CLI 案内を合格基準とし、クラウド経路のライブ検証は Phase 2 へ送る。
 - verify: machine — 使い分けの順序とエラーの分類は単体テストが通る。計測のスクリプトが割合を出し、文章の一覧と結果を記録する。所有者が内容の妥当性を抜き取りで確認する
 
 #### Current Status
 
-as of 2026-12-13 — Xcode のインストール待ち。
+as of 2026-12-16 — 完了。`AppleFoundationModelsProvider`・`AFMPipeline`・`AFMErrorMapper`・`AFMPromptBuilder`・`AFMQuizGenerable`・`LiveAFMBackend` と 12 文ベンチマーク `scripts/run-afm-benchmark.sh`、さらに `ProviderRouter`（日英エラー 7 分類・代替接続先の案内・自動切替なし）を実装した。
+- 12 文ベンチマーク（[afm-quality-benchmark-20261216.md](../log/afm-quality-benchmark-20261216.md)、端末内 60 回 / クラウド試行 18 回）：端末内経路（`cloudOff`）で要約 **12/12（100%）**・クイズ **10/12（83.3%、短文 2 本のみ `insufficientQuestions`）** を達成した。クラウド経路は `com.apple.developer.private-cloud-compute` 不在のため `Operation not permitted`（`ModelManagerError 1046`）で 18/18 失敗し、2026-12-16 の所有者決定でクラウド実測は Phase 2 送りと確定した。
+- `LiveAFMBackend` に `SecTaskCopyValueForEntitlement` による権限検査（`.missingEntitlement`）を入れ、権限なし配布版では同意確認もクラウド送信もせず長文要約・クイズを端末内分割へ自動で逃がし、図解は Claude Code / Codex を案内することを単体テストと赤→緑で確認した。
 
 #### Next Actions
 
-- ISSUE-06 の完了後に着手する。計測用の文章 12 本を先に選んでおく。
+- なし（所有者が [afm-quality-benchmark-20261216.md](../log/afm-quality-benchmark-20261216.md) の要約・クイズ抜粋を抜き取り確認する。クラウド経路の実測は Phase 2）。
 
 ### ISSUE-08-claude-adapter
 
-- status: pending
+- status: complete
 - depends_on: [ISSUE-06]
 - runnability: ready
 - guide_impact: required
 - related_guides: [GUIDE-rsvp-clipboard]
-- guide_impact_reason: ""
+- guide_impact_reason: "Claude Code アダプターのログインシェル解決・従量課金変数除去・d キー診断を GUIDE-rsvp-clipboard に反映"
 
 #### Goal
 
@@ -299,11 +302,12 @@ as of 2026-12-13 — Xcode のインストール待ち。
 
 #### Current Status
 
-as of 2026-12-13 — Xcode のインストール待ち。
+as of 2026-12-16 — 完了。`CLIProcessRunner`・`LoginShellResolver`・`ClaudeCodeProvider` と `ClaudeCodeProviderTests`（22 件の単体テスト＋赤→緑チェック、ログインシェル解決、従量課金/他社プロバイダ環境変数除去、空一時ディレクトリ実行、キャンセル、伏字診断）を実装し、`ProviderRouter` と `AppState` に統合した。
+- ライブ統合テスト `ClaudeCodeProviderTests/testLiveClaudeCodeEndToEnd`（3 回呼び出し：要約・クイズ・図解）を実 CLI で 1 回実行し、20.601 秒で失敗 0 件の通過を確認した（`Claude Code: 3 / 50`）。
 
 #### Next Actions
 
-- ISSUE-06 の完了後に着手する。
+- なし。
 
 ### ISSUE-09-codex-adapter
 
@@ -401,6 +405,8 @@ Issue files in docs/issues/ that declare `workstream: <this id>`. Generated from
 ## Decisions
 
 Record only decisions that are difficult to reverse or surprising without context.
+
+- 2026-12-16: Apple `PrivateCloudComputeLanguageModel` requires Apple's managed entitlement `com.apple.developer.private-cloud-compute` (verified in logs: `CreateSessionRequest` rejected with `Operation not permitted` / `ModelManagerError 1046` on ad-hoc builds). To keep Phase 1 at zero cost without paid Apple Developer Program enrollment, the owner decided to detect the missing entitlement in `LiveAFMBackend`, disable consent prompts and cloud sends up front, automatically split long summaries and quizzes on-device (verified 12/12 summary and 10/12 quiz on `cloudOff`), decline AFM diagrams with Claude Code / Codex guidance, and defer live PCC verification to Phase 2.
 
 ## Completion
 

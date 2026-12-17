@@ -15,6 +15,7 @@ final class AppState {
     let historyCoordinator: HistoryCoordinator
     let promptStore: PromptStore
     let loginItemManager: any LoginItemControlling
+    let providerRouter: ProviderRouter
 
     private(set) var clipboardNotice: ClipboardNotice?
     /// The open Reader session, if any.
@@ -63,6 +64,7 @@ final class AppState {
         historyCoordinator: HistoryCoordinator? = nil,
         promptStore: PromptStore = PromptStore(baseDirectory: PromptStore.defaultBaseDirectory),
         loginItemManager: any LoginItemControlling = LoginItemManager(),
+        providerRouter: ProviderRouter? = nil,
         presenterFactory: @escaping ReaderPresenterFactory = { viewModel, onClosed in
             ReaderWindowController(viewModel: viewModel, onClosed: onClosed)
         },
@@ -70,6 +72,7 @@ final class AppState {
     ) {
         let resolvedSettings = settingsStore ?? SettingsStore()
         let resolvedHistory = historyCoordinator ?? HistoryCoordinator()
+        let resolvedRouter = providerRouter ?? ProviderRouter(settingsStore: resolvedSettings, promptStore: promptStore)
         self.hotkeyManager = hotkeyManager
         self.clipboardReader = clipboardReader
         self.chunker = chunker ?? Self.defaultChunker()
@@ -77,8 +80,13 @@ final class AppState {
         self.historyCoordinator = resolvedHistory
         self.promptStore = promptStore
         self.loginItemManager = loginItemManager
+        self.providerRouter = resolvedRouter
         self.presenterFactory = presenterFactory
         self.noticePresenter = noticePresenter
+        self.aiHooks = resolvedRouter.makeReaderHooks()
+        self.refreshProviderAvailability = { [weak resolvedRouter] in
+            await resolvedRouter?.availabilityMap() ?? [:]
+        }
 
         resolvedHistory.bundleProvider = { [weak self] in
             self?.localizedBundle ?? .main

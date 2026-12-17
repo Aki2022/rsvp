@@ -88,16 +88,16 @@ affected_workstreams: [WS-20261213-rsvp-mac-standalone-phase1]
 #### AI 機能と接続先
 
 - 接続先は次の 3 つから選ぶ。既定は Apple Foundation Models。
-  - Apple Foundation Models：端末内モデル（この Mac で実測 4096 トークン。入力と出力の合計）と、macOS 27 以降で使えるクラウドモデル（`PrivateCloudComputeLanguageModel`。この Mac で実測 32768 トークン。利用量に上限あり）を、次の順で使い分ける。クラウドモデルへの送信は設定でオフにできる。
+  - Apple Foundation Models：端末内モデル（この Mac で実測 4096 トークン。入力と出力の合計）と、macOS 27 以降で使えるクラウドモデル（`PrivateCloudComputeLanguageModel`。この Mac で実測 32768 トークン。利用量に上限あり。実行バイナリに Apple の管理権限 `com.apple.developer.private-cloud-compute` のプロビジョニングが必要）を、次の順で使い分ける。クラウドモデルへの送信は設定でオフにできる。
     1. 端末内モデルの枠に収まれば、端末内モデルで処理する。
-    2. 収まらず、クラウドモデルへの送信がオンで macOS 27 以降なら、クラウドモデルで処理する。
-    3. それ以外（オフ、または macOS 26.x）は、要約とクイズは端末内モデルで本文を分割して処理する。図解は理由を示して行わない。
+    2. 収まらず、クラウドモデルへの送信がオン・macOS 27 以降・配布バイナリに管理権限 `com.apple.developer.private-cloud-compute` があり利用可能なら、クラウドモデルで処理する。
+    3. それ以外（オフ、macOS 26.x、または Phase 1 のような権限なし配布版）は、同意を求めずクラウド送信もしない。要約とクイズは端末内モデルで本文を分割して処理し、図解は理由と代替接続先（Claude Code・Codex）を示して行わない。
   - Claude Code：サブスク認証の CLI。
   - Codex：サブスク認証の CLI。
 - 機能ごとの扱い。
   - 要約：どの接続先でも動く。端末内モデルで分割するとき、またはクラウドモデルの枠も超えるときは、本文を分割して部分ごとに要約し、最後にまとめる。
   - クイズ：どの接続先でも動く。分割するときは、先に作った要約からではなく、本文の部分ごとに問題の候補を作り、重複を除いて出題数をそろえる。
-  - 図解：端末内モデルでは生成しない（自己完結した HTML を 4096 トークンの枠で作れないため）。Apple Foundation Models を選んでいる場合はクラウドモデルで生成し、クラウドモデルが使えないときは理由を示す。Claude Code と Codex では生成する。
+  - 図解：端末内モデルでは生成しない（自己完結した HTML を 4096 トークンの枠で作れないため）。Apple Foundation Models を選んでいる場合は管理権限付きのクラウドモデルが使えるときだけ生成し、使えないとき（Phase 1 の権限なし配布版を含む）は理由を示して Claude Code または Codex を案内する。Claude Code と Codex では生成する。
 - 本文が端末の外に送られる接続先（クラウドモデル・Claude Code・Codex）は、設定画面で送信先を明示する。クラウドモデルは初めて送る前に一度説明を示して同意を得る。CLI は選んだ時点で説明を示す。
 - 各接続先が今使えるかを設定画面に表示する。使えない場合は理由を示す（端末が対象外、Apple Intelligence がオフ、モデルの準備中、利用量の上限、CLI が見つからない など）。
 - Claude Code の実行条件は、既存の [ADR-20260930-rsvp-subscription-only-cli-environment](../adrs/ADR-20260930-rsvp-subscription-only-cli-environment.md) と SPEC-rsvp-clipboard-summary の CLI の要件（`--safe-mode`・`--restricted`・`--tools ""`・従量課金の変数の除去・一時ディレクトリでの実行・標準入力での受け渡し）を引き継ぐ。
@@ -187,10 +187,11 @@ affected_workstreams: [WS-20261213-rsvp-mac-standalone-phase1]
 - 限定ベータは費用をかけない。Apple Developer Program に加入せず、Developer ID 署名と公証を行わない。配布物は zip とし、知人には「アプリケーションフォルダに移す → 開く → システム設定 → プライバシーとセキュリティ → このまま開く」の手順を案内する。新しい版は GitHub Releases に置き、手動で入れ替えてもらう。
 - 費用をかけない配布の弱点：ビルドごとに署名が変わると、クリップボードの「常に許可」やログイン時の起動が更新のたびに初期化される可能性がある。ログイン時の起動に使う `SMAppService` は署名を要求する。費用をかけずに抑える方法として、自己署名のコード署名証明書で毎回同じ署名にすることを第一候補にする。抑えられない場合は、許可が外れたことを検知してオンボーディングの該当手順を再表示する。
 - 開発機は macOS 27.2 なので、macOS 26.4〜26.x での挙動（クラウドモデルを使わない経路）は手元では確かめられない。その経路は「クラウドモデルへの送信をオフ」と同じ動きになるように作り、オフの状態で検証する。
+- `PrivateCloudComputeLanguageModel` は macOS 27.2 上でも、実行バイナリに Apple の申請制管理権限 `com.apple.developer.private-cloud-compute`（有料 Apple Developer Program と App Store Small Business Program 要件・プロビジョニング署名）が無いと `CreateSessionRequest` で `Operation not permitted`（`ModelManagerError 1046`）となり使えない。費用 0 を守る Phase 1 ではこの権限を持たず、起動後・実行前に権限の有無を判定してクラウド送信と同意ダイアログを抑止し、要約とクイズの端末内分割経路のみを Phase 1 で保証する（2026-12-16 所有者判断）。クラウド経路と AFM 図解の実測検証は Phase 2（公開ベータ時の有料プログラム・証明書取得後）に回す。
 
 ## Deferred Decisions
 
-- 公開ベータ（LP・プライバシーポリシー・署名と公証）：限定ベータの反応を見てから決める。
+- 公開ベータ（LP・プライバシーポリシー・署名と公証・`com.apple.developer.private-cloud-compute` 権限取得とクラウド経路の実測）：限定ベータの反応を見てから決める。
 - iPhone 版の役割（共有シートから読むコンパニオンから始める想定）：Mac で需要を確かめた後に決める。
 - Windows 版と Rust コア：Windows に着手するときに決める。判断の条件は ADR-20261212-rsvp-apple-first-swift-portable-core に記録した。
 - 製品名：Phase 1 は現在の「RSVP Clipboard」のままにする。公開ベータの前に決める。

@@ -528,6 +528,47 @@ final class AFMProviderCloudGatingTests: XCTestCase {
         }
         XCTAssertEqual(counter.snapshot, AFMUsageCounter.Snapshot(onDeviceCalls: 100, cloudCalls: 100))
     }
+
+    func testAdHocBinaryHasNoPrivateCloudComputeEntitlementAndLiveBackendReportsMissingEntitlement() async {
+        XCTAssertFalse(LiveAFMBackend.hasPrivateCloudComputeEntitlement())
+        let status = await LiveAFMBackend(hasCloudEntitlement: { false }).cloudStatus()
+        if #available(macOS 27.0, *) {
+            XCTAssertEqual(status, .missingEntitlement)
+        } else {
+            XCTAssertEqual(status, .unavailable(reason: "macOS 27 or later is required"))
+        }
+    }
+
+    func testMissingCloudEntitlementFallsBackOnDeviceAndDeclinesDiagramWithoutAskingConsent() async throws {
+        let harness = Harness(configure: {
+            $0.cloud = .missingEntitlement
+            $0.quizHandler = { request, _ in
+                XCTAssertEqual(request.target, .onDevice)
+                return (1...4).map { makeQuestion("質問\($0)") }
+            }
+        })
+
+        let summary = try await harness.provider.generate(harness.request(long, feature: .summary))
+        XCTAssertFalse(summary.isEmpty)
+
+        let quiz = try await harness.provider.generate(harness.request(long, feature: .quiz))
+        XCTAssertFalse(quiz.isEmpty)
+
+        XCTAssertEqual(harness.consentRequests.value, 0)
+        XCTAssertEqual(harness.usage.cloudCalls, 0)
+        XCTAssertGreaterThan(harness.usage.onDeviceCalls, 0)
+
+        for language in [ResolvedLanguage.japanese, .english] {
+            do {
+                _ = try await harness.provider.generate(harness.request("本文。", feature: .diagram, language: language))
+                XCTFail("expected diagram decline")
+            } catch {
+                XCTAssertEqual(error as? AIError, .other(AFMMessages.diagramDeclined(.missingCloudEntitlement, language: language)))
+            }
+        }
+        XCTAssertEqual(harness.consentRequests.value, 0)
+        XCTAssertEqual(harness.usage.cloudCalls, 0)
+    }
 }
 
 // MARK: - Context window handling
@@ -1100,7 +1141,7 @@ final class AFMLiveBenchmarkTests: XCTestCase {
         var sourceCharacters: Int
         var feature: String
         var path: Path
-        var outcome: String // pass | fail | skippedCloudCeiling
+        var outcome: String // pass | fail | skippedCloudCeiling | skippedNoEntitlement
         var failure: String?
         var outputCharacters: Int
         var onDeviceCalls: Int
@@ -1115,6 +1156,7 @@ final class AFMLiveBenchmarkTests: XCTestCase {
         var attempted: Int
         var passed: Int
         var skippedCloudCeiling: Int
+        var skippedNoEntitlement: Int
         var passRate: Double
         var threshold: Double
         var meetsThreshold: Bool
@@ -1126,6 +1168,7 @@ final class AFMLiveBenchmarkTests: XCTestCase {
     private struct Report: Codable {
         var schemaVersion = 1
         var corpus: [String: Int]
+        var cloudEntitled: Bool
         var cloudCallCeiling: Int
         var onDeviceCalls: Int
         var cloudCalls: Int
@@ -1141,6 +1184,7 @@ final class AFMLiveBenchmarkTests: XCTestCase {
         let corpus = try AFMBenchmarkCorpus.load()
         XCTAssertEqual(corpus.count, 12)
 
+        let cloudEntitled = LiveAFMBackend.hasPrivateCloudComputeEntitlement()
         let usage = AFMUsageCounter(cloudCallCeiling: Self.cloudCallCeiling)
         let cloudOn = AFMLockedValue(false)
         let provider = AppleFoundationModelsProvider(
@@ -1158,15 +1202,16 @@ final class AFMLiveBenchmarkTests: XCTestCase {
         var items: [ItemResult] = []
 
         // Order keeps the cloud-free measurements first and the diagrams (one cloud call each) last.
-        for entry in corpus { items.append(await run(entry, feature: .summary, path: .cloudOff, cloud: false, provider, usage, cloudOn, chunker)) }
-        for entry in corpus { items.append(await run(entry, feature: .quiz, path: .cloudOff, cloud: false, provider, usage, cloudOn, chunker)) }
-        for entry in corpus { items.append(await run(entry, feature: .summary, path: .cloudOn, cloud: true, provider, usage, cloudOn, chunker)) }
-        for entry in corpus { items.append(await run(entry, feature: .quiz, path: .cloudOn, cloud: true, provider, usage, cloudOn, chunker)) }
-        for entry in corpus { items.append(await run(entry, feature: .diagram, path: .cloudOn, cloud: true, provider, usage, cloudOn, chunker)) }
+        for entry in corpus { items.append(await run(entry, feature: .summary, path: .cloudOff, cloud: false, cloudEntitled: cloudEntitled, provider, usage, cloudOn, chunker)) }
+        for entry in corpus { items.append(await run(entry, feature: .quiz, path: .cloudOff, cloud: false, cloudEntitled: cloudEntitled, provider, usage, cloudOn, chunker)) }
+        for entry in corpus { items.append(await run(entry, feature: .summary, path: .cloudOn, cloud: true, cloudEntitled: cloudEntitled, provider, usage, cloudOn, chunker)) }
+        for entry in corpus { items.append(await run(entry, feature: .quiz, path: .cloudOn, cloud: true, cloudEntitled: cloudEntitled, provider, usage, cloudOn, chunker)) }
+        for entry in corpus { items.append(await run(entry, feature: .diagram, path: .cloudOn, cloud: true, cloudEntitled: cloudEntitled, provider, usage, cloudOn, chunker)) }
 
         let aggregates = Self.aggregate(items)
         let report = Report(
             corpus: ["total": corpus.count, "ja": corpus.filter { $0.language == "ja" }.count, "en": corpus.filter { $0.language == "en" }.count],
+            cloudEntitled: cloudEntitled,
             cloudCallCeiling: Self.cloudCallCeiling,
             onDeviceCalls: usage.onDeviceCalls,
             cloudCalls: usage.cloudCalls,
@@ -1177,7 +1222,7 @@ final class AFMLiveBenchmarkTests: XCTestCase {
 
         XCTAssertLessThanOrEqual(usage.cloudCalls, Self.cloudCallCeiling)
         if environment["RSVP_AFM_BENCHMARK_ENFORCE"] == "1" {
-            for aggregate in aggregates {
+            for aggregate in aggregates where aggregate.skippedNoEntitlement == 0 {
                 XCTAssertTrue(aggregate.meetsThreshold, "\(aggregate.feature)/\(aggregate.path.rawValue): \(aggregate.passed)/\(aggregate.attempted)")
             }
         }
@@ -1190,6 +1235,7 @@ final class AFMLiveBenchmarkTests: XCTestCase {
         feature: PromptFeature,
         path: Path,
         cloud: Bool,
+        cloudEntitled: Bool,
         _ provider: AppleFoundationModelsProvider,
         _ usage: AFMUsageCounter,
         _ cloudOn: AFMLockedValue<Bool>,
@@ -1201,6 +1247,11 @@ final class AFMLiveBenchmarkTests: XCTestCase {
             feature: feature.rawValue, path: path, outcome: "fail", failure: nil, outputCharacters: 0,
             onDeviceCalls: 0, cloudCalls: 0, seconds: 0, excerpt: nil
         )
+
+        if cloud, !cloudEntitled {
+            result.outcome = "skippedNoEntitlement"
+            return result
+        }
 
         cloudOn.withValue { $0 = cloud }
         let before = usage.snapshot
@@ -1294,7 +1345,9 @@ final class AFMLiveBenchmarkTests: XCTestCase {
         var result: [Aggregate] = []
         for (feature, path) in [("summary", Path.cloudOff), ("summary", .cloudOn), ("quiz", .cloudOff), ("quiz", .cloudOn), ("diagram", .cloudOn)] {
             let group = items.filter { $0.feature == feature && $0.path == path }
-            let attempted = group.filter { $0.outcome != "skippedCloudCeiling" }
+            let attempted = group.filter { $0.outcome != "skippedCloudCeiling" && $0.outcome != "skippedNoEntitlement" }
+            let skippedCeiling = group.filter { $0.outcome == "skippedCloudCeiling" }.count
+            let skippedEntitlement = group.filter { $0.outcome == "skippedNoEntitlement" }.count
             let passed = attempted.filter { $0.outcome == "pass" }.count
             let rate = attempted.isEmpty ? 0 : Double(passed) / Double(attempted.count)
             let threshold = feature == "diagram" ? diagramThreshold : passRateThreshold
@@ -1302,7 +1355,8 @@ final class AFMLiveBenchmarkTests: XCTestCase {
             for item in attempted where item.outcome == "fail" { failures[item.failure ?? "unknown", default: 0] += 1 }
             result.append(Aggregate(
                 feature: feature, path: path, attempted: attempted.count, passed: passed,
-                skippedCloudCeiling: group.count - attempted.count, passRate: (rate * 1000).rounded() / 1000,
+                skippedCloudCeiling: skippedCeiling, skippedNoEntitlement: skippedEntitlement,
+                passRate: (rate * 1000).rounded() / 1000,
                 threshold: (threshold * 1000).rounded() / 1000,
                 meetsThreshold: !attempted.isEmpty && attempted.count == group.count && rate >= threshold,
                 failures: failures,

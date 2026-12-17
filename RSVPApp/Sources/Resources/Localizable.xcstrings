@@ -1,6 +1,108 @@
 {
   "sourceLanguage": "ja",
   "strings": {
+    "ai.codex.unavailablePlaceholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex のアダプターは準備中です。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Codex adapter is not wired yet."
+          }
+        }
+      }
+    },
+    "ai.consent.allow": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信して続ける"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send and Continue"
+          }
+        }
+      }
+    },
+    "ai.consent.decline": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信しない"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do Not Send"
+          }
+        }
+      }
+    },
+    "ai.consent.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この処理は端末内モデルに収まらない、または図解の作成に必要なため、本文を Apple の Private Cloud Compute に送信します。設定画面からいつでもオフにできます。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This text exceeds the on-device model or requires diagram generation, so it will be sent to Apple Private Cloud Compute. You can turn this off in Settings at any time."
+          }
+        }
+      }
+    },
+    "ai.consent.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple のクラウドモデルに本文を送信しますか？"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send text to Apple's cloud model?"
+          }
+        }
+      }
+    },
+    "ai.error.alternativeAvailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定画面で %@ に切り替えられます（自動では切り替えません）。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can switch to %@ in Settings (the app does not switch automatically)."
+          }
+        }
+      }
+    },
     "ai.error.contentRestricted": {
       "extractionState": "manual",
       "localizations": {
@@ -86,6 +188,23 @@
         }
       }
     },
+    "ai.error.rateLimitedWithDate": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "利用量の上限または混雑のため利用できません。%@ 以降に再試行してください。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unavailable due to a usage limit or heavy demand. Try again after %@."
+          }
+        }
+      }
+    },
     "ai.error.unsupportedLanguage": {
       "extractionState": "manual",
       "localizations": {
@@ -99,6 +218,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "This provider does not support the language of the text or the output."
+          }
+        }
+      }
+    },
+    "ai.prompt.missingAction": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定画面の「プロンプト」で「初期値に戻す」を押してください。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings -> Prompts and click Reset to Default."
           }
         }
       }
@@ -1799,6 +1935,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Allow the cloud model"
+          }
+        }
+      }
+    },
+    "settings.ai.cloud.unentitledNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この配布版には Apple のクラウドモデル権限が含まれないため、長文の要約・クイズは端末内で分割して処理し、図解は Claude Code または Codex で利用できます。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This distribution does not include Apple's cloud model entitlement. Long summaries and quizzes are split on-device, and diagrams require Claude Code or Codex."
           }
         }
       }

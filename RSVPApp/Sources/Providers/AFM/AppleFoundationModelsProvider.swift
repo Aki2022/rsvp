@@ -240,6 +240,8 @@ final class AppleFoundationModelsProvider: AIProvider {
         switch cloud.status {
         case .quotaReached(let resetAt)?:
             return .rateLimited(resetAt: resetAt)
+        case .missingEntitlement?:
+            return .other(AFMMessages.diagramDeclined(.missingCloudEntitlement, language: language))
         case .unavailable(let reason)?:
             return .other(AFMMessages.diagramDeclined(.cloudUnavailable(reason), language: language))
         default:

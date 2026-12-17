@@ -1,13 +1,26 @@
 import Foundation
 import FoundationModels
 import RSVPCore
+import Security
 
 /// The real FoundationModels calls. Everything specific to macOS 27 (`PrivateCloudComputeLanguageModel`,
 /// `LanguageModelError`) stays behind `#available(macOS 27.0, *)`, so the app deploys to macOS 26.4.
 /// There is no unit test for this type on purpose: each method is one live model call. The opt-in
 /// benchmark in AFMLiveBenchmarkTests exercises it.
 struct LiveAFMBackend: AFMBackend {
-    init() {}
+    static let privateCloudComputeEntitlement = "com.apple.developer.private-cloud-compute"
+
+    private let hasCloudEntitlement: @Sendable () -> Bool
+
+    init(hasCloudEntitlement: @escaping @Sendable () -> Bool = LiveAFMBackend.hasPrivateCloudComputeEntitlement) {
+        self.hasCloudEntitlement = hasCloudEntitlement
+    }
+
+    static func hasPrivateCloudComputeEntitlement() -> Bool {
+        guard let task = SecTaskCreateFromSelf(nil) else { return false }
+        let value = SecTaskCopyValueForEntitlement(task, privateCloudComputeEntitlement as CFString, nil)
+        return (value as? Bool) == true
+    }
 
     var onDeviceContextSize: Int {
         SystemLanguageModel.default.contextSize
@@ -48,6 +61,9 @@ struct LiveAFMBackend: AFMBackend {
     func cloudStatus() async -> AFMCloudStatus {
         guard #available(macOS 27.0, *) else {
             return .unavailable(reason: "macOS 27 or later is required")
+        }
+        guard hasCloudEntitlement() else {
+            return .missingEntitlement
         }
         let model = PrivateCloudComputeLanguageModel()
         switch model.availability {
