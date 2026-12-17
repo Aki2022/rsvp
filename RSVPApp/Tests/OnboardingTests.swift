@@ -493,6 +493,20 @@ private final class OnboardingNoticeSink: ClipboardNoticePresenting {
     func show(_ notice: ClipboardNotice) {}
 }
 
+private final class OnboardingFakePasteboard: PasteboardProviding, @unchecked Sendable {
+    var accessBehavior: NSPasteboard.AccessBehavior = .default
+    var types: [NSPasteboard.PasteboardType]? = [.string]
+    var text: String?
+
+    init(text: String?) {
+        self.text = text
+    }
+
+    func string(forType dataType: NSPasteboard.PasteboardType) -> String? {
+        dataType == .string ? text : nil
+    }
+}
+
 @MainActor
 final class OnboardingSampleReadingTests: XCTestCase {
     private let directory = FileManager.default.temporaryDirectory
@@ -508,15 +522,22 @@ final class OnboardingSampleReadingTests: XCTestCase {
     }
 
     /// Builds an `AppState` the way the app does, with a temporary history file and a fake Reader window.
-    private func makeAppState() -> (AppState, HistoryCoordinator) {
+    private func makeAppState(
+        pasteboardText: String? = nil,
+        onboardingCompleted: Bool = false,
+        appLocation: AppInstallLocation = .inApplications
+    ) -> (AppState, HistoryCoordinator, SettingsStore) {
         suiteName = "rsvp.onboarding-reader-tests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
+        let settings = SettingsStore(defaults: defaults)
+        settings.onboardingCompleted = onboardingCompleted
         let historyStore = ReadingHistoryStore(fileURL: directory.appendingPathComponent("history.json"))
         let history = HistoryCoordinator(store: historyStore)
         let state = AppState(
-            clipboardReader: ClipboardReader(),
+            clipboardReader: ClipboardReader(pasteboard: OnboardingFakePasteboard(text: pasteboardText)),
             chunker: WhitespaceChunker(),
-            settingsStore: SettingsStore(defaults: defaults),
+            appLocation: appLocation,
+            settingsStore: settings,
             historyCoordinator: history,
             promptStore: PromptStore(baseDirectory: directory),
             loginItemManager: OnboardingFakeLoginItem(),
@@ -528,11 +549,11 @@ final class OnboardingSampleReadingTests: XCTestCase {
             },
             noticePresenter: OnboardingNoticeSink()
         )
-        return (state, history)
+        return (state, history, settings)
     }
 
     func testFinishingTheOnboardingSampleSavesNoSession() throws {
-        let (state, history) = makeAppState()
+        let (state, history, _) = makeAppState()
 
         let viewModel = try XCTUnwrap(state.openReader(
             for: OnboardingSample.text(for: .english),
@@ -548,7 +569,7 @@ final class OnboardingSampleReadingTests: XCTestCase {
 
     func testARealReadingAfterTheSampleIsStillSaved() throws {
         // Control: the same path records a real reading, so the zero above is not a broken pipeline.
-        let (state, history) = makeAppState()
+        let (state, history, _) = makeAppState()
 
         let sample = try XCTUnwrap(state.openReader(for: "sample", isOnboardingSample: true))
         sample.start()
@@ -558,6 +579,88 @@ final class OnboardingSampleReadingTests: XCTestCase {
         let real = try XCTUnwrap(state.openReader(for: "one"))
         real.start()
         XCTAssertEqual(history.sessions.count, 1)
+    }
+
+    func testHotkeyClipboardSampleReadWhileOnboardingIncompleteSavesNoSession() throws {
+        for language in ResolvedLanguage.allCases {
+            let sample = OnboardingSample.text(for: language)
+            let (state, history, _) = makeAppState(
+                pasteboardText: "\n\(sample)\n",
+                onboardingCompleted: false
+            )
+            state.readClipboard()
+            let viewModel = try XCTUnwrap(state.readerViewModel)
+            XCTAssertTrue(viewModel.isOnboardingSample)
+            viewModel.start()
+            while viewModel.playbackMode == .original && viewModel.currentIndex + 1 < viewModel.tokens.count {
+                XCTAssertTrue(viewModel.handleKeyCode(124, isARepeat: false))
+            }
+            XCTAssertEqual(viewModel.playbackMode, .originalFinished)
+            XCTAssertEqual(history.sessions.count, 0)
+        }
+    }
+
+    func testClipboardSampleReadAfterOnboardingCompletedRecordsSessionUnlessWindowVisible() throws {
+        let sample = OnboardingSample.text(for: .english)
+        let (state, history, _) = makeAppState(
+            pasteboardText: sample,
+            onboardingCompleted: true
+        )
+        state.readClipboard()
+        let viewModel = try XCTUnwrap(state.readerViewModel)
+        XCTAssertFalse(viewModel.isOnboardingSample)
+        viewModel.start()
+        while viewModel.playbackMode == .original && viewModel.currentIndex + 1 < viewModel.tokens.count {
+            XCTAssertTrue(viewModel.handleKeyCode(124, isARepeat: false))
+        }
+        XCTAssertEqual(viewModel.playbackMode, .originalFinished)
+        XCTAssertEqual(history.sessions.count, 1)
+    }
+
+    func testShouldAutoOpenOnboardingFollowsCompletionAndAppLocation() {
+        XCTAssertTrue(makeAppState(onboardingCompleted: false, appLocation: .inApplications).0.shouldAutoOpenOnboarding)
+        XCTAssertTrue(makeAppState(onboardingCompleted: true, appLocation: .appTranslocated).0.shouldAutoOpenOnboarding)
+        XCTAssertTrue(makeAppState(onboardingCompleted: true, appLocation: .outsideApplications).0.shouldAutoOpenOnboarding)
+        XCTAssertFalse(makeAppState(onboardingCompleted: true, appLocation: .inApplications).0.shouldAutoOpenOnboarding)
+    }
+
+    func testEveryOnboardingLocalizationKeyExistsInBothLanguages() throws {
+        let appRoot = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let onboardingDir = appRoot.appendingPathComponent("Sources/Onboarding", isDirectory: true)
+        let catalogURL = appRoot.appendingPathComponent("Sources/Resources/Localizable.xcstrings")
+
+        let sources = try FileManager.default.contentsOfDirectory(at: onboardingDir, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "swift" }
+        XCTAssertEqual(sources.count, 3)
+
+        let pattern = try NSRegularExpression(pattern: #""(onboarding\.[A-Za-z0-9_.]+)""#)
+        var keys: Set<String> = ["menu.onboarding"]
+        for file in sources {
+            let text = try String(contentsOf: file, encoding: .utf8)
+            let range = NSRange(text.startIndex..<text.endIndex, in: text)
+            for match in pattern.matches(in: text, range: range) {
+                if let swiftRange = Range(match.range(at: 1), in: text) {
+                    keys.insert(String(text[swiftRange]))
+                }
+            }
+        }
+        XCTAssertGreaterThanOrEqual(keys.count, 32)
+
+        let data = try Data(contentsOf: catalogURL)
+        let catalog = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let strings = try XCTUnwrap(catalog["strings"] as? [String: Any])
+        for key in keys {
+            let entry = try XCTUnwrap(strings[key] as? [String: Any], "Missing localization entry: \(key)")
+            let localizations = try XCTUnwrap(entry["localizations"] as? [String: Any], "Missing localizations: \(key)")
+            for lang in ["ja", "en"] {
+                let langEntry = try XCTUnwrap(localizations[lang] as? [String: Any], "Missing \(lang) for \(key)")
+                let unit = try XCTUnwrap(langEntry["stringUnit"] as? [String: Any], "Missing stringUnit for \(key).\(lang)")
+                let value = try XCTUnwrap(unit["value"] as? String)
+                XCTAssertFalse(value.isEmpty, "Empty value for \(key).\(lang)")
+            }
+        }
     }
 }
 

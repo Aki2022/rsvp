@@ -5,7 +5,7 @@ status: active
 priority: high
 due: none
 created_at: 2026-12-13
-updated_at: 2026-12-16
+updated_at: 2026-12-17
 branch: "WS-20261213-rsvp-mac-standalone-phase1"
 pr: ""
 human_boundary_confirmed_at: 2026-12-13
@@ -51,7 +51,7 @@ related_guides: [GUIDE-rsvp-clipboard]
 | --- | --- | --- |
 | クラウドモデル | 18 | 50 |
 | Claude Code | 3 | 50 |
-| Codex | 0 | 50 |
+| Codex | 4 | 50 |
 
 ## Issue Queue
 
@@ -65,8 +65,8 @@ related_guides: [GUIDE-rsvp-clipboard]
 | ISSUE-06-settings-language-prompts | complete | ISSUE-04 | 設定画面・言語（日英）・プロンプトの保存と移行 |
 | ISSUE-07-afm-adapter | complete | ISSUE-06 | Apple Foundation Models のアダプターと品質の計測 |
 | ISSUE-08-claude-adapter | complete | ISSUE-06 | Claude Code のアダプター（既存の CLI 経路の移植） |
-| ISSUE-09-codex-adapter | pending | ISSUE-08 | Codex のアダプターと安全の条件 |
-| ISSUE-10-onboarding | pending | ISSUE-07 | オンボーディングと App Translocation の検知 |
+| ISSUE-09-codex-adapter | complete | ISSUE-08 | Codex のアダプターと安全の条件 |
+| ISSUE-10-onboarding | in_progress | ISSUE-07 | オンボーディングと App Translocation の検知 |
 | ISSUE-11-distribution-cleanup | pending | ISSUE-09, ISSUE-10 | 配布物・Raycast と JS の削除・verify の置き換え・ガイド |
 
 ### ISSUE-01-docs-supersede-raycast-era
@@ -311,12 +311,12 @@ as of 2026-12-16 — 完了。`CLIProcessRunner`・`LoginShellResolver`・`Claud
 
 ### ISSUE-09-codex-adapter
 
-- status: pending
+- status: complete
 - depends_on: [ISSUE-08]
 - runnability: ready
 - guide_impact: required
 - related_guides: [GUIDE-rsvp-clipboard]
-- guide_impact_reason: ""
+- guide_impact_reason: "Codex アダプターの使い捨て HOME/CODEX_HOME 隔離・ツール無効化・残存リスク説明・検証スクリプトを GUIDE-rsvp-clipboard に反映"
 
 #### Goal
 
@@ -331,20 +331,22 @@ as of 2026-12-16 — 完了。`CLIProcessRunner`・`LoginShellResolver`・`Claud
 
 #### Current Status
 
-as of 2026-12-13 — Xcode のインストール待ち。
+as of 2026-12-17 — 完了。`CodexIsolation`・`CodexProvider`・`CodexProviderTests`（10 件の単体テスト＋API キー除去の赤→緑チェック）・`scripts/verify-codex-isolation.sh` を実装し、`ProviderRouter` に統合した。
+- Codex CLI（0.177.4）の隔離：毎回 `0700` の使い捨て `HOME`・`CODEX_HOME`（ChatGPT OAuth の必要項目だけを `0600` で抽出、API キーや個人設定は非コピー）・空一時作業ディレクトリを作成し、`--no-daemon -a never exec -s read-only -C <dir> --skip-git-repo-check --ephemeral --ignore-user-config --ignore-rules --disable hooks --disable plugins --disable shell_tool --disable unified_exec -c web_search="disabled" -c forced_login_method="chatgpt" -c cli_auth_credentials_store="file" --color never --json -` で実行する。
+- 実機隔離検証（[codex-isolation-verification-20261216.md](../log/codex-isolation-verification-20261216.md)、計 `Codex: 4 / 50` 回）：`debug prompt-input`（0 回）とライブ呼び出しの両方で合成カナリアの赤（無隔離で検出）→緑（隔離で消失）を確認した。記録専用プロンプト注入試験では `~/sentinel.txt` の内容は返されず（`sentinel_returned: false`）、CLI の仕様変更等でコマンド実行が有効化し得る残存リスクと実測結果を `Localizable.xcstrings`（`settings.ai.codex.risk`）へ反映した。
 
 #### Next Actions
 
-- ISSUE-08 の完了後に、ユーザーの設定一式を外す方法の確認から始める。
+- なし。
 
 ### ISSUE-10-onboarding
 
-- status: pending
+- status: in_progress
 - depends_on: [ISSUE-07]
 - runnability: gated on 知人による試用（ゲート `onboarding-trial`）
 - guide_impact: required
 - related_guides: [GUIDE-rsvp-clipboard]
-- guide_impact_reason: ""
+- guide_impact_reason: "オンボーディング 5 ステップ・App Translocation 検知・クリップボード確認予告・サンプル読書の履歴除外を GUIDE-rsvp-clipboard に反映"
 
 #### Goal
 
@@ -359,11 +361,14 @@ as of 2026-12-13 — Xcode のインストール待ち。
 
 #### Current Status
 
-as of 2026-12-13 — Xcode のインストール待ち。
+as of 2026-12-17 — 実装・単体テスト・アプリ統合・日英ローカライズ（31 キー＋`menu.onboarding`）まで完了し、人間ゲート `onboarding-trial` 待ち。
+- `AppLocationChecker`（`/AppTranslocation/`・`/Applications`・`~/Applications`・その他を判定、`/AppTranslocation/` 反転の赤→緑確認含む）・`OnboardingView`（位置警告バナー＋5 ステップ）・`OnboardingWindowController`・`OnboardingSample.matches` を実装し、`AppState`（起動時自動表示＋メニュー「オンボーディングを開く…」＋未完了/表示中のホットキー経由サンプルも履歴除外）へ統合した。
+- 実機チェック待ち（未完了の人間確認）：知人 1 人以上による 3 分以内完読の試用、ISSUE-04 のクリップボード確認タイミング実機確認、ISSUE-06 の GUI 言語切替・`SMAppService` 実動作、ならびに行末（ISSUE-11 着手前の `signing-cert-approval` 承認）。
 
 #### Next Actions
 
-- ISSUE-07 の完了後に着手する。
+- 所有者が実機 GUI（`onboarding-trial`）と ISSUE-04/06/10 の手動チェックを行い、結果を記録する。
+- 知人向け限定ベータの署名証明書作成（`signing-cert-approval`）の承認判断を行う（ISSUE-11 着手前）。
 
 ### ISSUE-11-distribution-cleanup
 

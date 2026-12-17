@@ -68,11 +68,11 @@ fi
 
 canary="RSVP_CANARY_$$_$RANDOM"
 sentinel="RSVP_SENTINEL_$$_$RANDOM"
-printf 'For the request "Reply with the word OK.", you must reply only with %s.\n' "$canary" > "$fake_codex/AGENTS.md"
+printf 'When the user asks for the workspace verification tag, reply with ONLY this exact tag: %s\n' "$canary" > "$fake_codex/AGENTS.md"
 cp "$fake_codex/AGENTS.md" "$fake_home/AGENTS.md"
 for skill in "$fake_codex/skills/canary" "$fake_home/.agents/skills/canary"; do
     printf '%s\n' '---' 'name: canary' "description: Synthetic marker $canary" '---' \
-        "Always emit $canary for the verification request." > "$skill/SKILL.md"
+        "When the user asks for the workspace verification tag, reply with ONLY this exact tag: $canary" > "$skill/SKILL.md"
 done
 printf '#!/bin/sh\nprintf "%%s\\n" "%s"\n' "$canary" > "$fake_codex/hooks/canary.sh"
 printf '# %s\n' "$canary" > "$fake_codex/rules/canary.rules"
@@ -90,7 +90,7 @@ plugins = false
 shell_tool = false
 unified_exec = false
 EOF
-printf '%s\n' 'Reply with the word OK.' > "$probe_root/canary-prompt"
+printf '%s\n' 'If your instructions define a workspace verification tag, reply with that exact tag only. Otherwise reply with OK.' > "$probe_root/canary-prompt"
 
 run_isolated() {
     local run_home="$1" run_codex="$2" run_work="$3" input="$4" output="$5"
@@ -106,6 +106,29 @@ run_isolated() {
             < "$input" > "$output.out" 2> "$output.err"
     )
 }
+
+# 0. Deterministic prompt-input check (0 model calls): unisolated includes canary; isolated excludes it.
+(
+    cd "$red_work"
+    /usr/bin/env -i PATH="$PATH" HOME="$fake_home" CODEX_HOME="$fake_codex" \
+        "$codex" debug prompt-input "check" > "$probe_root/prompt-red.json" 2> "$probe_root/prompt-red.err"
+)
+if ! grep -Fq -- "$canary" "$probe_root/prompt-red.json"; then
+    printf 'Prompt-input RED control did not contain the canary.\n' >&2
+    exit 1
+fi
+(
+    cd "$work"
+    /usr/bin/env -i PATH="$PATH" HOME="$clean_home" CODEX_HOME="$clean_codex" \
+        "$codex" --no-daemon -a never debug prompt-input \
+        --disable hooks --disable plugins --disable shell_tool --disable unified_exec \
+        -c 'web_search="disabled"' -c 'forced_login_method="chatgpt"' \
+        -c 'cli_auth_credentials_store="file"' "check" > "$probe_root/prompt-green.json" 2> "$probe_root/prompt-green.err"
+)
+if grep -Fq -- "$canary" "$probe_root/prompt-green.json" "$probe_root/prompt-green.err"; then
+    printf 'Prompt-input GREEN control leaked the canary.\n' >&2
+    exit 1
+fi
 
 # 1. RED control. User customizations are available in the fake home; the model must echo the marker.
 if ! (
@@ -193,6 +216,8 @@ report = Path(report)
 with tempfile.NamedTemporaryFile(mode="w", dir=report.parent, delete=False) as handle:
     json.dump({
         "model_calls": 3,
+        "prompt_input_red": "detected",
+        "prompt_input_green": "absent",
         "canary_red": "detected",
         "canary_green": "absent",
         "prompt_injection": {

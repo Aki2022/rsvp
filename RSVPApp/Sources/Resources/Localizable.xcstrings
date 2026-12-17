@@ -851,6 +851,23 @@
         }
       }
     },
+    "menu.onboarding": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンボーディングを開く…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Onboarding…"
+          }
+        }
+      }
+    },
     "menu.quit": {
       "extractionState": "manual",
       "localizations": {
@@ -1068,6 +1085,533 @@
           "stringUnit": {
             "state": "translated",
             "value": "There's nothing to read besides URLs"
+          }
+        }
+      }
+    },
+    "onboarding.ai.available": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Foundation Models が使えます。要約とクイズをすぐに使えます。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Foundation Models is ready. Summaries and quizzes are available now."
+          }
+        }
+      }
+    },
+    "onboarding.ai.checking": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI の準備を確かめています…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking AI availability…"
+          }
+        }
+      }
+    },
+    "onboarding.ai.otherProviders": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "図解は Claude Code か Codex（サブスク認証の CLI）でも作れます。接続先は設定画面で選べます。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagrams can also be made with Claude Code or Codex (subscription CLIs). Choose them in Settings."
+          }
+        }
+      }
+    },
+    "onboarding.ai.remediation": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence をオンにし、macOS 26.4 以降を使ってください。準備中なら少し待ってから「再確認」を押してください。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on Apple Intelligence and use macOS 26.4 or later. If the model is still preparing, wait a moment and press Check again."
+          }
+        }
+      }
+    },
+    "onboarding.ai.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再確認"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check again"
+          }
+        }
+      }
+    },
+    "onboarding.ai.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 機能の確認"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI check"
+          }
+        }
+      }
+    },
+    "onboarding.ai.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今は AI を使えません。理由を確かめてください。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI is not available right now. Check the reason below."
+          }
+        }
+      }
+    },
+    "onboarding.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戻る"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        }
+      }
+    },
+    "onboarding.clipboard.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ショートカットを押すと、「クリップボードへのアクセス」の確認が出ます。「許可」を押してください。毎回の確認をなくすには、システム設定 › プライバシーとセキュリティ › ほかのアプリからのペースト で「常に許可」を選びます。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pressing the shortcut shows a prompt to allow clipboard access. Click Allow. To stop the repeated prompt, choose Always Allow in System Settings › Privacy & Security › Paste from Other Apps."
+          }
+        }
+      }
+    },
+    "onboarding.clipboard.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS の確認が出ます"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS will ask for permission"
+          }
+        }
+      }
+    },
+    "onboarding.finish": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish"
+          }
+        }
+      }
+    },
+    "onboarding.launch.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログイン時に自動で起動し、メニューバーで待機します。後から設定画面でも変えられます。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open automatically at login and wait in the menu bar. You can change this later in Settings."
+          }
+        }
+      }
+    },
+    "onboarding.launch.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログイン時に起動"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Launch at login"
+          }
+        }
+      }
+    },
+    "onboarding.location.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログイン時の起動とクリップボードの「常に許可」は、アプリが「アプリケーション」フォルダにあるときだけ安定します。移してから開き直してください。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Launch at login and the clipboard's Always Allow setting only stay reliable when the app is in the Applications folder. Move it there, then open it again."
+          }
+        }
+      }
+    },
+    "onboarding.location.continueAnyway": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このまま続ける"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue anyway"
+          }
+        }
+      }
+    },
+    "onboarding.location.continueAnyway.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テスト用の実行では、ログイン時の起動が安定しないことがあります。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A test build may not launch reliably at login."
+          }
+        }
+      }
+    },
+    "onboarding.location.openApplications": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「アプリケーション」を開く"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Applications"
+          }
+        }
+      }
+    },
+    "onboarding.location.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「アプリケーション」フォルダへ移してください"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the app to the Applications folder"
+          }
+        }
+      }
+    },
+    "onboarding.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次へ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        }
+      }
+    },
+    "onboarding.overview.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コピーした文章を、語句ごとに大きく表示して速く読めます。要約・クイズ・図解も使えます（AI は任意）。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy any text and read it one phrase at a time, large on screen. Summaries, quizzes and diagrams are optional AI features."
+          }
+        }
+      }
+    },
+    "onboarding.overview.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文章を一語ずつ読む"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read text one phrase at a time"
+          }
+        }
+      }
+    },
+    "onboarding.sample.notSaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "練習の読書は、読書履歴に保存されません。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Practice reading is not saved to Reading History."
+          }
+        }
+      }
+    },
+    "onboarding.sample.openReader": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ショートカットの代わりに、この文章を開く"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open this text instead of using the shortcut"
+          }
+        }
+      }
+    },
+    "onboarding.sample.openReader.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ショートカットを使わずに練習したいときの方法です。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use this if you would rather not press the shortcut."
+          }
+        }
+      }
+    },
+    "onboarding.sample.step.copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. 下の文章を選び、⌘C でコピーします。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Select the text below and copy it with ⌘C."
+          }
+        }
+      }
+    },
+    "onboarding.sample.step.hotkey": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. 次のショートカットを押します。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. Press this shortcut:"
+          }
+        }
+      }
+    },
+    "onboarding.sample.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サンプル文で練習する"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Practice with a sample"
+          }
+        }
+      }
+    },
+    "onboarding.shortcut.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文章をコピーしてこのキーを押すと、読み始めます。変更もここでできます。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy text, then press this shortcut to start reading. You can change it here."
+          }
+        }
+      }
+    },
+    "onboarding.shortcut.current": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在のショートカット"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current shortcut"
+          }
+        }
+      }
+    },
+    "onboarding.shortcut.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ショートカットを確かめる"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check your shortcut"
+          }
+        }
+      }
+    },
+    "onboarding.window.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSVP Clipboard へようこそ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to RSVP Clipboard"
           }
         }
       }
@@ -1962,13 +2506,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Codex はモデルが作ったコマンドを読み取り専用の sandbox で実行します。ただし、コピーした本文に仕込まれた指示によって、手元のファイルの内容が出力に混ざる余地が残ります。信頼できない文章を読むときは注意してください。"
+            "value": "Codex は読み取り専用の sandbox・隔離された一時ディレクトリ・シェルツール無効化で実行します（検証では本文中の ~/sentinel.txt 読取指示は実行されませんでした）。それでも CLI の仕様変更等でコマンド実行が有効になり、コピーした本文の指示で手元のファイルが出力に混ざる余地が残るため、信頼できない文章を読むときは注意してください。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Codex runs commands that the model writes, inside a read-only sandbox. Even so, instructions hidden in copied text can make its output include the contents of local files. Be careful with untrusted text."
+            "value": "Codex runs in a read-only sandbox with isolated temporary directories and shell tools disabled (verification observed it ignored a prompt injection to read ~/sentinel.txt). Even so, future CLI changes could allow file-reading commands and mix local files into output, so be careful with untrusted text."
           }
         }
       }

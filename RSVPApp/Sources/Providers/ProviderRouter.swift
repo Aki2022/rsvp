@@ -82,10 +82,13 @@ final class ProviderRouter {
             let claude = ClaudeCodeProvider(
                 commandProvider: { box.read().claudeCLIPath }
             )
+            let codex = CodexProvider(
+                commandProvider: { box.read().codexCLIPath }
+            )
             self.providers = [
                 .appleFoundationModels: afm,
                 .claudeCode: claude,
-                .codex: PlaceholderCodexProvider(languageProvider: { box.read().language }),
+                .codex: codex,
             ]
         }
         syncSnapshot()
@@ -264,20 +267,5 @@ final class ProviderRouter {
         alert.addButton(withTitle: String(localized: "ai.consent.allow", bundle: bundle))
         alert.addButton(withTitle: String(localized: "ai.consent.decline", bundle: bundle))
         return alert.runModal() == .alertFirstButtonReturn
-    }
-}
-
-private struct PlaceholderCodexProvider: AIProvider {
-    let kind: AIProviderKind = .codex
-    let languageProvider: @Sendable () -> ResolvedLanguage
-
-    func availability() async -> ProviderAvailability {
-        let bundle = SettingsPresentation.bundle(for: languageProvider())
-        return .unavailable(reason: String(localized: "ai.codex.unavailablePlaceholder", bundle: bundle))
-    }
-
-    func generate(_ request: AIRequest) async throws -> String {
-        let bundle = SettingsPresentation.bundle(for: request.language)
-        throw AIError.other(String(localized: "ai.codex.unavailablePlaceholder", bundle: bundle))
     }
 }

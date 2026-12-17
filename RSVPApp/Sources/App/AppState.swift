@@ -49,17 +49,24 @@ final class AppState {
 
     @ObservationIgnored private let clipboardReader: ClipboardReader
     @ObservationIgnored private let chunker: any ReaderChunking
+    @ObservationIgnored private let appLocation: AppInstallLocation
     @ObservationIgnored private let presenterFactory: ReaderPresenterFactory
     @ObservationIgnored private let noticePresenter: any ClipboardNoticePresenting
     @ObservationIgnored private var readerPresenter: (any ReaderPresenting)?
     @ObservationIgnored private var historyWindowController: HistoryWindowController?
     @ObservationIgnored private var settingsWindowController: SettingsWindowController?
+    @ObservationIgnored private var onboardingWindowController: OnboardingWindowController?
     @ObservationIgnored private var promptEditorModel: PromptEditorModel?
+
+    var shouldAutoOpenOnboarding: Bool {
+        !settingsStore.onboardingCompleted || appLocation != .inApplications
+    }
 
     init(
         hotkeyManager: GlobalHotkeyManager = GlobalHotkeyManager(),
         clipboardReader: ClipboardReader = ClipboardReader(),
         chunker: (any ReaderChunking)? = nil,
+        appLocation: AppInstallLocation = AppLocationChecker.currentLocation(),
         settingsStore: SettingsStore? = nil,
         historyCoordinator: HistoryCoordinator? = nil,
         promptStore: PromptStore = PromptStore(baseDirectory: PromptStore.defaultBaseDirectory),
@@ -76,6 +83,7 @@ final class AppState {
         self.hotkeyManager = hotkeyManager
         self.clipboardReader = clipboardReader
         self.chunker = chunker ?? Self.defaultChunker()
+        self.appLocation = appLocation
         self.settingsStore = resolvedSettings
         self.historyCoordinator = resolvedHistory
         self.promptStore = promptStore
@@ -101,13 +109,17 @@ final class AppState {
 
     var isReaderOpen: Bool { readerPresenter != nil }
 
-    /// Migrates legacy prompts once, creates missing defaults, and registers the saved hotkey.
+    /// Migrates legacy prompts once, creates missing defaults, registers the saved hotkey,
+    /// and opens onboarding automatically on first launch or outside the Applications folder.
     func start() {
         preparePrompts()
         hotkeyManager.update(
             keyCode: settingsStore.hotkeyKeyCode,
             carbonModifiers: settingsStore.hotkeyModifiers
         )
+        if shouldAutoOpenOnboarding, ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
+            openOnboarding()
+        }
     }
 
     func preparePrompts() {
@@ -140,7 +152,10 @@ final class AppState {
         }
 
         clipboardNotice = nil
-        openReader(for: text)
+        let isOnboardingActive = !settingsStore.onboardingCompleted
+            || (onboardingWindowController?.window?.isVisible == true)
+        let isSample = isOnboardingActive && OnboardingSample.matches(text)
+        openReader(for: text, isOnboardingSample: isSample)
     }
 
     /// Opens a Reader for `text`. Returns the view model, or `nil` when nothing readable remains.
@@ -211,6 +226,12 @@ final class AppState {
         controller.show()
     }
 
+    func openOnboarding() {
+        let controller = onboardingWindowController ?? makeOnboardingWindowController()
+        onboardingWindowController = controller
+        controller.show()
+    }
+
     func setHotkeyRecordingActive(_ isRecording: Bool) {
         if isRecording {
             hotkeyManager.unregister()
@@ -247,6 +268,34 @@ final class AppState {
             actions: actions
         )
         return SettingsWindowController(settings: settingsStore, rootView: view)
+    }
+
+    private func makeOnboardingWindowController() -> OnboardingWindowController {
+        let dependencies = OnboardingDependencies(
+            location: appLocation,
+            hotkeyStatus: { [weak self] in self?.hotkeyManager.registrationStatus },
+            onChangeHotkey: { [weak self] keyCode, modifiers in
+                self?.hotkeyManager.update(keyCode: keyCode, carbonModifiers: modifiers)
+            },
+            onSetHotkeyRecordingActive: { [weak self] isRecording in
+                self?.setHotkeyRecordingActive(isRecording)
+            },
+            onOpenSampleReader: { [weak self] in
+                guard let self else { return }
+                let sample = OnboardingSample.text(for: self.settingsStore.resolvedLanguage())
+                self.openReader(for: sample, isOnboardingSample: true)
+            },
+            checkAFMAvailability: { [weak self] in
+                await self?.providerRouter.availabilityMap()[.appleFoundationModels]
+                    ?? .unavailable(reason: "")
+            },
+            loginItem: loginItemManager,
+            openApplications: {
+                AppLocationChecker.openApplicationsFolder()
+            },
+            onFinish: {}
+        )
+        return OnboardingWindowController(settings: settingsStore, dependencies: dependencies)
     }
 
     private func readerDidClose(_ viewModel: ReaderViewModel) {

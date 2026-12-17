@@ -37,6 +37,11 @@ enum OnboardingSample {
             "RSVP Clipboard shows text one phrase at a time in the same spot, so your eyes stay still. Raise the speed a little at a time as you get comfortable."
         }
     }
+
+    static func matches(_ text: String) -> Bool {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return ResolvedLanguage.allCases.contains { self.text(for: $0) == trimmed }
+    }
 }
 
 /// The state of the Apple Foundation Models check on step 4.
