@@ -84,6 +84,9 @@ struct MenuBarContent: View {
             appState.openSettings()
         }
         .keyboardShortcut(",")
+        Button("menu.onboarding") {
+            appState.openOnboarding()
+        }
 
         Divider()
         Button("menu.quit") {

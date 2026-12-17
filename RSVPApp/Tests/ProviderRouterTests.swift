@@ -163,9 +163,28 @@ final class ProviderRouterTests: XCTestCase {
         XCTAssertEqual(map[.appleFoundationModels], .available)
         XCTAssertEqual(map[.claudeCode], .unavailable(reason: "not set"))
         if case .unavailable? = map[.codex] {
-            // expected placeholder until Wave 4
+            // expected when custom providers map omits .codex
         } else {
-            XCTFail("expected placeholder unavailable for codex")
+            XCTFail("expected unavailable when codex omitted")
+        }
+    }
+
+    func testDefaultProvidersWireCodexCLIPathSetting() async throws {
+        let executable = tempDir.appendingPathComponent("fake-codex")
+        try "#!/bin/sh\nexit 0\n".write(to: executable, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: executable.path)
+
+        settings.codexCLIPath = executable.path
+        let router = ProviderRouter(settingsStore: settings, promptStore: promptStore)
+        let availableMap = await router.availabilityMap()
+        XCTAssertEqual(availableMap[.codex], .available)
+
+        settings.codexCLIPath = tempDir.appendingPathComponent("missing-codex").path
+        let missingMap = await router.availabilityMap()
+        if case .unavailable(let reason)? = missingMap[.codex] {
+            XCTAssertFalse(reason.contains("Wave 4"), reason)
+        } else {
+            XCTFail("expected unavailable when configured codex path does not exist")
         }
     }
 }
