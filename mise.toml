@@ -15,3 +15,7 @@ run = "RSVPCore/Scripts/test.sh"
 [tasks.verify]
 description = "Run the Python, Node and Swift tests, then the RSVPCore package tests"
 run = ["pnpm test", "RSVPCore/Scripts/test.sh"]
+
+[tasks.ui-smoke]
+description = "Drive a Debug copy of the app with isolated data (needs Accessibility access); pass en or ja"
+run = "RSVPApp/UISmoke/run.sh"

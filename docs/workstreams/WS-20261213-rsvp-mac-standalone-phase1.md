@@ -362,6 +362,8 @@ as of 2026-12-17 — 完了。`CodexIsolation`・`CodexProvider`・`CodexProvide
 #### Current Status
 
 as of 2026-12-17 — 実装・単体テスト・アプリ統合・日英ローカライズ（31 キー＋`menu.onboarding`）まで完了し、人間ゲート `onboarding-trial` 待ち。
+- 2026-12-19：UI の自動スモークテスト（`mise run ui-smoke -- en|ja`）を追加した。Debug 版を `RSVP_DATA_ROOT` で別のデータに分け、PID 指定のアクセシビリティ操作で 13 項目を確かめる。英語と日本語の両方で 13/13 が通った。履歴の除外ガード（`recordSessionCompletion`）を外すと「練習の読書が履歴に保存された」で赤になることを確かめた。クイズ側のガード（86 行目）を外しても緑のままで、この経路は単体テストだけが守る。
+- 自動操作で見つけた使い勝手の点（未対応。限定ベータの声とあわせて ISSUE-11 の後に直す）：(1) ショートカットを登録できないときも、ステップ 3 は「このショートカットを押す」と案内する。(2) Reader の「読む速さ」「読書の進み具合」はアクセシビリティのラベルだけで、値を読み上げない。(3) 読書履歴の表の列に、アクセシビリティの見出しがない。(4) 設定の文字サイズのスライダーに、アクセシビリティのラベルがない。(5) 履歴で、英語の読書も「実効速度（文字/分）」で表示され、WPM と比べにくい。
 - `AppLocationChecker`（`/AppTranslocation/`・`/Applications`・`~/Applications`・その他を判定、`/AppTranslocation/` 反転の赤→緑確認含む）・`OnboardingView`（位置警告バナー＋5 ステップ）・`OnboardingWindowController`・`OnboardingSample.matches` を実装し、`AppState`（起動時自動表示＋メニュー「オンボーディングを開く…」＋未完了/表示中のホットキー経由サンプルも履歴除外）へ統合した。
 - 実機チェック待ち（未完了の人間確認）：知人 1 人以上による 3 分以内完読の試用、ISSUE-04 のクリップボード確認タイミング実機確認、ISSUE-06 の GUI 言語切替・`SMAppService` 実動作、ならびに行末（ISSUE-11 着手前の `signing-cert-approval` 承認）。
 

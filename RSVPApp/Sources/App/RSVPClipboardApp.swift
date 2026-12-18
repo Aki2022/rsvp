@@ -1,10 +1,20 @@
 import AppKit
 import Carbon
+import RSVPCore
 import SwiftUI
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    let appState = AppState()
+    let appState = AppDelegate.makeAppState(location: .current)
+
+    static func makeAppState(location: AppDataLocation) -> AppState {
+        guard location.overrideRoot != nil else { return AppState() }
+        return AppState(
+            settingsStore: SettingsStore(defaults: location.makeDefaults() ?? .standard),
+            historyCoordinator: HistoryCoordinator(store: ReadingHistoryStore(fileURL: location.historyFileURL)),
+            promptStore: PromptStore(baseDirectory: location.supportDirectory)
+        )
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Unit tests host this app; they register their own shortcuts.
