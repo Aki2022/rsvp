@@ -12,6 +12,7 @@
 #
 # Env: RSVP_SMOKE_APP=<path to an already built Debug .app> skips the build.
 #      RSVP_SMOKE_WORK=<folder> keeps the build, data and failure dumps there.
+#      RSVP_SMOKE_LAUNCH_TIMEOUT=<seconds> waits this long for the app to start (default 30).
 set -euo pipefail
 
 LANGUAGE="${1:-en}"
@@ -23,6 +24,9 @@ esac
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="${RSVP_SMOKE_WORK:-$(mktemp -d "${TMPDIR:-/tmp}/rsvp-ui-smoke.XXXXXX")}"
+mkdir -p "$WORK"
+# The running app reports its resolved path (/var → /private/var); pgrep and pkill match against it.
+WORK="$(cd "$WORK" && pwd -P)"
 STRINGS="$REPO/RSVPApp/Sources/Resources/Localizable.xcstrings"
 SUITE="com.rsvpclipboard.app.uitest"
 ROOT="$WORK/data-$LANGUAGE"
@@ -52,6 +56,9 @@ EOF
 
 cleanup() {
   if [ -n "$PID" ] && kill -0 "$PID" 2>/dev/null; then kill "$PID" 2>/dev/null || true; fi
+  # A copy that started after the launch wait gave up has no PID yet: stop it by its own
+  # executable path (the build under $WORK, never the installed app).
+  if [ -n "${EXECUTABLE:-}" ]; then pkill -f "^${EXECUTABLE}\$" 2>/dev/null || true; fi
   if [ -f "$CLIPBOARD_BACKUP" ]; then pbcopy < "$CLIPBOARD_BACKUP"; fi
   defaults delete "$SUITE" >/dev/null 2>&1 || true
 }
@@ -94,7 +101,11 @@ menu() { "$AX" "$PID" menu "$1" || fail "menu item not found: $1"; sleep 0.4; }
 # --- Build -------------------------------------------------------------------
 mkdir -p "$WORK"
 swiftc -O -o "$AX" "$REPO/RSVPApp/UISmoke/ax.swift"
-"$AX" 0 windows >/dev/null 2>&1 || [ $? -ne 2 ] || { log "Accessibility access is missing for this terminal app."; exit 2; }
+if "$AX" 0 windows >/dev/null 2>&1; then preflight=0; else preflight=$?; fi
+case "$preflight" in
+  2) log "Accessibility access is missing for this terminal app."; exit 2 ;;
+  3) log "The screen is locked. Unlock it and run the smoke test again."; exit 2 ;;
+esac
 
 APP="${RSVP_SMOKE_APP:-}"
 if [ -z "$APP" ]; then
@@ -118,7 +129,7 @@ defaults delete "$SUITE" >/dev/null 2>&1 || true
 defaults write "$SUITE" rsvp.settings.appLanguage -string "$APP_LANGUAGE"
 
 open -n --env RSVP_DATA_ROOT="$ROOT" "$APP"
-deadline=$((SECONDS + 15))
+deadline=$((SECONDS + ${RSVP_SMOKE_LAUNCH_TIMEOUT:-30}))
 until PID="$(pgrep -nf "^$EXECUTABLE\$")"; do
   [ "$SECONDS" -lt "$deadline" ] || { PID=""; fail "the app did not start"; }
   sleep 0.3
@@ -200,6 +211,41 @@ sleep 2
 reader_open && fail "Reader opened for a URL-only clipboard"
 "$AX" "$PID" text | grep -Fxq "$(L notice.urlsOnly.title)" || fail "URL-only notice not shown"
 pass "URL-only clipboard shows a notice instead of the Reader"
+press "$(L notice.close)"
+
+# --- Reading a note file (synthetic vault under the test data folder) --------------
+VAULT="$ROOT/Notes Vault"
+mkdir -p "$VAULT/record"
+printf -- '---\ntitle: smoke\ntags: [x]\n---\n# Heading\nAlpha [[other|bravo]] charlie ![[pic.png]] delta %%%%hidden%%%% #notetagone\n' > "$VAULT/record/note one.md"
+printf -- 'Echo foxtrot golf #notetagtwo\n' > "$VAULT/record/note two.md"
+VAULT_JSON_PATH="$(python3 -I -c 'import json,sys; print(json.dumps(sys.argv[1]))' "$VAULT")"
+printf '{"vaults":{"0123456789abcdef":{"path":%s,"ts":1}}}\n' "$VAULT_JSON_PATH" > "$ROOT/obsidian.json"
+
+printf '%s' "$VAULT/record/note one.md" | pbcopy
+menu "$(L menu.readClipboard)"
+wait_until "Reader opens for a copied note path" 10 reader_open
+# The last word is a tag: it is shown without its '#', which proves the note was cleaned.
+wait_until "note Reader reaches the tag word" 30 window_shows "$READER" "notetagone"
+wait_until "finished note is saved to history" 10 history_count_is 2
+pass "a copied .md path reads the cleaned note, not the path"
+"$AX" "$PID" close "$READER" || fail "could not close the Reader"
+wait_until "Reader closes" 5 reader_closed
+
+printf 'obsidian://open?vault=Notes%%20Vault&file=record%%2Fnote%%20two' | pbcopy
+menu "$(L menu.readClipboard)"
+wait_until "Reader opens for an Obsidian link" 10 reader_open
+wait_until "Obsidian Reader reaches the tag word" 30 window_shows "$READER" "notetagtwo"
+pass "an obsidian:// link is resolved through obsidian.json and read"
+"$AX" "$PID" close "$READER" || fail "could not close the Reader"
+wait_until "Reader closes" 5 reader_closed
+
+printf 'obsidian://open?vault=No%%20Such%%20Vault&file=a' | pbcopy
+menu "$(L menu.readClipboard)"
+sleep 2
+reader_open && fail "Reader opened for an unknown vault"
+"$AX" "$PID" text | grep -Fxq "$(L notice.note.failed.title)" || fail "note failure notice not shown"
+"$AX" "$PID" text | grep -Fxq "$(L notice.note.vaultNotFound.message)" || fail "unknown-vault reason not shown"
+pass "an unknown vault shows its own reason instead of the Reader"
 press "$(L notice.close)"
 
 # --- Quit ----------------------------------------------------------------------

@@ -13,6 +13,10 @@ struct AppDataLocation: Equatable {
     let supportDirectory: URL
 
     var historyFileURL: URL { supportDirectory.appendingPathComponent("history.json") }
+    /// Obsidian's vault list. Under an override the smoke test supplies its own synthetic one.
+    var obsidianConfigURL: URL {
+        overrideRoot?.appendingPathComponent("obsidian.json") ?? NoteReferenceLoader.defaultObsidianConfigURL
+    }
     var defaultsSuiteName: String? { overrideRoot == nil ? nil : Self.overrideDefaultsSuiteName }
 
     static var honorsOverrideInThisBuild: Bool {

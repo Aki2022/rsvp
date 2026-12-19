@@ -1,16 +1,21 @@
 import AppKit
+import RSVPCore
 import SwiftUI
 
-/// The four reasons the clipboard cannot be read, each with its own message.
+/// Why nothing could be read yet, each with its own message: the clipboard's four
+/// reasons, a note file that is still being fetched, and why a note file failed.
 enum ClipboardNotice: Equatable {
     case denied
     case alwaysDenied
     case emptyText
     case urlsOnly
+    /// A note file is taking long to read (typically a cloud file being downloaded).
+    case noteLoading
+    case noteFailed(NoteLoadFailure)
 
     init?(_ result: ClipboardReadResult) {
         switch result {
-        case .text: return nil
+        case .text, .fileReference: return nil
         case .denied: self = .denied
         case .alwaysDenied: self = .alwaysDenied
         case .emptyText: self = .emptyText
@@ -24,6 +29,8 @@ enum ClipboardNotice: Equatable {
         case .alwaysDenied: "notice.alwaysDenied.title"
         case .emptyText: "notice.emptyText.title"
         case .urlsOnly: "notice.urlsOnly.title"
+        case .noteLoading: "notice.note.loading.title"
+        case .noteFailed: "notice.note.failed.title"
         }
     }
 
@@ -33,6 +40,25 @@ enum ClipboardNotice: Equatable {
         case .alwaysDenied: "notice.alwaysDenied.message"
         case .emptyText: "notice.emptyText.message"
         case .urlsOnly: "notice.urlsOnly.message"
+        case .noteLoading: "notice.note.loading.message"
+        case let .noteFailed(failure): Self.messageKey(for: failure)
+        }
+    }
+
+    private static func messageKey(for failure: NoteLoadFailure) -> LocalizedStringResource {
+        switch failure {
+        case .notFound: "notice.note.notFound.message"
+        case .unsupportedType: "notice.note.unsupportedType.message"
+        case let .tooLarge(maximumBytes): "notice.note.tooLarge.message \(maximumBytes / (1024 * 1024))"
+        case .notUTF8: "notice.note.notUTF8.message"
+        case .permissionDenied: "notice.note.permissionDenied.message"
+        case .unreadable: "notice.note.unreadable.message"
+        case .nothingReadable: "notice.note.nothingReadable.message"
+        case .vaultConfigUnreadable: "notice.note.vaultConfigUnreadable.message"
+        case .vaultNotFound: "notice.note.vaultNotFound.message"
+        case .outsideVault: "notice.note.outsideVault.message"
+        case .missingTarget: "notice.note.missingTarget.message"
+        case .timedOut: "notice.note.timedOut.message"
         }
     }
 
@@ -45,6 +71,12 @@ enum ClipboardNotice: Equatable {
 @MainActor
 protocol ClipboardNoticePresenting: AnyObject {
     func show(_ notice: ClipboardNotice)
+    /// Closes the notice window, if one is open.
+    func dismiss()
+}
+
+extension ClipboardNoticePresenting {
+    func dismiss() {}
 }
 
 struct ClipboardNoticeView: View {
@@ -58,8 +90,12 @@ struct ClipboardNoticeView: View {
                 Text(notice.titleKey)
                     .font(.headline)
             } icon: {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.orange)
+                if notice == .noteLoading {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                }
             }
             Text(notice.messageKey)
                 .font(.body)
@@ -112,6 +148,10 @@ final class ClipboardNoticeWindowController: NSObject, ClipboardNoticePresenting
 
         AppActivation.bringToFront()
         window?.makeKeyAndOrderFront(nil)
+    }
+
+    func dismiss() {
+        window?.close()
     }
 
     func windowWillClose(_ notification: Notification) {

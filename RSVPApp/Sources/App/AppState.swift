@@ -48,6 +48,12 @@ final class AppState {
     }
 
     @ObservationIgnored private let clipboardReader: ClipboardReader
+    @ObservationIgnored private let noteLoader: any NoteLoading
+    @ObservationIgnored private let noteLoadTiming: NoteLoadTiming
+    @ObservationIgnored private let noteFilePicker: @MainActor () -> URL?
+    /// The note load in flight, if any. Tests await it.
+    @ObservationIgnored private(set) var noteLoadTask: Task<Void, Never>?
+    @ObservationIgnored private var noteLoadGeneration = 0
     @ObservationIgnored private let chunker: any ReaderChunking
     @ObservationIgnored private let appLocation: AppInstallLocation
     @ObservationIgnored private let presenterFactory: ReaderPresenterFactory
@@ -72,6 +78,9 @@ final class AppState {
         promptStore: PromptStore = PromptStore(baseDirectory: PromptStore.defaultBaseDirectory),
         loginItemManager: any LoginItemControlling = LoginItemManager(),
         providerRouter: ProviderRouter? = nil,
+        noteLoader: any NoteLoading = NoteReferenceLoader(),
+        noteLoadTiming: NoteLoadTiming = .standard,
+        noteFilePicker: @escaping @MainActor () -> URL? = { NoteFilePicker.choose() },
         presenterFactory: @escaping ReaderPresenterFactory = { viewModel, onClosed in
             ReaderWindowController(viewModel: viewModel, onClosed: onClosed)
         },
@@ -82,6 +91,9 @@ final class AppState {
         let resolvedRouter = providerRouter ?? ProviderRouter(settingsStore: resolvedSettings, promptStore: promptStore)
         self.hotkeyManager = hotkeyManager
         self.clipboardReader = clipboardReader
+        self.noteLoader = noteLoader
+        self.noteLoadTiming = noteLoadTiming
+        self.noteFilePicker = noteFilePicker
         self.chunker = chunker ?? Self.defaultChunker()
         self.appLocation = appLocation
         self.settingsStore = resolvedSettings
@@ -143,6 +155,10 @@ final class AppState {
         }
 
         let result = clipboardReader.read()
+        if case let .fileReference(reference) = result {
+            readNote(reference)
+            return
+        }
         guard case let .text(text) = result else {
             if let notice = ClipboardNotice(result) {
                 clipboardNotice = notice
@@ -156,6 +172,53 @@ final class AppState {
             || (onboardingWindowController?.window?.isVisible == true)
         let isSample = isOnboardingActive && OnboardingSample.matches(text)
         openReader(for: text, isOnboardingSample: isSample)
+    }
+
+    /// The "Open File…" menu item: pick a `.md` / `.txt` file and read it.
+    func openNoteFile() {
+        if let readerPresenter {
+            readerPresenter.bringToFront()
+            return
+        }
+        guard let url = noteFilePicker() else { return }
+        readNote(.file(url))
+    }
+
+    /// Loads a note off the main thread, shows "fetching" when it is slow, gives up after the
+    /// timeout, then opens the Reader with the cleaned text or explains the failure.
+    func readNote(_ reference: ClipboardFileReference) {
+        noteLoadTask?.cancel()
+        noteLoadGeneration += 1
+        let generation = noteLoadGeneration
+        let loader = noteLoader
+        let timing = noteLoadTiming
+
+        noteLoadTask = Task { [weak self] in
+            let loadingNotice = Task { [weak self] in
+                try? await Task.sleep(for: timing.loadingNoticeDelay)
+                guard !Task.isCancelled, let self, self.noteLoadGeneration == generation else { return }
+                self.clipboardNotice = .noteLoading
+                self.noticePresenter.show(.noteLoading)
+            }
+            let result = await NoteLoadRace.load(reference, with: loader, timeout: timing.timeout)
+            loadingNotice.cancel()
+            guard let self, self.noteLoadGeneration == generation else { return }
+            self.finishNoteLoad(result)
+        }
+    }
+
+    private func finishNoteLoad(_ result: Result<String, NoteLoadFailure>) {
+        if clipboardNotice == .noteLoading {
+            noticePresenter.dismiss()
+        }
+        switch result {
+        case let .success(text):
+            clipboardNotice = nil
+            openReader(for: text)
+        case let .failure(failure):
+            clipboardNotice = .noteFailed(failure)
+            noticePresenter.show(.noteFailed(failure))
+        }
     }
 
     /// Opens a Reader for `text`. Returns the view model, or `nil` when nothing readable remains.
