@@ -363,7 +363,13 @@ as of 2026-12-17 — 完了。`CodexIsolation`・`CodexProvider`・`CodexProvide
 
 as of 2026-12-17 — 実装・単体テスト・アプリ統合・日英ローカライズ（31 キー＋`menu.onboarding`）まで完了し、人間ゲート `onboarding-trial` 待ち。
 - 2026-12-19：UI の自動スモークテスト（`mise run ui-smoke -- en|ja`）を追加した。Debug 版を `RSVP_DATA_ROOT` で別のデータに分け、PID 指定のアクセシビリティ操作で 13 項目を確かめる。英語と日本語の両方で 13/13 が通った。履歴の除外ガード（`recordSessionCompletion`）を外すと「練習の読書が履歴に保存された」で赤になることを確かめた。クイズ側のガード（86 行目）を外しても緑のままで、この経路は単体テストだけが守る。
-- 自動操作で見つけた使い勝手の点（未対応。限定ベータの声とあわせて ISSUE-11 の後に直す）：(1) ショートカットを登録できないときも、ステップ 3 は「このショートカットを押す」と案内する。(2) Reader の「読む速さ」「読書の進み具合」はアクセシビリティのラベルだけで、値を読み上げない。(3) 読書履歴の表の列に、アクセシビリティの見出しがない。(4) 設定の文字サイズのスライダーに、アクセシビリティのラベルがない。(5) 履歴で、英語の読書も「実効速度（文字/分）」で表示され、WPM と比べにくい。
+- 自動操作で見つけた使い勝手の 5 点を 2026-12-19 に直した（`ux-smoke-findings-5`）。単体テストを先に書いて赤（コンパイル不能）を確かめてから直した。
+  1. 直した。ショートカットの登録が失敗しているとき、ステップ 3 は「ショートカットを押す」と案内せず、「ショートカットの代わりに、この文章を開く」ボタンとメニューバーの「クリップボードを読む」を案内する（`OnboardingModel.sampleInstruction`、`onboarding.sample.step.noHotkey`）。状態が未確定（nil）のときは従来の案内のまま。実機でホットキーを失敗させた GUI 確認は未実施で、単体テストのみ。
+  2. 直した。Reader の「読む速さ」「読書の進み具合」に `accessibilityValue` を付けた（速さは「毎分 300 語」／「300 words per minute」、進み具合は画面と同じ文字列）。AX で `[Reading speed] 300 words per minute` を確認した。以前は AX の値が表示の「300 WPM」ではなくラベル「Reading speed」になっていたため、スモークの Reader 判定を速さの値のパターンに変えた。
+  3. 部分的に直した。表の列見出しは、`AXColumn` の `AXHeader` が見出しボタン（表示と同じ題名）を指していて、もともと AX に出ていた。`AXColumn` 自体は題名を持てない（SwiftUI の `customizationID` と `columnCustomization` を試したが識別子は UUID のまま）。そこで各セルに列の題名を `accessibilityLabel`、セルの文字を `accessibilityValue` として付けた（AX で `[Setting WPM] 350`）。題名は `HistoryColumn` が一元管理する。
+  4. 直した。文字サイズのスライダーにラベル「文字サイズ」と値「128 pt」を付けた（`SettingsPresentation.fontSizeText`）。AX で `AXSlider [Font size] 128 pt` を確認した。見た目の「128 pt」は二重読み上げを避けるため AX から隠した。
+  5. 表示の明確化だけで、WPM の併記は見送った。`ReadingSession` は文章の言語も単語数も保存しないため、英語の読書の WPM は求められない（推測で作らない）。英語の見出しを「characters/min」に直し、サマリーのカードに「文字数で数えるので設定の WPM とは直接比べられない」という説明（ツールチップとアクセシビリティのヒント）を付けた。本当の解決には、`ReadingSession` に言語と単語数（または語数の推定の根拠）の任意項目を足す必要がある。旧い `history.json` を壊さないよう項目は省略可能にして、読み込みの互換テストと CSV 列の追加方針を決めてから行う（未着手。限定ベータの声を見て判断）。
+  - 検証：`mise run verify` が exit 0（コア 123 件、アプリ 286 件・2 件 skip・失敗 0。以前は 277 件）。`mise run ui-smoke -- en` と `-- ja` が 13/13。スモークに、履歴の表のセルの題名とスライダーの値の確認を既存の項目へ足した（項目数は 13 のまま）。足した確認が、修正前のアプリでは見つからず赤になることを確かめた（`ax value "Setting WPM"`・`"Font size"` が exit 1 → 修正後は exit 0）。
 - `AppLocationChecker`（`/AppTranslocation/`・`/Applications`・`~/Applications`・その他を判定、`/AppTranslocation/` 反転の赤→緑確認含む）・`OnboardingView`（位置警告バナー＋5 ステップ）・`OnboardingWindowController`・`OnboardingSample.matches` を実装し、`AppState`（起動時自動表示＋メニュー「オンボーディングを開く…」＋未完了/表示中のホットキー経由サンプルも履歴除外）へ統合した。
 - 実機チェック待ち（未完了の人間確認）：知人 1 人以上による 3 分以内完読の試用、ISSUE-04 のクリップボード確認タイミング実機確認、ISSUE-06 の GUI 言語切替・`SMAppService` 実動作、ならびに行末（ISSUE-11 着手前の `signing-cert-approval` 承認）。
 
@@ -405,7 +411,7 @@ as of 2026-12-19 — 機械で確かめられる部分は完了。人間ゲー�
 #### Next Actions
 
 - 所有者が `dist/RSVP-Clipboard-0.1.0-beta.zip` を別の Mac で確かめる（ゲート `beta-distribution-check`）。確かめる点：quarantine の付いた zip で「このまま開く」から起動できるか。同じ ID で署名した新しい版に入れ替えたとき、クリップボードの「常に許可」とログイン時の起動が保たれるか。
-- 確認の後で、ワークストリームの前半で記録した使い勝手の 5 点を、限定ベータの声とあわせて直す。
+- 使い勝手の 5 点は直した（ISSUE-10 の Current Status）。残りは 5 点目の保存項目の追加（言語・単語数）で、限定ベータの声を見て判断する。
 
 ## Split Issues
 

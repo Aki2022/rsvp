@@ -181,6 +181,14 @@ final class ReaderViewModel {
         String(format: localized("reader.wpm"), wordsPerMinute)
     }
 
+    /// What VoiceOver reads for the speed readout: the visible "300 WPM" spelled out.
+    var speedAccessibilityValue: String {
+        String(format: localized("reader.a11y.speed.value"), wordsPerMinute)
+    }
+
+    /// What VoiceOver reads for the progress readout: the same text as on screen.
+    var progressAccessibilityValue: String { progressText }
+
     static func formattedDuration(_ duration: TimeInterval) -> String {
         let totalSeconds = max(0, Int(duration.rounded(.down)))
         return String(format: "%02d:%02d", totalSeconds / 60, totalSeconds % 60)

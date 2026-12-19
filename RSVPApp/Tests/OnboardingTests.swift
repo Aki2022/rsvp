@@ -326,6 +326,44 @@ final class OnboardingModelTests: XCTestCase {
         XCTAssertEqual(fixture.model.hotkeyRegistrationStatus, .failed(-9878))
     }
 
+    // MARK: Sample instruction when the shortcut failed to register
+
+    func testSampleInstructionTellsToPressTheShortcutOnlyWhenItIsNotKnownToHaveFailed() {
+        XCTAssertEqual(makeFixture(hotkeyStatus: nil).model.sampleInstruction, .pressShortcut)
+        XCTAssertEqual(makeFixture(hotkeyStatus: .registered).model.sampleInstruction, .pressShortcut)
+        XCTAssertEqual(makeFixture(hotkeyStatus: .failed(-9878)).model.sampleInstruction, .useButtonOrMenu)
+    }
+
+    func testSampleInstructionFollowsTheLiveRegistrationStatus() {
+        var status: HotkeyRegistrationStatus? = .registered
+        let model = OnboardingModel(
+            settings: SettingsStore(defaults: UserDefaults(suiteName: "rsvp.onboarding-tests.\(UUID().uuidString)")!),
+            location: .inApplications,
+            hotkeyStatus: { status },
+            checkAFMAvailability: { .available },
+            loginItem: OnboardingFakeLoginItem()
+        )
+        XCTAssertEqual(model.sampleInstruction, .pressShortcut)
+        status = .failed(-9878)
+        XCTAssertEqual(model.sampleInstruction, .useButtonOrMenu, "a later failed registration is reflected at once")
+        status = .registered
+        XCTAssertEqual(model.sampleInstruction, .pressShortcut)
+    }
+
+    /// The failure text must name the real button and menu item, in each language, or it points at nothing.
+    func testFailedShortcutInstructionNamesTheButtonAndTheMenuItemInBothLanguages() {
+        for language in ResolvedLanguage.allCases {
+            let bundle = SettingsPresentation.bundle(for: language)
+            func value(_ key: String) -> String {
+                bundle.localizedString(forKey: key, value: "MISSING", table: nil)
+            }
+            let instruction = value("onboarding.sample.step.noHotkey")
+            XCTAssertNotEqual(instruction, "MISSING", "\(language)")
+            XCTAssertTrue(instruction.contains(value("onboarding.sample.openReader")), "\(language): names the button")
+            XCTAssertTrue(instruction.contains(value("menu.readClipboard")), "\(language): names the menu item")
+        }
+    }
+
     // MARK: Sample
 
     func testOpeningTheSampleIsForwardedAndDoesNotFinishOnboarding() {
