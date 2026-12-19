@@ -70,6 +70,7 @@ related_guides: [GUIDE-rsvp-clipboard]
 | ISSUE-11-distribution-cleanup | in_progress | ISSUE-09, ISSUE-10 | 配布物・Raycast と JS の削除・verify の置き換え・ガイド |
 | ISSUE-12-file-note-reading | complete | ISSUE-04 | `.md`・`.txt` のファイルと Obsidian のリンクから読み、YAML と Obsidian の書き方を外す |
 | ISSUE-13-content-language-read-link | complete | ISSUE-12 | AI の出力を本文の言語に合わせ、`rsvp-clipboard://read` で Raycast から読めるようにする |
+| ISSUE-14-auto-update-release | pending | ISSUE-11 | Sparkle の自動更新と、AI が実行する `mise run release`（公開だけ所有者の承認） |
 
 ### ISSUE-01-docs-supersede-raycast-era
 
@@ -480,6 +481,36 @@ as of 2026-12-19 — 完了。
 #### Next Actions
 
 - なし。所有者が新しい zip のアプリに入れ替え、Raycast の Quicklink を作って確かめる。
+
+### ISSUE-14-auto-update-release
+
+- status: pending
+- depends_on: [ISSUE-11]
+- runnability: ready
+- approvals: Sparkle の追加・更新の確認の通信・GitHub Releases への公開は 2026-12-19 に所有者が承認。公開は版ごとに承認を待つ
+- guide_impact: required
+- related_guides: [GUIDE-rsvp-clipboard]
+- guide_impact_reason: "自動更新の動き・設定・通信の内容と、`mise run release` の手順を GUIDE-rsvp-clipboard に書く"
+
+#### Goal
+
+- 仕様の「自動更新と公開」を実装する（2026-12-19 所有者決定：zip ＋ Sparkle ＋ 手元の Mac で 1 コマンド、公開だけ所有者の承認、先行と通常の 2 チャンネル）。
+
+#### Acceptance
+
+- アプリ：「アップデートを確認…」、1 日 1 回の自動確認、設定での停止、通信の説明。読む機能は通信が無くても動く。
+- `mise run release`：版とビルド番号の更新、verify と ui-smoke（英日）の通過を条件に、zip・2 種類の署名・更新内容・appcast を作り、公開の直前で止まって承認を待つ。失敗したらどの手順で止まったかを示す。
+- 古い版から新しい版へ、Sparkle で実際に上がることを手元で確かめる。上がった後も、クリップボードの「常に許可」とログイン時の起動が残るかを、`beta-distribution-check` と一緒に確かめる。
+- verify: machine — `mise run verify` と `ui-smoke` が exit 0。更新の経路は、手元に置いた一覧と zip を使う試験で確かめる（GitHub に出さずに）。
+
+#### Current Status
+
+as of 2026-12-19 — 仕様に書いた。未着手。
+
+#### Next Actions
+
+- Sparkle を Swift Package で足し、更新用の鍵をキーチェーンに作る。
+- アプリ側の更新の画面と設定、`mise run release` のスクリプトを作る。
 
 ## Split Issues
 
