@@ -10,7 +10,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     static func makeAppState(location: AppDataLocation) -> AppState {
         let updater: any AppUpdating = UpdaterPolicy.startsSparkle(
             environment: ProcessInfo.processInfo.environment,
-            overrideRoot: location.overrideRoot
+            overrideRoot: location.overrideRoot,
+            bundleIdentifier: Bundle.main.bundleIdentifier
         ) ? SparkleUpdater() : InactiveUpdater()
         guard location.overrideRoot != nil else { return AppState(updater: updater) }
         return AppState(

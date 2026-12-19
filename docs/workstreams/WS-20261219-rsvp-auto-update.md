@@ -49,7 +49,7 @@ related_guides: [GUIDE-rsvp-clipboard]
 | Issue | Status | Depends on | Outcome |
 | --- | --- | --- | --- |
 | ISSUE-01-auto-update-app | in_progress | none | アプリに Sparkle の自動更新・メニュー・設定・通信の説明と、更新用の鍵を入れる |
-| ISSUE-02-release-command | pending | ISSUE-01 | `mise run release` と、手元の一覧での古い版→新しい版の更新試験 |
+| ISSUE-02-release-command | in_progress | ISSUE-01 | `mise run release` と、手元の一覧での古い版→新しい版の更新試験 |
 | ISSUE-03-first-publish | pending | ISSUE-02 | 最初の版を GitHub Releases に公開し、所有者の Mac が自動で上がる |
 
 ### ISSUE-01-auto-update-app
@@ -83,11 +83,11 @@ as of 2026-12-19 — 実装と `mise run verify` は完了。`ui-smoke` は画�
 
 #### Next Actions
 
-- 画面のロックが解けたら `mise run ui-smoke -- en` と `-- ja` を流し、全項目 PASS なら PR をマージする。その間に ISSUE-02 を進める。
+- 画面のロックが解けたら `mise run ui-smoke -- en` と `-- ja` を流し、全項目 PASS なら PR をマージする（ISSUE-02 の途中の変更も同じブランチにある）。
 
 ### ISSUE-02-release-command
 
-- status: pending
+- status: in_progress
 - depends_on: [ISSUE-01]
 - runnability: ready
 - guide_impact: required
@@ -106,11 +106,15 @@ as of 2026-12-19 — 実装と `mise run verify` は完了。`ui-smoke` は画�
 
 #### Current Status
 
-as of 2026-12-19 — 未着手。
+as of 2026-12-19 — 更新試験の途中で、所有者の操作待ち（画面のロック中に、キーチェーンの確認画面が出た）。
+- `Info.plist` の版・ビルド番号・一覧の場所をビルド設定（`MARKETING_VERSION`・`CURRENT_PROJECT_VERSION`・`RSVP_UPDATE_FEED_URL`）から取るようにした（テスト 1 件、先に赤を確認）。`UpdaterPolicy.startsSparkle` は、所有者と別の bundle ID なら `RSVP_DATA_ROOT` 付きでも Sparkle を動かす（更新試験のため。テストを更新）。
+- `scripts/sign-app.sh`：Sparkle の補助プログラム・フレームワーク・アプリを内側から同じ証明書で署名し、全部を確かめる。`package-beta` はこれを使い、`RSVP_VERSION`・`RSVP_BUILD` で版を指定でき、出来た版が違えば失敗する。
+- `scripts/update-test.sh`（下書き）：別の bundle ID（`com.rsvpclipboard.app.updatetest`）で古い版（0.0.1・9001）と新しい版（0.0.2・9002）を作り、127.0.0.1 の一覧で Sparkle に更新させ、終了後にディスク上の版が 9002 になったかを確かめる。1 回目は 2 つのビルドまで進み、`generate_appcast` が更新用の鍵を使う確認画面（SecurityAgent）で止まった。画面がロックされていて答えられないため中止した（残ったプロセスは無い）。
+- `scripts/release.sh` は未作成。
 
 #### Next Actions
 
-- ISSUE-01 の完了後に、`scripts/release.sh` と `mise run release` を作る。
+- 所有者が画面のロックを解いた状態で `scripts/update-test.sh` を流し、キーチェーンの確認画面で「常に許可」を選んでもらう（`generate_appcast` が鍵 `rsvp-clipboard` を使うため）。通ったら `scripts/release.sh` を作る。
 
 ### ISSUE-03-first-publish
 

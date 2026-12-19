@@ -22,11 +22,15 @@ enum UpdateFeed {
 enum UpdaterPolicy {
     static let earlyChannel = "early"
 
+    static let ownerBundleIdentifier = "com.rsvpclipboard.app"
+
     /// Sparkle runs only in the real app. Unit tests host the app, and UI smoke builds point at their
-    /// own data folder; both share the owner's bundle ID, so Sparkle would write into the owner's
-    /// update settings and contact GitHub.
-    static func startsSparkle(environment: [String: String], overrideRoot: URL?) -> Bool {
-        environment["XCTestConfigurationFilePath"] == nil && overrideRoot == nil
+    /// own data folder while keeping the owner's bundle ID, so Sparkle would write into the owner's
+    /// update settings and contact GitHub. The update test builds with its own bundle ID, so its
+    /// Sparkle settings are separate and it may run Sparkle against a local feed.
+    static func startsSparkle(environment: [String: String], overrideRoot: URL?, bundleIdentifier: String?) -> Bool {
+        guard environment["XCTestConfigurationFilePath"] == nil else { return false }
+        return overrideRoot == nil || bundleIdentifier != ownerBundleIdentifier
     }
 
     static func allowedChannels(receivesEarly: Bool) -> Set<String> {

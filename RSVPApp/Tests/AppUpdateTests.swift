@@ -25,12 +25,29 @@ final class AppUpdateTests: XCTestCase {
     }
 
     func testSparkleStartsOnlyInTheRealApp() {
-        XCTAssertTrue(UpdaterPolicy.startsSparkle(environment: [:], overrideRoot: nil))
-        XCTAssertFalse(UpdaterPolicy.startsSparkle(environment: ["XCTestConfigurationFilePath": "/tmp/x"], overrideRoot: nil))
+        let owner = "com.rsvpclipboard.app"
+        let smokeRoot = URL(fileURLWithPath: "/tmp/rsvp-smoke")
+        XCTAssertTrue(UpdaterPolicy.startsSparkle(environment: [:], overrideRoot: nil, bundleIdentifier: owner))
+        XCTAssertFalse(UpdaterPolicy.startsSparkle(environment: ["XCTestConfigurationFilePath": "/tmp/x"], overrideRoot: nil, bundleIdentifier: owner))
         XCTAssertFalse(
-            UpdaterPolicy.startsSparkle(environment: [:], overrideRoot: URL(fileURLWithPath: "/tmp/rsvp-smoke")),
+            UpdaterPolicy.startsSparkle(environment: [:], overrideRoot: smokeRoot, bundleIdentifier: owner),
             "test builds with their own data folder must not touch the owner's update settings or the network"
         )
+        XCTAssertTrue(
+            UpdaterPolicy.startsSparkle(environment: [:], overrideRoot: smokeRoot, bundleIdentifier: "com.rsvpclipboard.app.updatetest"),
+            "the update test uses its own bundle ID, so its Sparkle settings are its own"
+        )
+        XCTAssertEqual(UpdaterPolicy.ownerBundleIdentifier, owner)
+    }
+
+    func testVersionAndFeedComeFromBuildSettings() throws {
+        let plistURL = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources/Resources/Info.plist")
+        let source = try XCTUnwrap(NSDictionary(contentsOf: plistURL) as? [String: Any])
+        XCTAssertEqual(source["CFBundleShortVersionString"] as? String, "$(MARKETING_VERSION)")
+        XCTAssertEqual(source["CFBundleVersion"] as? String, "$(CURRENT_PROJECT_VERSION)")
+        XCTAssertEqual(source["SUFeedURL"] as? String, "$(RSVP_UPDATE_FEED_URL)")
     }
 
     func testEarlyChannelOnlyWhenOptedIn() {
