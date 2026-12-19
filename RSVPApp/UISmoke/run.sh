@@ -69,8 +69,9 @@ wait_until() {
 has_window() { "$AX" "$PID" windows | grep -Fxq "$1"; }
 no_window() { ! has_window "$1"; }
 window_shows() { "$AX" "$PID" text "$1" | grep -Fxq "$2"; }
-# The Reader and the clipboard notice share the title "RSVP Clipboard"; the Reader has a speed readout.
-reader_open() { window_shows "$READER" "$READER_SPEED"; }
+# The Reader and the clipboard notice share the title "RSVP Clipboard"; the Reader has a speed readout,
+# whose accessibility value is the speed spelled out (so this also checks that VoiceOver gets the value).
+reader_open() { "$AX" "$PID" text "$READER" | grep -Eq "$READER_SPEED_VALUE"; }
 reader_closed() { ! reader_open; }
 history_count_is() {
   [ "$1" = 0 ] && [ ! -f "$HISTORY" ] && return 0
@@ -126,7 +127,8 @@ log "Testing $APP (pid $PID, language $LANGUAGE, data $ROOT)"
 
 ONBOARDING="$(L onboarding.window.title)"
 READER="RSVP Clipboard"
-READER_SPEED="$(L reader.a11y.speed)"
+# The spoken speed, e.g. "300 words per minute": the catalog format with the number as a pattern.
+READER_SPEED_VALUE="^$(L reader.a11y.speed.value | python3 -I -c 'import re,sys; print(re.sub(r"([.^$*+?{}\[\]\\|()])", r"\\\1", sys.stdin.read().rstrip("\n")).replace("%lld", "[0-9]+"))')\$"
 NEXT="$(L onboarding.next)"
 BACK="$(L onboarding.back)"
 
@@ -179,13 +181,16 @@ pass "closing the Reader keeps the app in the menu bar"
 HISTORY_TITLE="$(L history.window.title)"
 menu "$(L menu.history)"
 wait_until "Reading History opens" 10 has_window "$HISTORY_TITLE"
-pass "Reading History opens"
+# Table cells carry their column header as the accessibility label, with the cell text as the value.
+[ -n "$("$AX" "$PID" value "$(L history.table.wpm)")" ] || fail "History table cells have no column title for VoiceOver"
+pass "Reading History opens, and its table cells are labelled with their column title"
 "$AX" "$PID" close "$HISTORY_TITLE"
 
 SETTINGS_TITLE="$(L settings.window.title)"
 menu "$(L menu.settings)"
 wait_until "Settings opens" 10 has_window "$SETTINGS_TITLE"
-pass "Settings opens"
+"$AX" "$PID" value "$(L settings.reading.fontSize)" | grep -Eq '^[0-9]+ pt$' || fail "font size slider has no label and a value in pt"
+pass "Settings opens, and the font size slider has a label and a value in pt"
 "$AX" "$PID" close "$SETTINGS_TITLE"
 
 # --- Clipboard with only a URL -----------------------------------------------

@@ -83,13 +83,15 @@ private struct ReaderSurface: View {
                         Text(viewModel.speedText)
                             .frame(width: 100, alignment: .leading)
                             .accessibilityLabel(Text("reader.a11y.speed"))
+                            .accessibilityValue(Text(verbatim: viewModel.speedAccessibilityValue))
                         Spacer()
                         TimelineView(.periodic(from: .now, by: 0.25)) { _ in
                             Text(viewModel.progressText)
                                 .monospacedDigit()
                                 .frame(width: 140, alignment: .trailing)
+                                .accessibilityLabel(Text("reader.a11y.progress"))
+                                .accessibilityValue(Text(verbatim: viewModel.progressAccessibilityValue))
                         }
-                        .accessibilityLabel(Text("reader.a11y.progress"))
                     }
                     .font(.system(size: 12))
                     .foregroundStyle(palette.secondaryText)

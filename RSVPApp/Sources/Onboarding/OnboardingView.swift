@@ -44,6 +44,14 @@ enum OnboardingSample {
     }
 }
 
+/// What step 3 tells the user to do to start the practice reading.
+enum OnboardingSampleInstruction: Equatable {
+    /// Copy the text, then press the global shortcut.
+    case pressShortcut
+    /// The shortcut could not be registered, so it would do nothing: use the button or the menu bar item.
+    case useButtonOrMenu
+}
+
 /// The state of the Apple Foundation Models check on step 4.
 enum AFMCheckState: Equatable {
     case idle
@@ -124,6 +132,13 @@ final class OnboardingModel {
 
     var sampleText: String {
         OnboardingSample.text(for: settings.resolvedLanguage())
+    }
+
+    /// Step 3 never tells the user to press a shortcut that is known not to be registered.
+    /// An unknown status (nothing registered yet) keeps the normal instruction.
+    var sampleInstruction: OnboardingSampleInstruction {
+        if case .failed? = hotkeyRegistrationStatus { return .useButtonOrMenu }
+        return .pressShortcut
     }
 
     // MARK: Steps
@@ -318,10 +333,16 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("onboarding.sample.step.copy")
-                Text("onboarding.sample.step.hotkey")
-                Text(verbatim: model.shortcutText)
-                    .font(.system(.body, design: .monospaced).bold())
-                    .padding(.leading, 18)
+                switch model.sampleInstruction {
+                case .pressShortcut:
+                    Text("onboarding.sample.step.hotkey")
+                    Text(verbatim: model.shortcutText)
+                        .font(.system(.body, design: .monospaced).bold())
+                        .padding(.leading, 18)
+                case .useButtonOrMenu:
+                    Text("onboarding.sample.step.noHotkey")
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
 
             Text(verbatim: model.sampleText)
@@ -348,9 +369,11 @@ struct OnboardingView: View {
                 Button("onboarding.sample.openReader") {
                     model.openSampleReader()
                 }
-                Text("onboarding.sample.openReader.hint")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                if model.sampleInstruction == .pressShortcut {
+                    Text("onboarding.sample.openReader.hint")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
     }

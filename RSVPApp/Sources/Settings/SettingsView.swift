@@ -98,14 +98,17 @@ private struct ReadingSettingsTab: View {
 
                 LabeledContent("settings.reading.fontSize") {
                     HStack(spacing: 8) {
-                        Text(verbatim: "\(Int(settings.fontSize)) pt")
+                        Text(verbatim: SettingsPresentation.fontSizeText(settings.fontSize))
                             .monospacedDigit()
+                            .accessibilityHidden(true)
                         Slider(
                             value: $settings.fontSize,
                             in: ReaderAppearance.minimumFontSize...ReaderAppearance.defaultMaximumFontSize,
                             step: 1
                         )
                         .frame(width: 220)
+                        .accessibilityLabel(Text("settings.reading.fontSize"))
+                        .accessibilityValue(Text(verbatim: SettingsPresentation.fontSizeText(settings.fontSize)))
                     }
                 }
 

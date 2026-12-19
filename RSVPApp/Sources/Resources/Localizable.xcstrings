@@ -285,7 +285,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Effective speed (chars/min)"
+            "value": "Effective speed (characters/min)"
           }
         }
       }
@@ -574,7 +574,24 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Average effective speed (chars/min)"
+            "value": "Average effective speed (characters/min)"
+          }
+        }
+      }
+    },
+    "history.summary.effectiveSpeed.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実際に表示した文字数を、読んだ時間で割った値です。単語数ではなく文字数なので、設定の WPM とは直接比べられません。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Characters actually shown divided by reading time. This counts characters, not words, so it cannot be compared directly with the WPM setting."
           }
         }
       }
@@ -659,7 +676,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Effective (chars/min)"
+            "value": "Effective (characters/min)"
           }
         }
       }
@@ -1531,6 +1548,23 @@
         }
       }
     },
+    "onboarding.sample.step.noHotkey": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. ショートカットが使えない状態です。下の「ショートカットの代わりに、この文章を開く」を押すか、メニューバーのアイコンから「クリップボードを読む」を選びます。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. The shortcut is not active. Click “Open this text instead of using the shortcut” below, or choose “Read Clipboard” from the menu bar icon."
+          }
+        }
+      }
+    },
     "onboarding.sample.title": {
       "extractionState": "manual",
       "localizations": {
@@ -1646,6 +1680,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reading speed"
+          }
+        }
+      }
+    },
+    "reader.a11y.speed.value": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎分 %lld 語"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld words per minute"
           }
         }
       }

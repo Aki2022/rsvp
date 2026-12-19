@@ -13,6 +13,11 @@ enum SettingsPresentation {
         return app.path(forResource: language.rawValue, ofType: "lproj").flatMap(Bundle.init(path:)) ?? app
     }
 
+    /// The font size as shown beside the slider and read out by VoiceOver: whole points.
+    static func fontSizeText(_ size: Double) -> String {
+        "\(Int(size)) pt"
+    }
+
     static func providerNameKey(_ kind: AIProviderKind) -> String {
         switch kind {
         case .appleFoundationModels: "settings.ai.provider.appleFoundationModels"

@@ -6,6 +6,7 @@
 //   ax.swift <pid> press <label>            press the first button/menu item whose title or description is <label>
 //   ax.swift <pid> menu <label>             open the menu bar extra and choose <label>
 //   ax.swift <pid> text [title]             print all static text of the window titled [title] (default: front)
+//   ax.swift <pid> value <label>            print the value of the first element whose title, description or identifier is <label>
 //   ax.swift <pid> close [title]            close the window titled [title] (default: front)
 //
 // Exit 0 on success, 1 when the element is not found, 2 on usage errors.
@@ -90,6 +91,17 @@ case "text":
         }
         return false
     }
+case "value":
+    for window in windows(app) {
+        var found: String?
+        _ = walk(window) { element, _ in
+            guard label(element) == operand, let value = attribute(element, kAXValueAttribute) else { return false }
+            found = "\(value)"
+            return true
+        }
+        if let found { print(found); exit(0) }
+    }
+    exit(1)
 case "press":
     for window in windows(app) where press(in: window, label: operand) { exit(0) }
     FileHandle.standardError.write("not found: \(operand)\n".data(using: .utf8)!)

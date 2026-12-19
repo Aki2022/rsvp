@@ -88,7 +88,8 @@ struct HistoryView: View {
             )
             metric(
                 "history.summary.effectiveSpeed",
-                value: summary.averageEffectiveCharactersPerMinute.map { "\($0)" } ?? "—"
+                value: summary.averageEffectiveCharactersPerMinute.map { "\($0)" } ?? "—",
+                help: "history.summary.effectiveSpeed.help"
             )
             metric(
                 "history.summary.setting",
@@ -101,8 +102,9 @@ struct HistoryView: View {
         }
     }
 
-    private func metric(_ titleKey: LocalizedStringKey, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+    @ViewBuilder
+    private func metric(_ titleKey: LocalizedStringKey, value: String, help: LocalizedStringKey? = nil) -> some View {
+        let card = VStack(alignment: .leading, spacing: 4) {
             Text(titleKey)
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -112,6 +114,11 @@ struct HistoryView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
         .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+        if let help {
+            card.help(Text(help)).accessibilityHint(Text(help))
+        } else {
+            card
+        }
     }
 
     // MARK: Trends
@@ -194,27 +201,26 @@ struct HistoryView: View {
 
     private var sessionTable: some View {
         Table(rows) {
-            TableColumn(String(localized: "history.table.finishedAt", bundle: bundle)) { row in
-                Text(row.finishedAt, format: .dateTime.year().month().day().hour().minute())
-            }
-            TableColumn(String(localized: "history.table.characters", bundle: bundle)) { row in
-                Text(row.characterCount)
-            }
-            TableColumn(String(localized: "history.table.wpm", bundle: bundle)) { row in
-                Text(row.wordsPerMinute)
-            }
-            TableColumn(String(localized: "history.table.effective", bundle: bundle)) { row in
-                Text(row.effectiveCharactersPerMinute)
-            }
-            TableColumn(String(localized: "history.table.readingSeconds", bundle: bundle)) { row in
-                Text(row.readingSeconds)
-            }
-            TableColumn(String(localized: "history.table.skipped", bundle: bundle)) { row in
-                Text(row.skippedCharacterCount)
-            }
-            TableColumn(String(localized: "history.table.quiz", bundle: bundle)) { row in
-                Text(row.quiz)
-            }
+            column(.finishedAt)
+            column(.characters)
+            column(.wordsPerMinute)
+            column(.effective)
+            column(.readingSeconds)
+            column(.skipped)
+            column(.quiz)
+        }
+    }
+
+    /// One table column. The visible header and each cell's accessibility label are the same title, and the
+    /// cell's accessibility value is its text: VoiceOver gets "Setting WPM, 300" for a cell, not just "300".
+    /// (The `AXColumn` objects themselves cannot carry a title; the header buttons already do.)
+    private func column(_ column: HistoryColumn) -> some TableColumnContent<HistoryRow, Never> {
+        let title = column.title(in: bundle)
+        return TableColumn(title) { row in
+            let text = row.text(for: column, locale: locale)
+            Text(verbatim: text)
+                .accessibilityLabel(Text(verbatim: title))
+                .accessibilityValue(Text(verbatim: text))
         }
     }
 
@@ -226,8 +232,30 @@ struct HistoryView: View {
     }
 }
 
+/// The session table's columns, in display order. The catalog key of the visible header lives here, so the
+/// header, each cell's accessibility label and the tests all read the same thing.
+enum HistoryColumn: CaseIterable {
+    case finishedAt, characters, wordsPerMinute, effective, readingSeconds, skipped, quiz
+
+    var titleKey: String {
+        switch self {
+        case .finishedAt: "history.table.finishedAt"
+        case .characters: "history.table.characters"
+        case .wordsPerMinute: "history.table.wpm"
+        case .effective: "history.table.effective"
+        case .readingSeconds: "history.table.readingSeconds"
+        case .skipped: "history.table.skipped"
+        case .quiz: "history.table.quiz"
+        }
+    }
+
+    func title(in bundle: Bundle) -> String {
+        String(localized: String.LocalizationValue(titleKey), bundle: bundle)
+    }
+}
+
 /// One table row, with its numbers already formatted for display.
-private struct HistoryRow: Identifiable {
+struct HistoryRow: Identifiable {
     let id: Int
     let finishedAt: Date
     let characterCount: String
@@ -248,5 +276,19 @@ private struct HistoryRow: Identifiable {
         quiz = session.quizAttempts.isEmpty
             ? "—"
             : session.quizAttempts.map { "\($0.correctCount) / \($0.questionCount)" }.joined(separator: ", ")
+    }
+
+    /// The text shown in one cell. `locale` formats the date, as the in-app language does for the window.
+    func text(for column: HistoryColumn, locale: Locale) -> String {
+        switch column {
+        case .finishedAt:
+            finishedAt.formatted(Date.FormatStyle().year().month().day().hour().minute().locale(locale))
+        case .characters: characterCount
+        case .wordsPerMinute: wordsPerMinute
+        case .effective: effectiveCharactersPerMinute
+        case .readingSeconds: readingSeconds
+        case .skipped: skippedCharacterCount
+        case .quiz: quiz
+        }
     }
 }
