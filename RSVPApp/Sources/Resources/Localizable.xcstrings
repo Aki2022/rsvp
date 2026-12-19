@@ -817,6 +817,23 @@
         }
       }
     },
+    "menu.checkForUpdates": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップデートを確認…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for Updates…"
+          }
+        }
+      }
+    },
     "menu.history": {
       "extractionState": "manual",
       "localizations": {
@@ -4111,6 +4128,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Match system"
+          }
+        }
+      }
+    },
+    "settings.update.automatic": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい版を自動で確認する（1 日 1 回）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for new versions automatically (once a day)"
+          }
+        }
+      }
+    },
+    "settings.update.disclosure": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい版の確認では GitHub に接続します。送るのはアプリの版の番号などだけで、読んだ本文・読書履歴・設定は送りません。新しい版は、同じ署名と更新用の鍵の署名を確かめてから入れ替えます。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking for new versions connects to GitHub. Only details such as the app version are sent — never the text you read, your reading history or your settings. A new version is installed only after its signature and update-key signature are verified."
+          }
+        }
+      }
+    },
+    "settings.update.early": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先行版を受け取る"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receive early versions"
+          }
+        }
+      }
+    },
+    "settings.update.section": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップデート"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updates"
           }
         }
       }

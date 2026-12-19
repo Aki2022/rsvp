@@ -36,6 +36,14 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>SUFeedURL</key>
+	<string>https://github.com/Aki2022/rsvp/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>kXZwO5rpOV5TJ2L2N3DdjEPHeD+cCFy1Xev8z7R7qQk=</string>
+	<key>SUScheduledCheckInterval</key>
+	<integer>86400</integer>
+	<key>SUEnableSystemProfiling</key>
+	<false/>
 	<key>LSMinimumSystemVersion</key>
 	<string>26.4</string>
 	<key>LSUIElement</key>

@@ -8,12 +8,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let appState = AppDelegate.makeAppState(location: .current)
 
     static func makeAppState(location: AppDataLocation) -> AppState {
-        guard location.overrideRoot != nil else { return AppState() }
+        let updater: any AppUpdating = UpdaterPolicy.startsSparkle(
+            environment: ProcessInfo.processInfo.environment,
+            overrideRoot: location.overrideRoot
+        ) ? SparkleUpdater() : InactiveUpdater()
+        guard location.overrideRoot != nil else { return AppState(updater: updater) }
         return AppState(
             settingsStore: SettingsStore(defaults: location.makeDefaults() ?? .standard),
             historyCoordinator: HistoryCoordinator(store: ReadingHistoryStore(fileURL: location.historyFileURL)),
             promptStore: PromptStore(baseDirectory: location.supportDirectory),
-            noteLoader: NoteReferenceLoader(obsidianConfigURL: location.obsidianConfigURL)
+            noteLoader: NoteReferenceLoader(obsidianConfigURL: location.obsidianConfigURL),
+            updater: updater
         )
     }
 
@@ -106,6 +111,11 @@ struct MenuBarContent: View {
             appState.openSettings()
         }
         .keyboardShortcut(",")
+        if appState.updater.isActive {
+            Button("menu.checkForUpdates") {
+                appState.checkForUpdates()
+            }
+        }
         Button("menu.onboarding") {
             appState.openOnboarding()
         }

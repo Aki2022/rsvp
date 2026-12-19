@@ -6,7 +6,7 @@ priority: high
 due: 2027-01-09
 created_at: 2026-12-19
 updated_at: 2026-12-19
-branch: ""
+branch: "WS-20261219-rsvp-auto-update"
 pr: ""
 human_boundary_confirmed_at: 2026-12-19
 next_human_gate: release-publish-approval
@@ -48,13 +48,13 @@ related_guides: [GUIDE-rsvp-clipboard]
 
 | Issue | Status | Depends on | Outcome |
 | --- | --- | --- | --- |
-| ISSUE-01-auto-update-app | pending | none | アプリに Sparkle の自動更新・メニュー・設定・通信の説明と、更新用の鍵を入れる |
+| ISSUE-01-auto-update-app | in_progress | none | アプリに Sparkle の自動更新・メニュー・設定・通信の説明と、更新用の鍵を入れる |
 | ISSUE-02-release-command | pending | ISSUE-01 | `mise run release` と、手元の一覧での古い版→新しい版の更新試験 |
 | ISSUE-03-first-publish | pending | ISSUE-02 | 最初の版を GitHub Releases に公開し、所有者の Mac が自動で上がる |
 
 ### ISSUE-01-auto-update-app
 
-- status: pending
+- status: in_progress
 - depends_on: []
 - runnability: ready
   <!-- `ready`, or `gated on <the human decision / missing input>` — executors treat a missing value as gated and stop -->
@@ -75,11 +75,15 @@ related_guides: [GUIDE-rsvp-clipboard]
 
 #### Current Status
 
-as of 2026-12-19 — 未着手。
+as of 2026-12-19 — 実装と `mise run verify` は完了。`ui-smoke` は画面のロック中で未実行（exit 2）。
+- Sparkle 2.11.0 を Swift Package で追加（`Package.resolved` を commit）。更新用の鍵はログインキーチェーンのアカウント `rsvp-clipboard` に作成し、公開鍵を `Info.plist` の `SUPublicEDKey` に入れた。
+- `AppUpdating`（`SparkleUpdater`・`InactiveUpdater`）、メニュー「アップデートを確認…」、設定の「このアプリについて」に自動確認・先行版・通信の説明・確認ボタン。Sparkle は本物のアプリでだけ動かし、テストと `RSVP_DATA_ROOT` のビルドでは `InactiveUpdater`（所有者の更新設定と通信に触れない）。テスト 6 件。テスト用ビルドでも Sparkle が動く形に壊すと赤になることを確かめた。
+- `package-beta`：Xcode は Sparkle の中の補助プログラム（`Downloader.xpc`・`Installer.xpc`・`Autoupdate`・`Updater.app`）を ad hoc 署名のままにする。全部を同じ証明書で署名し直し、そうでなければ失敗する検査を足した（足した検査が今のビルドで赤になることを確かめてから直した）。
+- `mise run verify`：exit 0（コア 156 件、アプリ 319 件・2 件 skip）。
 
 #### Next Actions
 
-- `WS-20261219-rsvp-auto-update` のブランチを切り、Sparkle を Swift Package で足して、更新用の鍵をキーチェーンに作る。
+- 画面のロックが解けたら `mise run ui-smoke -- en` と `-- ja` を流し、全項目 PASS なら PR をマージする。その間に ISSUE-02 を進める。
 
 ### ISSUE-02-release-command
 

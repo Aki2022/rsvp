@@ -58,6 +58,7 @@ final class AppState {
     @ObservationIgnored private let appLocation: AppInstallLocation
     @ObservationIgnored private let presenterFactory: ReaderPresenterFactory
     @ObservationIgnored private let noticePresenter: any ClipboardNoticePresenting
+    @ObservationIgnored let updater: any AppUpdating
     @ObservationIgnored private var readerPresenter: (any ReaderPresenting)?
     @ObservationIgnored private var historyWindowController: HistoryWindowController?
     @ObservationIgnored private var settingsWindowController: SettingsWindowController?
@@ -84,7 +85,8 @@ final class AppState {
         presenterFactory: @escaping ReaderPresenterFactory = { viewModel, onClosed in
             ReaderWindowController(viewModel: viewModel, onClosed: onClosed)
         },
-        noticePresenter: any ClipboardNoticePresenting = ClipboardNoticeWindowController()
+        noticePresenter: any ClipboardNoticePresenting = ClipboardNoticeWindowController(),
+        updater: any AppUpdating = InactiveUpdater()
     ) {
         let resolvedSettings = settingsStore ?? SettingsStore()
         let resolvedHistory = historyCoordinator ?? HistoryCoordinator()
@@ -103,6 +105,7 @@ final class AppState {
         self.providerRouter = resolvedRouter
         self.presenterFactory = presenterFactory
         self.noticePresenter = noticePresenter
+        self.updater = updater
         self.aiHooks = resolvedRouter.makeReaderHooks()
         self.refreshProviderAvailability = { [weak resolvedRouter] in
             await resolvedRouter?.availabilityMap() ?? [:]
@@ -172,6 +175,11 @@ final class AppState {
             || (onboardingWindowController?.window?.isVisible == true)
         let isSample = isOnboardingActive && OnboardingSample.matches(text)
         openReader(for: text, isOnboardingSample: isSample)
+    }
+
+    /// The menu's "Check for Updates…".
+    func checkForUpdates() {
+        updater.checkForUpdates()
     }
 
     /// Runs a command from an `rsvp-clipboard://` link. Returns false for links the app does not know.
@@ -344,7 +352,8 @@ final class AppState {
             promptModel: promptModel,
             availability: providerAvailability,
             refreshAvailability: refreshProviderAvailability,
-            actions: actions
+            actions: actions,
+            updater: updater
         )
         return SettingsWindowController(settings: settingsStore, rootView: view)
     }

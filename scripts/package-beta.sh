@@ -28,10 +28,30 @@ fi
 APP="$WORK/dd/Build/Products/Release/RSVP Clipboard.app"
 [ -d "$APP" ] || fail "built app not found: $APP"
 
+echo "== Signing Sparkle's helpers with the beta identity"
+# Xcode signs Sparkle.framework but leaves its nested helpers ad hoc. Sign inside out (helpers,
+# then the framework, then the app whose seal covers the framework), keeping each one's entitlements.
+SPARKLE_BUILT="$APP/Contents/Frameworks/Sparkle.framework"
+if [ -d "$SPARKLE_BUILT" ]; then
+  for code in "$SPARKLE_BUILT"/Versions/B/XPCServices/*.xpc "$SPARKLE_BUILT/Versions/B/Autoupdate" \
+    "$SPARKLE_BUILT/Versions/B/Updater.app" "$SPARKLE_BUILT" "$APP"; do
+    codesign --force --sign "$IDENTITY" --timestamp=none --preserve-metadata=entitlements,requirements,flags "$code" \
+      >> "$WORK/sign.log" 2>&1 || fail "could not sign ${code#"$APP/"} (log: $WORK/sign.log)"
+  done
+fi
+
 echo "== Checking the app"
 codesign --verify --deep --strict "$APP" || fail "signature does not verify"
 AUTHORITY="$(codesign -dvv "$APP" 2>&1 | sed -n 's/^Authority=//p' | head -1)"
 [ "$AUTHORITY" = "$IDENTITY" ] || fail "signed by \"$AUTHORITY\", expected \"$IDENTITY\""
+# Sparkle's helpers install the update; every one must carry the same identity as the app.
+SPARKLE="$APP/Contents/Frameworks/Sparkle.framework"
+[ -d "$SPARKLE" ] || fail "Sparkle.framework is not embedded"
+for code in "$SPARKLE"/Versions/B/XPCServices/*.xpc "$SPARKLE/Versions/B/Autoupdate" "$SPARKLE/Versions/B/Updater.app" "$SPARKLE"; do
+  [ -e "$code" ] || fail "missing Sparkle component: ${code#"$APP/"}"
+  signer="$(codesign -dvv "$code" 2>&1 | sed -n 's/^Authority=//p' | head -1)"
+  [ "$signer" = "$IDENTITY" ] || fail "${code#"$APP/"} is signed by \"${signer:-ad hoc}\", expected \"$IDENTITY\""
+done
 for resource in BudouX/ja.json BudouX/LICENSE BudouX/NOTICE; do
   [ -s "$APP/Contents/Resources/RSVPCore_RSVPCore.bundle/Contents/Resources/$resource" ] || fail "missing $resource"
 done
