@@ -16,8 +16,9 @@ Read this file first. Do not scan all docs unless needed. Read the active workst
 ## Active Workstreams
 
 <!-- own-doc-update:generated active-workstreams begin -->
-- [WS-20261024-erase-data-protection](workstreams/WS-20261024-erase-data-protection.md) — 消去の前に、ここにしか無いデータを守る · high · due none
-- [WS-20261213-rsvp-mac-standalone-phase1](workstreams/WS-20261213-rsvp-mac-standalone-phase1.md) — 単体の macOS アプリにして限定ベータを配れる状態にする（Phase 1） · high · due none
+- [WS-20261024-erase-data-protection](workstreams/WS-20261024-erase-data-protection.md) — 消去の前に、ここにしか無いデータを守る · high
+- [WS-20261213-rsvp-mac-standalone-phase1](workstreams/WS-20261213-rsvp-mac-standalone-phase1.md) — 単体の macOS アプリにして限定ベータを配れる状態にする（Phase 1） · high
+- [WS-20261219-rsvp-auto-update](workstreams/WS-20261219-rsvp-auto-update.md) — Sparkle の自動更新と、AI が実行する公開の手順 · high · due 2027-01-09
 <!-- own-doc-update:generated active-workstreams end -->
 
 ## Specs
