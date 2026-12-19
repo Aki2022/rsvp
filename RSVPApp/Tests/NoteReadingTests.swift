@@ -230,6 +230,33 @@ final class NoteReadingAppStateTests: XCTestCase {
         XCTAssertEqual(loader.requests, [.file(picked)])
     }
 
+    func testReadLinkReadsTheClipboardLikeTheShortcut() async throws {
+        let loader = StubNoteLoader(.success("linked note text"))
+        let harness = makeHarness(clipboard: "/tmp/Notes/linked.md", loader: loader)
+
+        XCTAssertTrue(harness.state.handleOpenURL(URL(string: "rsvp-clipboard://read")!))
+        await harness.state.noteLoadTask?.value
+
+        XCTAssertEqual(loader.requests, [.file(URL(fileURLWithPath: "/tmp/Notes/linked.md"))])
+        XCTAssertEqual(harness.state.readerViewModel?.originalText, "linked note text")
+    }
+
+    func testReadLinkReadsPlainClipboardText() {
+        let harness = makeHarness(clipboard: "Plain words to read from the link.", loader: StubNoteLoader(.success("unused")))
+
+        XCTAssertTrue(harness.state.handleOpenURL(URL(string: "rsvp-clipboard://read")!))
+
+        XCTAssertEqual(harness.state.readerViewModel?.originalText, "Plain words to read from the link.")
+    }
+
+    func testUnknownLinkDoesNothing() {
+        let harness = makeHarness(clipboard: "Plain words.", loader: StubNoteLoader(.success("unused")))
+
+        XCTAssertFalse(harness.state.handleOpenURL(URL(string: "rsvp-clipboard://summary")!))
+
+        XCTAssertNil(harness.state.readerViewModel)
+    }
+
     func testCancelledPickerDoesNothing() {
         let loader = StubNoteLoader(.success("unused"))
         let harness = makeHarness(loader: loader, picker: { nil })
@@ -331,5 +358,20 @@ final class AppDataLocationObsidianTests: XCTestCase {
             AppDataLocation.resolve(environment: ["RSVP_DATA_ROOT": root], honorsOverride: true).obsidianConfigURL.path,
             root + "/obsidian.json"
         )
+    }
+}
+
+@MainActor
+final class AppURLCommandTests: XCTestCase {
+    func testReadLinkIsTheReadCommand() {
+        XCTAssertEqual(AppURLCommand(url: URL(string: "rsvp-clipboard://read")!), .readClipboard)
+        XCTAssertEqual(AppURLCommand(url: URL(string: "RSVP-Clipboard://READ/")!), .readClipboard)
+    }
+
+    func testOtherLinksAreIgnored() {
+        XCTAssertNil(AppURLCommand(url: URL(string: "rsvp-clipboard://summary")!))
+        XCTAssertNil(AppURLCommand(url: URL(string: "rsvp-clipboard://")!))
+        XCTAssertNil(AppURLCommand(url: URL(string: "https://read")!))
+        XCTAssertNil(AppURLCommand(url: URL(string: "obsidian://read")!))
     }
 }

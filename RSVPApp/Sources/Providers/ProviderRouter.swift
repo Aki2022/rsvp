@@ -149,9 +149,11 @@ final class ProviderRouter {
             self.syncSnapshot()
             let language = self.settingsStore.resolvedLanguage()
             let bundle = SettingsPresentation.bundle(for: language)
+            // The AI answers in the text's language; messages to the user stay in the screen language.
+            let contentLanguage = ContentLanguage.detect(sourceText) ?? language
             let userPrompt: String
             do {
-                userPrompt = try self.promptStore.loadPrompt(feature: feature, language: language)
+                userPrompt = try self.promptStore.loadPrompt(feature: feature, language: contentLanguage)
             } catch let error as PromptLoadError {
                 let reason = String(localized: String.LocalizationValue(SettingsPresentation.promptErrorKey(error)), bundle: bundle)
                 let hint = String(localized: "ai.prompt.missingAction", bundle: bundle)
@@ -169,7 +171,7 @@ final class ProviderRouter {
             let request = AIRequest(
                 sourceText: sourceText,
                 userPrompt: userPrompt,
-                language: language,
+                language: contentLanguage,
                 feature: feature,
                 targetQuizCount: targetQuizCount
             )

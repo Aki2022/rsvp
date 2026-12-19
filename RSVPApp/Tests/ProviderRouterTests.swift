@@ -52,6 +52,43 @@ final class ProviderRouterTests: XCTestCase {
         }
     }
 
+    func testJapaneseTextGetsTheJapanesePromptEvenWithEnglishScreens() async throws {
+        settings.appLanguage = .english
+        let captured = try await capturedRequest(.quiz, source: "木桶の仕込みと微生物の多様性について社長に話を聞いた。")
+        XCTAssertEqual(captured.language, .japanese)
+        XCTAssertEqual(captured.userPrompt, PromptStore.defaultContent(for: .quiz, language: .japanese))
+    }
+
+    func testEnglishTextGetsTheEnglishPromptEvenWithJapaneseScreens() async throws {
+        settings.appLanguage = .japanese
+        let captured = try await capturedRequest(.summary, source: "The committee approved the adaptation plan last week.")
+        XCTAssertEqual(captured.language, .english)
+        XCTAssertEqual(captured.userPrompt, PromptStore.defaultContent(for: .summary, language: .english))
+    }
+
+    func testTextWithoutLettersFallsBackToTheAppLanguage() async throws {
+        settings.appLanguage = .japanese
+        let captured = try await capturedRequest(.summary, source: "2026-12-19 12:00 / 3.14 %")
+        XCTAssertEqual(captured.language, .japanese)
+    }
+
+    private func capturedRequest(_ feature: PromptFeature, source: String) async throws -> AIRequest {
+        settings.selectedProvider = .claudeCode
+        let recorder = RequestRecorder()
+        let fake = StubProvider(kind: .claudeCode, availability: .available) { request in
+            recorder.record(request)
+            return feature == .quiz ? #"{"questions": []}"# : "ok"
+        }
+        let router = ProviderRouter(settingsStore: settings, promptStore: promptStore, providers: [.claudeCode: fake])
+        let hooks = router.makeReaderHooks()
+        switch feature {
+        case .summary: _ = try await hooks.summary?(source)
+        case .quiz: _ = try? await hooks.quiz?(source, 3)
+        case .diagram: _ = try await hooks.diagram?(source)
+        }
+        return try XCTUnwrap(recorder.lastRequest)
+    }
+
     func testLanguageSettingSelectsPromptLanguageAndPassesToProvider() async throws {
         settings.appLanguage = .english
         settings.selectedProvider = .claudeCode

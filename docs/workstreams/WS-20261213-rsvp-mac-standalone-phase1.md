@@ -69,6 +69,7 @@ related_guides: [GUIDE-rsvp-clipboard]
 | ISSUE-10-onboarding | in_progress | ISSUE-07 | オンボーディングと App Translocation の検知 |
 | ISSUE-11-distribution-cleanup | in_progress | ISSUE-09, ISSUE-10 | 配布物・Raycast と JS の削除・verify の置き換え・ガイド |
 | ISSUE-12-file-note-reading | complete | ISSUE-04 | `.md`・`.txt` のファイルと Obsidian のリンクから読み、YAML と Obsidian の書き方を外す |
+| ISSUE-13-content-language-read-link | complete | ISSUE-12 | AI の出力を本文の言語に合わせ、`rsvp-clipboard://read` で Raycast から読めるようにする |
 
 ### ISSUE-01-docs-supersede-raycast-era
 
@@ -446,6 +447,39 @@ as of 2026-12-19 — 完了。`mise run verify` と `ui-smoke`（英日とも全
 #### Next Actions
 
 - なし（PR #17 をマージして完了）。実際の「ファイルを開く…」の選択画面と、クラウドドライブ上で手元にまだ無いファイルの読み込み（「取得中」と時間切れ）は手で試していない。
+
+### ISSUE-13-content-language-read-link
+
+- status: complete
+- depends_on: [ISSUE-12]
+- runnability: ready
+- guide_impact: required
+- related_guides: [GUIDE-rsvp-clipboard]
+- guide_impact_reason: "AI の出力言語の決め方と、`rsvp-clipboard://read` と Raycast の Quicklink の設定を GUIDE-rsvp-clipboard に書く"
+
+#### Goal
+
+- 2026-12-19 所有者の要望と決定：英語を優先する Mac で日本語のノートのクイズが英語になる。AI の出力（要約・クイズ・図解）は本文の言語に合わせ、画面の言語は今の設定のままにする。
+- 以前のように Raycast から使いたい。拡張機能は戻さず、読み取りだけのリンク `rsvp-clipboard://read` を足す（要約・クイズのリンクは置かない）。
+
+#### Acceptance
+
+- コアのテストで本文の言語の判定（日本語・英語・混在・文字なし）を確かめ、ルーターのテストで画面の言語と違う本文の言語のプロンプトが使われることを確かめる。アプリのテストでリンクの解釈と読み取りを確かめ、`ui-smoke` で実際のアプリがリンクを受けて読むことと、`Info.plist` にスキームがあることを確かめる。
+- verify: machine — `mise run verify` が exit 0 で、`mise run ui-smoke -- en` と `-- ja` が全 17 項目 PASS
+
+#### Current Status
+
+as of 2026-12-19 — 完了。
+- `ContentLanguage.detect`（コア）：URL を除いた本文で、仮名と漢字の数がラテン文字の 3 分の 1 以上なら日本語。文字が無ければ nil で、言語設定に戻る。テスト 5 件。比率を 1 にすると混在の文の判定が赤になることを確かめた。
+- `ProviderRouter`：プロンプトの読み込みと `AIRequest.language` に本文の言語を使い、失敗の案内は画面の言語のまま。テスト 3 件（2 件は先に赤を確認）。
+- `AppURLCommand` と `AppState.handleOpenURL`、`AppDelegate.application(_:open:)`、`Info.plist` の `CFBundleURLTypes`。テスト 5 件。読み取りを止めると 2 件が赤になることを確かめた。
+- `ui-smoke`：`open -a` で試験用のビルドにリンクを送り、Reader が開いて本文の最後の語まで進むこと、アプリが 2 つ起動しないこと、ビルドの `Info.plist` がスキームを宣言していることを確かめる（全 17 項目）。スキームの検査は、新しいビルドで緑、宣言の無い古いアプリで赤になることを確かめた。
+- `mise run verify`：exit 0（コア 156 件、アプリ 313 件・2 件 skip）。`ui-smoke` 英日とも 17/17 PASS。
+- 試していないこと：Raycast の Quicklink から実際に開くこと（入れ替えた後のアプリで所有者が確かめる）、実際の AI で日本語のクイズが出ること（AI を呼ぶテストは既定で 0 回）。
+
+#### Next Actions
+
+- なし。所有者が新しい zip のアプリに入れ替え、Raycast の Quicklink を作って確かめる。
 
 ## Split Issues
 
