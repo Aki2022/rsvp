@@ -156,6 +156,16 @@ struct NoteTextCleanerTests {
     @Test func manyBlankLinesCollapse() {
         #expect(NoteTextCleaner.readableText("a\n\n\n\n\nb", kind: .markdown) == "a\n\nb")
     }
+
+    @Test func underscoresInsideWordsAndCodeAreKept() {
+        let source = "根拠は 20261219_sample-note#3 と 20261219_sample-note#4、snake_case_name も残す"
+        #expect(NoteTextCleaner.readableText(source, kind: .markdown) == source)
+    }
+
+    @Test func underscoreAndBacktickMarkupIsStillRemoved() {
+        let source = "_斜体_ と __太字__ と `code_span` と *星* と ```swift"
+        #expect(NoteTextCleaner.readableText(source, kind: .markdown) == "斜体 と 太字 と code_span と 星 と")
+    }
 }
 
 @Suite("NoteFileLoader: reading a note file from disk")

@@ -219,11 +219,43 @@ public enum NoteTextCleaner {
         }
         text = replacingWikiLinks(in: text)
         text = text.replacingOccurrences(of: "|", with: " ")
+        text = removingUnderscoreAndCodeMarkup(text)
+        // The shared cleaner deletes every `_`; the ones still here belong to words (file names, snake_case).
+        text = text.replacingOccurrences(of: "_", with: keptUnderscore)
         text = TextCleaner.removingMarkdownSyntax(from: text)
+        text = text.replacingOccurrences(of: keptUnderscore, with: "_")
         return text
             .replacingOccurrences(of: #"(?m)^[ \t]+|[ \t]+$"#, with: "", options: .regularExpression)
             .replacingOccurrences(of: #"\n{3,}"#, with: "\n\n", options: .regularExpression)
             .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Private-use character that stands in for a kept `_` while the shared cleaner runs.
+    private static let keptUnderscore = "\u{E000}"
+
+    /// Unwraps inline code and `_`/`__` emphasis the way CommonMark reads them: an underscore run
+    /// only opens or closes emphasis when no letter or digit touches its outer side.
+    private static func removingUnderscoreAndCodeMarkup(_ text: String) -> String {
+        var result = ""
+        var rest = Substring(text)
+        // Inline code keeps its content verbatim; `_` inside it is never emphasis.
+        while let open = rest.range(of: #"`(?!`)"#, options: .regularExpression),
+              let close = rest[open.upperBound...].range(of: "`"),
+              !rest[open.upperBound..<close.lowerBound].contains("\n"),
+              !rest[open.upperBound..<close.lowerBound].isEmpty {
+            result += unwrappingUnderscoreEmphasis(String(rest[..<open.lowerBound]))
+            result += rest[open.upperBound..<close.lowerBound].replacingOccurrences(of: "_", with: keptUnderscore)
+            rest = rest[close.upperBound...]
+        }
+        return result + unwrappingUnderscoreEmphasis(String(rest))
+    }
+
+    private static func unwrappingUnderscoreEmphasis(_ text: String) -> String {
+        text.replacingOccurrences(
+            of: #"(?<![\p{L}\p{N}_])(__?)(?=\S)(.+?)(?<=\S)\1(?![\p{L}\p{N}_])"#,
+            with: "$2",
+            options: .regularExpression
+        )
     }
 
     /// `[[note]]` → `note`, `[[note#heading]]` → `note heading`, `[[note#^block]]` → `note`.

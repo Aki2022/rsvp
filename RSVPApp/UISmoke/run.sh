@@ -24,6 +24,9 @@ esac
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="${RSVP_SMOKE_WORK:-$(mktemp -d "${TMPDIR:-/tmp}/rsvp-ui-smoke.XXXXXX")}"
+mkdir -p "$WORK"
+# The running app reports its resolved path (/var → /private/var); pgrep and pkill match against it.
+WORK="$(cd "$WORK" && pwd -P)"
 STRINGS="$REPO/RSVPApp/Sources/Resources/Localizable.xcstrings"
 SUITE="com.rsvpclipboard.app.uitest"
 ROOT="$WORK/data-$LANGUAGE"

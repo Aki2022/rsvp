@@ -68,7 +68,7 @@ related_guides: [GUIDE-rsvp-clipboard]
 | ISSUE-09-codex-adapter | complete | ISSUE-08 | Codex のアダプターと安全の条件 |
 | ISSUE-10-onboarding | in_progress | ISSUE-07 | オンボーディングと App Translocation の検知 |
 | ISSUE-11-distribution-cleanup | in_progress | ISSUE-09, ISSUE-10 | 配布物・Raycast と JS の削除・verify の置き換え・ガイド |
-| ISSUE-12-file-note-reading | in_progress | ISSUE-04 | `.md`・`.txt` のファイルと Obsidian のリンクから読み、YAML と Obsidian の書き方を外す |
+| ISSUE-12-file-note-reading | complete | ISSUE-04 | `.md`・`.txt` のファイルと Obsidian のリンクから読み、YAML と Obsidian の書き方を外す |
 
 ### ISSUE-01-docs-supersede-raycast-era
 
@@ -416,7 +416,7 @@ as of 2026-12-19 — 機械で確かめられる部分は完了。人間ゲー�
 
 ### ISSUE-12-file-note-reading
 
-- status: in_progress
+- status: complete
 - depends_on: [ISSUE-04]
 - runnability: ready
 - guide_impact: required
@@ -436,15 +436,16 @@ as of 2026-12-19 — 機械で確かめられる部分は完了。人間ゲー�
 
 #### Current Status
 
-as of 2026-12-19 — 実装とテストは完了。画面テスト（`ui-smoke`）だけ、画面のロック中で未実行。
+as of 2026-12-19 — 完了。`mise run verify` と `ui-smoke`（英日とも全 16 項目 PASS）が exit 0。
 - コア（`RSVPCore/Sources/RSVPCore/AppSupport/NoteSource.swift`）：`ClipboardFileReference`（パス・`file://`・`obsidian://`）、`ObsidianVaultResolver`（`obsidian.json`、保管庫の外を拒否）、`NoteTextCleaner`（YAML・Markdown・Obsidian の書き方）、`NoteFileLoader`（2 MB 上限・UTF-8・失敗の区別）、`NoteReferenceLoader`。テスト 26 件。保管庫の境界の判定を壊すと 2 件が赤になることを確かめた。
 - アプリ：`ClipboardReader` がファイルの参照（Finder でコピーしたファイルの URL を含む）を返し、`AppState.readNote` がメインスレッドの外で読む。0.5 秒で「取得中」、20 秒で打ち切る。メニュー「ファイルを開く…」。失敗 12 種に日英の文言。テスト 15 件。時間切れを壊すと赤（以前は待ち続けたので、2 秒後に読み込みを解放して赤で終わるようにした）、Finder のファイル URL の分岐を壊すと赤になることを確かめた。
-- `mise run verify`：exit 0（コア 149 件、アプリ 302 件・2 件 skip）。
-- `ui-smoke`：ノートのパス・`obsidian://`・未登録の保管庫の 3 項目を足した（全 16 項目）。この日の実行は、画面がロックされていて新しいウィンドウが見えず失敗した。原因の調査中に、起動待ちが切れた後に遅れて起動したテスト用のアプリが残る問題を見つけ、後片付けで自分のビルドを止めるようにした。起動待ちを 30 秒にし（`RSVP_SMOKE_LAUNCH_TIMEOUT`）、ロック中は最初に止めて理由を示すようにした（`ax` の終了コード 3）。
+- `mise run verify`：exit 0（コア 151 件、アプリ 302 件・2 件 skip）。
+- 所有者の実際の Obsidian ノート（クラウドドライブ上、YAML・表・脚注入り）で、パス・引用符付き・`~/`・`file://`・`obsidian://` の 5 通りがすべて読めることを手元で確かめた（パスとノート名は記録しない）。このとき、ファイル名の中の `_`（例 `20261219_note#3`）が共通の Markdown 除去で消える不具合を見つけた。共通の除去はゴールデン fixture で固定されているので変えず、ノート側で単語の中とインラインコードの `_` を守り、`_強調_`・`__太字__` は CommonMark と同じ条件で外すようにした（テスト 2 件、先に赤を確認）。
+- `ui-smoke`：ノートのパス・`obsidian://`・未登録の保管庫の 3 項目を足した（全 16 項目）。この日の実行は、画面がロックされていて新しいウィンドウが見えず失敗した。原因の調査中に、起動待ちが切れた後に遅れて起動したテスト用のアプリが残る問題を見つけ、後片付けで自分のビルドを止めるようにした。起動待ちを 30 秒にし（`RSVP_SMOKE_LAUNCH_TIMEOUT`）、ロック中は最初に止めて理由を示すようにした（`ax` の終了コード 3）。ロック解除後も「起動しない」で失敗した本当の原因は、作業フォルダが `/var/...` のままで、起動したアプリの実パス `/private/var/...` と `pgrep` が合わなかったこと（main にもある既存の不具合）。作業フォルダを `pwd -P` で実パスにして直し、英日とも全 16 項目 PASS。直した後の 1 回目の英語の実行で、オンボーディングが 2 / 5 から始まって失敗した。2 回目以降は再現しなかったので、テスト中の手の操作かキー入力が入ったものと見て、記録だけ残す。
 
 #### Next Actions
 
-- 画面のロックを解いた状態で `mise run ui-smoke -- en` と `-- ja` を実行し、全 16 項目の PASS を確かめてから PR をマージする。
+- なし（PR #17 をマージして完了）。実際の「ファイルを開く…」の選択画面と、クラウドドライブ上で手元にまだ無いファイルの読み込み（「取得中」と時間切れ）は手で試していない。
 
 ## Split Issues
 
