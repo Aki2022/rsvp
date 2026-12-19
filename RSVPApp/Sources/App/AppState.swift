@@ -174,6 +174,17 @@ final class AppState {
         openReader(for: text, isOnboardingSample: isSample)
     }
 
+    /// Runs a command from an `rsvp-clipboard://` link. Returns false for links the app does not know.
+    @discardableResult
+    func handleOpenURL(_ url: URL) -> Bool {
+        guard let command = AppURLCommand(url: url) else { return false }
+        switch command {
+        case .readClipboard:
+            readClipboard()
+        }
+        return true
+    }
+
     /// The "Open File…" menu item: read the copied path or note link, otherwise pick a `.md` / `.txt` file.
     func openNoteFile() {
         if let readerPresenter {

@@ -23,6 +23,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         appState.start()
     }
 
+    /// `rsvp-clipboard://read` from Raycast Quicklinks or `open`. Delivered after launch finishes.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls {
+            appState.handleOpenURL(url)
+        }
+    }
+
     /// The app lives in the menu bar: closing the Reader must not quit it.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false

@@ -248,6 +248,23 @@ reader_open && fail "Reader opened for an unknown vault"
 pass "an unknown vault shows its own reason instead of the Reader"
 press "$(L notice.close)"
 
+# --- rsvp-clipboard://read (what a Raycast Quicklink sends) --------------------
+# Raycast resolves the link through Launch Services, which needs the scheme in Info.plist;
+# `open -a` below delivers it even without that, so check the declaration on its own.
+declares_read_scheme() {
+  /usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes" "$1/Contents/Info.plist" 2>/dev/null | grep -Eq "^[[:space:]]*rsvp-clipboard$"
+}
+declares_read_scheme "$APP" || fail "Info.plist does not declare the rsvp-clipboard scheme"
+# `open -a` sends the link to this build, never to an installed copy of the app.
+printf 'Hotel india juliet linkwordend' | pbcopy
+open -a "$APP" "rsvp-clipboard://read"
+wait_until "Reader opens for the read link" 10 reader_open
+wait_until "link Reader reaches the last word" 30 window_shows "$READER" "linkwordend"
+[ "$(pgrep -f "^$EXECUTABLE\$" | wc -l | tr -d ' ')" = 1 ] || fail "the read link started a second copy of the app"
+pass "rsvp-clipboard://read reads the clipboard in the running app"
+"$AX" "$PID" close "$READER" || fail "could not close the Reader"
+wait_until "Reader closes" 5 reader_closed
+
 # --- Quit ----------------------------------------------------------------------
 menu "$(L menu.quit)"
 wait_until "Quit ends the app" 10 bash -c "! kill -0 $PID"

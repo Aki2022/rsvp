@@ -3,7 +3,7 @@ id: ADR-20261213-rsvp-retire-raycast-standalone-app
 status: accepted
 scope: spec
 created_at: 2026-12-13
-updated_at: 2026-12-13
+updated_at: 2026-12-19
 source_workstreams: [WS-20261213-rsvp-mac-standalone-phase1]
 source_issues: []
 related_specs: [SPEC-rsvp-mac-standalone-app]
@@ -42,6 +42,8 @@ The reader started as a Raycast extension (JavaScript) that reads the clipboard,
 - Raycast users lose their current entry; the global hotkey replaces it.
 - The app now reads the clipboard itself, so macOS's pasteboard access confirmation applies (Raycast used to absorb it).
 - Superseded: [ADR-20260927-raycast-extension-speed-preferences](ADR-20260927-raycast-extension-speed-preferences.md), [ADR-20260930-rsvp-launch-reader-app-bundle](ADR-20260930-rsvp-launch-reader-app-bundle.md), [ADR-20261201-rsvp-pnpm](ADR-20261201-rsvp-pnpm.md). ISSUE-11 of the workstream removed that code on 2026-12-19 (together with `assets/`, the AppKit reader only the Raycast build used); it remains in git history.
+
+2026-12-19 follow-up: at the owner's request the app gained the thin entry point this decision allowed — the `rsvp-clipboard://read` link, which a Raycast Quicklink can open. The extension is not restored, and links cannot start AI features (see SPEC-rsvp-mac-standalone-app).
 
 ## Links
 
