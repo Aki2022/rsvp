@@ -325,16 +325,4 @@ struct PromptStoreTests {
             }
         }
     }
-
-    @Test func embeddedLegacyDefaultsMatchTheBundledAssetFiles() throws {
-        // #filePath: Tests/RSVPCoreTests/AppSupportTests/PromptStoreTests.swift → repository root
-        var root = URL(fileURLWithPath: #filePath)
-        for _ in 0..<5 { root.deleteLastPathComponent() }
-
-        for feature in PromptFeature.allCases {
-            let asset = root.appendingPathComponent("assets/\(feature.rawValue)-prompt.md")
-            let assetText = try String(contentsOf: asset, encoding: .utf8)
-            #expect(Self.normalized(assetText) == Self.normalized(LegacyPromptDefaults.text(for: feature)), "\(feature) drifted from its asset")
-        }
-    }
 }

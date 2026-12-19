@@ -3,7 +3,7 @@ import Foundation
 import Observation
 import RSVPCore
 
-/// Same modes as the legacy reader (`assets/rsvp.swift`).
+/// Same modes as the retired AppKit reader.
 enum ReaderPlaybackMode: Equatable {
     case original
     case originalFinished

@@ -2,7 +2,8 @@ import Foundation
 
 /// Legacy (single-language) default prompts shipped with the previous version.
 /// Used only to recognize unmodified legacy files during migration.
-/// Generated verbatim from assets/{summary,quiz,diagram}-prompt.md.
+/// Copied verbatim from the retired assets/{summary,quiz,diagram}-prompt.md (removed in ISSUE-11);
+/// this copy is now the only record and must not change.
 enum LegacyPromptDefaults {
     static func text(for feature: PromptFeature) -> String {
         switch feature {

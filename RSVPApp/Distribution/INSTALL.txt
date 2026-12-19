@@ -1,0 +1,23 @@
+RSVP Clipboard — limited beta / 限定ベータ版
+
+日本語
+1. この zip を展開し、「RSVP Clipboard.app」を「アプリケーション」フォルダへドラッグします。
+2. アプリケーションフォルダの「RSVP Clipboard」をダブルクリックします。
+   「開けません」「確認できません」と表示されたら「完了」（または「キャンセル」）を押し、
+   システム設定 › プライバシーとセキュリティ を開いて、下の方の「このまま開く」を押します。
+   もう一度確認が出たら「開く」を押し、Mac のパスワードを入れます。（初回だけ必要です）
+3. 画面の案内（5 ステップ）に沿って進めます。アプリはメニューバー（本のアイコン）に常駐します。
+アンインストール：メニューバーのアイコン › 終了 のあと、アプリケーションフォルダから削除します。
+  設定と読書履歴も消すなら ~/Library/Application Support/RSVP Clipboard を削除します。
+このベータ版は Apple の公証を受けていない、作者の自己署名の版です。
+
+English
+1. Unzip, then drag "RSVP Clipboard.app" into the Applications folder.
+2. Double-click RSVP Clipboard in Applications.
+   If macOS says it cannot be opened or verified, click Done (or Cancel), open
+   System Settings › Privacy & Security, and click "Open Anyway" near the bottom.
+   Confirm with Open and your Mac password. (Needed only the first time.)
+3. Follow the 5-step welcome. The app lives in the menu bar (book icon).
+Uninstall: menu bar icon › Quit, then delete the app from Applications.
+  To also remove settings and reading history, delete ~/Library/Application Support/RSVP Clipboard.
+This beta is self-signed by the author and is not notarized by Apple.
