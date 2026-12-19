@@ -1,0 +1,160 @@
+---
+schema_version: 2
+id: WS-20261219-rsvp-auto-update
+status: active
+priority: high
+due: 2027-01-09
+created_at: 2026-12-19
+updated_at: 2026-12-19
+branch: ""
+pr: ""
+human_boundary_confirmed_at: 2026-12-19
+next_human_gate: release-publish-approval
+related_specs: [SPEC-rsvp-mac-standalone-app]
+related_guides: [GUIDE-rsvp-clipboard]
+---
+
+# Sparkle の自動更新と、AI が実行する公開の手順
+
+## Goal
+
+- 限定ベータの人に新しい版を手作業なしで届け、公開の作業を AI に任せられるようにする。仕様は [SPEC-rsvp-mac-standalone-app](../specs/SPEC-rsvp-mac-standalone-app.md) の「自動更新と公開」（2026-12-19 所有者決定：zip ＋ Sparkle ＋ 手元の Mac で 1 コマンド、公開だけ所有者の承認、先行と通常の 2 チャンネル）。
+- [WS-20261213-rsvp-mac-standalone-phase1](WS-20261213-rsvp-mac-standalone-phase1.md) にあった ISSUE-14-auto-update-release をここに移した（2026-12-19 所有者の指示）。
+
+## Success Criteria
+
+- アプリに「アップデートを確認…」と 1 日 1 回の自動確認があり、設定で止められ、通信の内容を示している。読む機能は通信が無くても動く。
+- `mise run release` が、検査の通過を条件に zip・2 種類の署名・更新内容・appcast を作り、公開の直前で止まる。
+- 古い版から新しい版へ Sparkle で上がることを、手元の一覧と zip で確かめている（GitHub に出さずに）。
+- 最初の版を GitHub Releases に公開し、所有者の Mac が `releases/latest/download/appcast.xml` から自動で上がる。
+
+## Authorization Envelope
+
+- Approved scope: SPEC-rsvp-mac-standalone-app の「自動更新と公開」を実装し、最初の版を GitHub Releases に公開して所有者の Mac が自動で上がるところまで。対象外：Developer ID 署名と公証、dmg、GitHub Actions での公開
+- Autonomous actions allowed: コード・テスト・手元のビルド、Sparkle の Swift Package 追加（承認済み）、Sparkle の更新用の鍵（EdDSA）をログインキーチェーンに作る、verify と ui-smoke が通った PR の作成とマージ
+- Confirm first: GitHub Releases への公開（毎回）、秘密鍵をキーチェーンの外に出すこと、CI の変更、費用が発生すること、Sparkle 以外の依存の追加
+- Merge policy: CD: verify と ui-smoke（英日）が exit 0 の PR は自律でマージする
+- Cost or usage ceiling: none（従量課金の作業は無い。AI を呼ぶテストは既定で 0 回）
+- Out of scope: Developer ID 署名と公証、dmg、GitHub Actions での公開、Windows・iPhone
+
+## Human Gates
+
+- Start gate: confirmed on 2026-12-19
+- Next gate: release-publish-approval（ISSUE-03 で、最初の版を GitHub Releases に出す直前に所有者の承認を得る。所有者の Mac で実際に上がったかの確認も同じゲートで行う）
+  <!-- a named human checkpoint, or `none-workstream-complete` when nothing gates completion -->
+- Stop conditions: 承認が要る操作に来たとき、同じ原因の失敗が 3 回続いたとき、範囲が大きく変わるとき、キーチェーンの確認画面などで所有者の操作が要るとき
+
+## Issue Queue
+
+| Issue | Status | Depends on | Outcome |
+| --- | --- | --- | --- |
+| ISSUE-01-auto-update-app | pending | none | アプリに Sparkle の自動更新・メニュー・設定・通信の説明と、更新用の鍵を入れる |
+| ISSUE-02-release-command | pending | ISSUE-01 | `mise run release` と、手元の一覧での古い版→新しい版の更新試験 |
+| ISSUE-03-first-publish | pending | ISSUE-02 | 最初の版を GitHub Releases に公開し、所有者の Mac が自動で上がる |
+
+### ISSUE-01-auto-update-app
+
+- status: pending
+- depends_on: []
+- runnability: ready
+  <!-- `ready`, or `gated on <the human decision / missing input>` — executors treat a missing value as gated and stop -->
+- guide_impact: required
+- related_guides: [GUIDE-rsvp-clipboard]
+- guide_impact_reason: "自動更新の動き・メニュー・設定・通信の内容を GUIDE-rsvp-clipboard に書く"
+
+#### Goal
+
+- Sparkle を Swift Package で足し、メニューに「アップデートを確認…」、設定に自動確認の切り替えを置く。1 日 1 回確認し、通信の内容（版の番号などだけ）を設定とガイドに示す。
+- Sparkle の更新用の鍵（EdDSA）をログインキーチェーンに作り、公開鍵を `Info.plist` に入れる。一覧の場所は `https://github.com/Aki2022/rsvp/releases/latest/download/appcast.xml`。先行と通常の 2 チャンネルに対応する。
+
+#### Acceptance
+
+- アプリのテストで、メニューと設定の切り替え、通信の無いときに読む機能が影響を受けないこと、`Info.plist` の一覧の場所と公開鍵を確かめる。`package-beta` の検査で、配布物に Sparkle が入り署名が通ることを確かめる。
+- verify: machine — mise run verify が exit 0 で新しいテストを含み、mise run ui-smoke -- en と -- ja が全項目 PASS
+  <!-- `machine — <command and expected result>`, or `human-review — <who reviews what>` -->
+
+#### Current Status
+
+as of 2026-12-19 — 未着手。
+
+#### Next Actions
+
+- `WS-20261219-rsvp-auto-update` のブランチを切り、Sparkle を Swift Package で足して、更新用の鍵をキーチェーンに作る。
+
+### ISSUE-02-release-command
+
+- status: pending
+- depends_on: [ISSUE-01]
+- runnability: ready
+- guide_impact: required
+- related_guides: [GUIDE-rsvp-clipboard]
+- guide_impact_reason: "`mise run release` の手順・止まる条件・承認の位置を GUIDE-rsvp-clipboard に書く"
+
+#### Goal
+
+- `mise run release` を作る。版とビルド番号を上げ、verify と ui-smoke（英日）の通過を条件に、zip・証明書の署名・Sparkle の署名・前回からの PR による更新内容・appcast を作り、公開の直前で止まる。どの手順で止まったかを示す。
+- 古い版を入れた状態から、手元に置いた一覧と zip で新しい版に上がることを確かめる試験を作る（GitHub に出さない）。
+
+#### Acceptance
+
+- スクリプトの各手順の失敗で止まることをテストし、手元の一覧で古い版から新しい版に上がることを確かめる。
+- verify: machine — mise run verify が exit 0 で、手元の更新試験が「古い版のビルド番号 → 新しい版のビルド番号」に上がったことを示して exit 0
+
+#### Current Status
+
+as of 2026-12-19 — 未着手。
+
+#### Next Actions
+
+- ISSUE-01 の完了後に、`scripts/release.sh` と `mise run release` を作る。
+
+### ISSUE-03-first-publish
+
+- status: pending
+- depends_on: [ISSUE-02]
+- runnability: gated on 所有者による GitHub Releases への公開の承認（ゲート `release-publish-approval`）
+- guide_impact: required
+- related_guides: [GUIDE-rsvp-clipboard]
+- guide_impact_reason: "実際の公開で分かった手順の補足と、所有者の Mac での更新の確認結果を GUIDE-rsvp-clipboard に反映する"
+
+#### Goal
+
+- `mise run release` で最初の版を作り、所有者の承認の後に GitHub Releases へ公開する。所有者の Mac のアプリが、一覧から新しい版に上がることを確かめる。
+- 上がった後もクリップボードの「常に許可」とログイン時の起動が残るかを、Phase 1 のゲート `beta-distribution-check` と一緒に確かめる。
+
+#### Acceptance
+
+- GitHub Releases に zip と appcast があり、`releases/latest/download/appcast.xml` が新しい版を指す。所有者の Mac のアプリの版が上がっている。
+- verify: human-review — 所有者が、公開の承認と、自分の Mac でアプリが新しい版に上がったことを確かめる
+
+#### Current Status
+
+as of 2026-12-19 — 未着手。
+
+#### Next Actions
+
+- ISSUE-02 の完了後に `mise run release` を実行し、公開の直前で所有者に承認を求める。
+
+## Split Issues
+
+Issue files in docs/issues/ that declare `workstream: <this id>`. Generated from their front matter
+(create_issue.py, docs_hygiene.py --fix); do not edit between the markers.
+
+<!-- own-doc-update:generated split-issues begin -->
+<!-- own-doc-update:generated split-issues end -->
+
+## Decisions
+
+Record only decisions that are difficult to reverse or surprising without context.
+
+- 2026-12-19: 公開は GitHub Actions ではなく手元の Mac で行う。証明書の秘密鍵と Sparkle の秘密鍵をキーチェーンから出さないため（仕様の「自動更新と公開」）。Developer ID 署名と公証に移るときに見直す。
+
+## Completion
+
+- [ ] Every issue meets its acceptance criteria
+- [ ] Every issue records guide impact as required or none
+- [ ] Required guides describe current implemented behavior
+- [ ] Specs reflect any changed direction or requirements
+- [ ] Next human gate reached or the workstream intentionally stopped
+- [ ] 00_index.md updated
+- [ ] Workstream archived when complete
