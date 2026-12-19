@@ -188,6 +188,48 @@ final class NoteReadingAppStateTests: XCTestCase {
         XCTAssertEqual(harness.state.readerViewModel?.originalText, "picked text")
     }
 
+    func testOpenFileUsesACopiedPathWithoutThePicker() async throws {
+        let loader = StubNoteLoader(.success("copied path text"))
+        var pickerCalls = 0
+        let harness = makeHarness(clipboard: "/tmp/Notes/copied.md", loader: loader, picker: {
+            pickerCalls += 1
+            return URL(fileURLWithPath: "/tmp/Notes/picked.txt")
+        })
+
+        harness.state.openNoteFile()
+        await harness.state.noteLoadTask?.value
+
+        XCTAssertEqual(pickerCalls, 0)
+        XCTAssertEqual(loader.requests, [.file(URL(fileURLWithPath: "/tmp/Notes/copied.md"))])
+        XCTAssertEqual(harness.state.readerViewModel?.originalText, "copied path text")
+    }
+
+    func testOpenFileUsesACopiedObsidianLinkWithoutThePicker() async {
+        let loader = StubNoteLoader(.success("vault text"))
+        var pickerCalls = 0
+        let harness = makeHarness(clipboard: "obsidian://open?vault=V&file=a", loader: loader, picker: {
+            pickerCalls += 1
+            return nil
+        })
+
+        harness.state.openNoteFile()
+        await harness.state.noteLoadTask?.value
+
+        XCTAssertEqual(pickerCalls, 0)
+        XCTAssertEqual(loader.requests, [.obsidian(ObsidianLink(vault: "V", file: "a", path: nil))])
+    }
+
+    func testOpenFileFallsBackToThePickerWhenTheClipboardIsNotAPath() async {
+        let picked = URL(fileURLWithPath: "/tmp/Notes/picked.txt")
+        let loader = StubNoteLoader(.success("picked text"))
+        let harness = makeHarness(clipboard: "ただの文章です", loader: loader, picker: { picked })
+
+        harness.state.openNoteFile()
+        await harness.state.noteLoadTask?.value
+
+        XCTAssertEqual(loader.requests, [.file(picked)])
+    }
+
     func testCancelledPickerDoesNothing() {
         let loader = StubNoteLoader(.success("unused"))
         let harness = makeHarness(loader: loader, picker: { nil })

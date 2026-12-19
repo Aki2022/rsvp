@@ -174,10 +174,15 @@ final class AppState {
         openReader(for: text, isOnboardingSample: isSample)
     }
 
-    /// The "Open File…" menu item: pick a `.md` / `.txt` file and read it.
+    /// The "Open File…" menu item: read the copied path or note link, otherwise pick a `.md` / `.txt` file.
     func openNoteFile() {
         if let readerPresenter {
             readerPresenter.bringToFront()
+            return
+        }
+        // A copied path or note link is the file the user means; the chooser is only the fallback.
+        if case .fileReference(let reference) = clipboardReader.read() {
+            readNote(reference)
             return
         }
         guard let url = noteFilePicker() else { return }
