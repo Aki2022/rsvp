@@ -41,7 +41,7 @@ The reader started as a Raycast extension (JavaScript) that reads the clipboard,
 
 - Raycast users lose their current entry; the global hotkey replaces it.
 - The app now reads the clipboard itself, so macOS's pasteboard access confirmation applies (Raycast used to absorb it).
-- Superseded: [ADR-20260927-raycast-extension-speed-preferences](ADR-20260927-raycast-extension-speed-preferences.md), [ADR-20260930-rsvp-launch-reader-app-bundle](ADR-20260930-rsvp-launch-reader-app-bundle.md), [ADR-20261201-rsvp-pnpm](ADR-20261201-rsvp-pnpm.md). They describe the current code until ISSUE-11 of the workstream removes it.
+- Superseded: [ADR-20260927-raycast-extension-speed-preferences](ADR-20260927-raycast-extension-speed-preferences.md), [ADR-20260930-rsvp-launch-reader-app-bundle](ADR-20260930-rsvp-launch-reader-app-bundle.md), [ADR-20261201-rsvp-pnpm](ADR-20261201-rsvp-pnpm.md). ISSUE-11 of the workstream removed that code on 2026-12-19 (together with `assets/`, the AppKit reader only the Raycast build used); it remains in git history.
 
 ## Links
 

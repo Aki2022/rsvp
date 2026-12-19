@@ -1,84 +1,43 @@
-# RSVP Clipboard for Raycast
+# RSVP Clipboard
 
 [日本語](README.ja.md)
 
-RSVP Clipboard is a macOS Raycast extension that reads the text on your clipboard one short phrase at a time in a large, resizable native window. You can also request a summary, a comprehension quiz, or a static infographic from the captured text.
+RSVP Clipboard is a macOS menu bar app that shows the text on your clipboard one short phrase at a time, large and in one place, so your eyes stay still. Copy text, press `Control+Option+R` (or choose Read Clipboard in the menu bar), and read. Summaries, comprehension quizzes and diagrams are optional AI features.
 
 ## Features
 
-- Read the clipboard snapshot with adjustable speed and approximate seeking.
-- Create a Japanese summary in the reader.
-- Generate a multiple-choice comprehension quiz in the reader.
-- Create a static HTML infographic and open it in your default browser.
-- Edit the prompts used for summaries, quizzes, and infographics.
+- Phrase-by-phrase reading with live speed and seek controls; Japanese phrases split with BudouX.
+- Settings for speed, font size, theme, shortcut, launch at login, language (Japanese / English) and AI provider.
+- Reading history with speed and quiz-accuracy trends and CSV export (numbers only, never the text).
+- A five-step welcome that includes a practice reading.
+- AI: Apple Foundation Models on the device by default; Claude Code or Codex through your own subscription CLI.
 
-### Keyboard controls
-
-| Key | Action |
-| --- | --- |
-| `Space` | Pause or resume; advance through quiz feedback |
-| `↑` / `↓`, `k` / `j` | Increase / decrease reading speed by 25 WPM |
-| `←` / `→`, `h` / `l` | Seek about 10 seconds backward / forward |
-| `s` | Generate a Japanese summary |
-| `q` | Generate a comprehension quiz |
-| `a` / `b` / `c` | Answer a quiz question |
-| `f` | Generate an infographic and open it in the browser |
-| `d` | Show a sanitized CLI error excerpt after a quiz failure |
-| `Esc` | Close the reader and cancel an active request |
+See the [guide](docs/guides/GUIDE-rsvp-clipboard.md) for keyboard controls, where text is sent, and limitations.
 
 ## Requirements
 
-- macOS 15 or later
-- Raycast
-- Node.js and pnpm (the version is pinned by `packageManager` in `package.json`; `mise install` provides it)
-- Swift and `codesign` (available with the Xcode Command Line Tools) to build the native reader app
-- A Claude Code-compatible command for summaries, quizzes, and infographics; the default is `claude2`
+- macOS 26.4 or later, Apple silicon
+- To build: Xcode (the `RSVPCore` package alone builds with the Command Line Tools)
 
-## Run locally
+## Install the limited beta
 
-```sh
-pnpm install
-pnpm run dev
-```
+Unzip the beta, drag **RSVP Clipboard.app** to Applications and open it. It is self-signed and not notarized, so allow it once in System Settings › Privacy & Security › Open Anyway. `INSTALL.txt` in the zip has the steps and the uninstall instructions.
 
-Set the initial speed in Raycast **Settings → Extensions → RSVP Clipboard → Preferences → 読み上げ速度 (WPM)**. The default is 300 WPM; accepted values are integers from 30 to 1200. Arrow and HJKL speed changes apply to the current reader session only.
-
-Set **要約コマンド** to an executable name or absolute path if the default command is not available in Raycast. This command is used for summaries, quizzes, and infographics. The editable prompts are created on first use at:
-
-- `~/Library/Application Support/RSVP Clipboard/summary.md`
-- `~/Library/Application Support/RSVP Clipboard/quiz.md`
-- `~/Library/Application Support/RSVP Clipboard/diagram.md`
-
-Run the automated checks with:
+## Develop
 
 ```sh
-pnpm test
+mise run verify        # RSVPCore tests, then app build + tests when Xcode is present
+mise run ui-smoke -- en  # drive a Debug copy with isolated data (needs Accessibility access)
+mise run package-beta  # signed beta zip in dist/ (after: mise run create-signing-cert)
 ```
-
-## Clipboard and CLI data
-
-The extension captures the clipboard when the reader starts. It hands the snapshot to the native reader through a short-lived, owner-only temporary file and removes the file after the reader loads it. New clipboard contents do not replace the active reading session.
-
-The captured text is passed to the configured CLI only when you press `s`, `q`, or `f`. This repository does not call a model API directly. The configured CLI may send data to a service and may be subject to its own authentication, network, organization, and billing policies; review those policies before using sensitive text. Generated infographics are temporary static HTML, and the reader removes its local file when the session closes.
-
-## Current status and limitations
-
-- This repository is an in-development prototype, not a finished release.
-- This is a macOS-only project. Japanese phrase grouping uses Apple Natural Language heuristics and is not a full Japanese grammar parser.
-- Quiz responses currently allow up to ten questions, including fewer than ten. The stricter ten-question requirement is still unfinished.
-- Infographics are static pages; scripts, links, external fonts, remote images, and network resources are not allowed in the generated HTML.
-- This repository provides the source and local development workflow; it does not include a published binary release.
-
-For detailed behavior and limitations, see the [RSVP Clipboard guide](docs/guides/GUIDE-rsvp-clipboard.md).
 
 ## Project layout
 
-- `src/` — Raycast command and prompt-file setup
-- `assets/` — Swift reader sources, default prompts, and icon
-- `scripts/` — native app build script
-- `tests/` — helper and packaging behavior checks
-- `docs/guides/` — user and maintenance guide
+- `RSVPApp/` — the SwiftUI app (Xcode project, sources, tests, UI smoke test, install notes)
+- `RSVPCore/` — UI-independent Swift package: text cleaning, timing, chunking, quiz, history, prompts
+- `scripts/` — verify, signing certificate, beta packaging, AI benchmarks and isolation checks
+- `docs/` — specs, ADRs, workstreams and the guide
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [MIT License](LICENSE). The bundled BudouX model is Apache-2.0 (see its LICENSE and NOTICE in `RSVPCore`).

@@ -1,17 +1,26 @@
 # setup and verify for reinstall's post:project-restore (and anyone starting fresh).
-# `mise run` uses the tools declared here, whether or not the shell activated mise.
-[tools]
-# Keep this equal to "packageManager" in package.json; tests/package-manager.test.js checks it.
-pnpm = "10.34.9"
+# The app needs Xcode (macOS 26.4 SDK or later); RSVPCore builds with Command Line Tools alone.
 
 [tasks.setup]
-description = "Install the locked pnpm dependencies"
-run = "pnpm install --frozen-lockfile"
+description = "Resolve the Swift packages (no third-party dependencies to install)"
+run = "swift package resolve --package-path RSVPCore"
 
 [tasks.test-core]
 description = "Run the RSVPCore package tests (golden fixtures included)"
 run = "RSVPCore/Scripts/test.sh"
 
 [tasks.verify]
-description = "Run the Python, Node and Swift tests, then the RSVPCore package tests"
-run = ["pnpm test", "RSVPCore/Scripts/test.sh"]
+description = "RSVPCore tests, then the app build and unit tests when Xcode is present (prints what it skipped)"
+run = "scripts/verify.sh"
+
+[tasks.ui-smoke]
+description = "Drive a Debug copy of the app with isolated data (needs Accessibility access); pass en or ja"
+run = "RSVPApp/UISmoke/run.sh"
+
+[tasks.create-signing-cert]
+description = "Create the self-signed beta signing identity in the login keychain (once per Mac)"
+run = "scripts/create-signing-cert.sh"
+
+[tasks.package-beta]
+description = "Build Release, sign with the beta identity, verify, and zip for the limited beta"
+run = "scripts/package-beta.sh"

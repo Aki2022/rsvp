@@ -67,7 +67,7 @@ related_guides: [GUIDE-rsvp-clipboard]
 | ISSUE-08-claude-adapter | complete | ISSUE-06 | Claude Code のアダプター（既存の CLI 経路の移植） |
 | ISSUE-09-codex-adapter | complete | ISSUE-08 | Codex のアダプターと安全の条件 |
 | ISSUE-10-onboarding | in_progress | ISSUE-07 | オンボーディングと App Translocation の検知 |
-| ISSUE-11-distribution-cleanup | pending | ISSUE-09, ISSUE-10 | 配布物・Raycast と JS の削除・verify の置き換え・ガイド |
+| ISSUE-11-distribution-cleanup | in_progress | ISSUE-09, ISSUE-10 | 配布物・Raycast と JS の削除・verify の置き換え・ガイド |
 
 ### ISSUE-01-docs-supersede-raycast-era
 
@@ -362,6 +362,8 @@ as of 2026-12-17 — 完了。`CodexIsolation`・`CodexProvider`・`CodexProvide
 #### Current Status
 
 as of 2026-12-17 — 実装・単体テスト・アプリ統合・日英ローカライズ（31 キー＋`menu.onboarding`）まで完了し、人間ゲート `onboarding-trial` 待ち。
+- 2026-12-19：UI の自動スモークテスト（`mise run ui-smoke -- en|ja`）を追加した。Debug 版を `RSVP_DATA_ROOT` で別のデータに分け、PID 指定のアクセシビリティ操作で 13 項目を確かめる。英語と日本語の両方で 13/13 が通った。履歴の除外ガード（`recordSessionCompletion`）を外すと「練習の読書が履歴に保存された」で赤になることを確かめた。クイズ側のガード（86 行目）を外しても緑のままで、この経路は単体テストだけが守る。
+- 自動操作で見つけた使い勝手の点（未対応。限定ベータの声とあわせて ISSUE-11 の後に直す）：(1) ショートカットを登録できないときも、ステップ 3 は「このショートカットを押す」と案内する。(2) Reader の「読む速さ」「読書の進み具合」はアクセシビリティのラベルだけで、値を読み上げない。(3) 読書履歴の表の列に、アクセシビリティの見出しがない。(4) 設定の文字サイズのスライダーに、アクセシビリティのラベルがない。(5) 履歴で、英語の読書も「実効速度（文字/分）」で表示され、WPM と比べにくい。
 - `AppLocationChecker`（`/AppTranslocation/`・`/Applications`・`~/Applications`・その他を判定、`/AppTranslocation/` 反転の赤→緑確認含む）・`OnboardingView`（位置警告バナー＋5 ステップ）・`OnboardingWindowController`・`OnboardingSample.matches` を実装し、`AppState`（起動時自動表示＋メニュー「オンボーディングを開く…」＋未完了/表示中のホットキー経由サンプルも履歴除外）へ統合した。
 - 実機チェック待ち（未完了の人間確認）：知人 1 人以上による 3 分以内完読の試用、ISSUE-04 のクリップボード確認タイミング実機確認、ISSUE-06 の GUI 言語切替・`SMAppService` 実動作、ならびに行末（ISSUE-11 着手前の `signing-cert-approval` 承認）。
 
@@ -372,12 +374,12 @@ as of 2026-12-17 — 実装・単体テスト・アプリ統合・日英ロー�
 
 ### ISSUE-11-distribution-cleanup
 
-- status: pending
+- status: in_progress
 - depends_on: [ISSUE-09, ISSUE-10]
 - runnability: gated on 自己署名の証明書の作成の承認（ゲート `signing-cert-approval`）と、別の Mac での確認と公開の承認（ゲート `beta-distribution-check`）
 - guide_impact: required
 - related_guides: [GUIDE-rsvp-clipboard]
-- guide_impact_reason: ""
+- guide_impact_reason: "単体アプリのキー操作・送信先・限定ベータの梱包とインストール・verify を GUIDE-rsvp-clipboard に書き、Raycast の節を削除した"
 
 #### Goal
 
@@ -393,11 +395,17 @@ as of 2026-12-17 — 実装・単体テスト・アプリ統合・日英ロー�
 
 #### Current Status
 
-as of 2026-12-13 — 未着手。
+as of 2026-12-19 — 機械で確かめられる部分は完了。人間ゲート `beta-distribution-check` 待ち。
+- ゲート `signing-cert-approval` は 2026-12-19 に所有者が承認した。`scripts/create-signing-cert.sh`（`mise run create-signing-cert`）が、ログインキーチェーンに自己署名の署名用 ID「RSVP Clipboard Beta Signing」（RSA 2048、有効 3650 日、codeSigning）を作る。codesign の鍵の利用は、所有者が一度「常に許可」した。初回の実行で、秘密鍵を含む一時ファイルが後片付けに失敗して残った（この環境の `rm` が別のコマンドに置き換えられていて、`-P` を受け付けなかった）。残ったファイルは上書きしてから削除した。スクリプトは `umask 077` と `/bin/rm -P` に直した。
+- `scripts/package-beta.sh`（`mise run package-beta`）：Release をビルドして署名し（タイムスタンプなし）、署名・BudouX の同梱・日英の言語・Debug でないことを確かめる。`dist/RSVP-Clipboard-<version>-beta.zip` に `INSTALL.txt`（日英、`RSVPApp/Distribution/`）を入れ、`.sha256` を作る。展開した後でも署名が通ることを確かめる。0.1.0 で exit 0。存在しない署名用 ID を指定すると止まることも確かめた。
+- 削除：`src/`・`tests/`・`package.json`・`pnpm-lock.yaml`・`pnpm-workspace.yaml`・`scripts/build-reader-app.mjs`、および `assets/`。`assets/` は Raycast 版だけが使っていた AppKit の Reader と旧プロンプト。ADR の「Raycast のためだけにあるもの」に当たる。旧プロンプトの既定値は `LegacyPromptDefaults` が唯一の記録となったため、`assets/` と比べるテストを外した。コアのテストは 124 件から 123 件になった。
+- `mise.toml`：`[tools]` の pnpm を外した。`setup` は `swift package resolve`、`verify` は `scripts/verify.sh` にした。Xcode がある機械では、コア 123 件とアプリ 277 件（2 件 skip）が exit 0。`DEVELOPER_DIR` を Command Line Tools に向けると、コアだけを実行して「アプリのビルドとテストを省略した」と表示し、exit 0。
+- GUIDE-rsvp-clipboard・README・README.ja を新しいアプリの説明に書き直した（キー操作、送信先、インストール・更新・アンインストール）。
 
 #### Next Actions
 
-- ISSUE-09 と ISSUE-10 の完了後に、証明書の作成の承認を所有者に出す。
+- 所有者が `dist/RSVP-Clipboard-0.1.0-beta.zip` を別の Mac で確かめる（ゲート `beta-distribution-check`）。確かめる点：quarantine の付いた zip で「このまま開く」から起動できるか。同じ ID で署名した新しい版に入れ替えたとき、クリップボードの「常に許可」とログイン時の起動が保たれるか。
+- 確認の後で、ワークストリームの前半で記録した使い勝手の 5 点を、限定ベータの声とあわせて直す。
 
 ## Split Issues
 
