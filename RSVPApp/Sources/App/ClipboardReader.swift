@@ -24,13 +24,20 @@ enum ClipboardReadResult: Equatable {
     case emptyText
     /// Text exists but nothing is left after removing URLs.
     case urlsOnly
+    /// The clipboard names a note file (a path, a file URL, a Finder copy or an `obsidian://` link).
+    case fileReference(ClipboardFileReference)
 }
 
 struct ClipboardReader {
     private let pasteboard: any PasteboardProviding
+    private let homeDirectory: URL
 
-    init(pasteboard: any PasteboardProviding = NSPasteboard.general) {
+    init(
+        pasteboard: any PasteboardProviding = NSPasteboard.general,
+        homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser
+    ) {
         self.pasteboard = pasteboard
+        self.homeDirectory = homeDirectory
     }
 
     /// Reads the pasteboard. Reading text is what triggers the macOS clipboard
@@ -38,6 +45,13 @@ struct ClipboardReader {
     func read() -> ClipboardReadResult {
         if pasteboard.accessBehavior == .alwaysDeny {
             return .alwaysDenied
+        }
+
+        // A file copied in Finder: its string is only the file name, so use the file URL.
+        if pasteboard.types?.contains(.fileURL) == true,
+           let value = pasteboard.string(forType: .fileURL),
+           case let .file(url)? = ClipboardFileReference.parse(value, homeDirectory: homeDirectory) {
+            return .fileReference(.file(url))
         }
 
         let advertisesString = pasteboard.types?.contains(.string) ?? false
@@ -49,6 +63,9 @@ struct ClipboardReader {
 
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return .emptyText
+        }
+        if let reference = ClipboardFileReference.parse(text, homeDirectory: homeDirectory) {
+            return .fileReference(reference)
         }
         guard !TextCleaner.removingURLs(from: text).isEmpty else {
             return .urlsOnly

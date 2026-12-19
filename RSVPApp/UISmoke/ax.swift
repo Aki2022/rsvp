@@ -9,6 +9,8 @@
 //   ax.swift <pid> value <label>            print the value of the first element whose title, description or identifier is <label>
 //   ax.swift <pid> close [title]            close the window titled [title] (default: front)
 //
+// Exit codes: 0 ok, 1 not found, 2 usage or no Accessibility access, 3 the screen is locked.
+//
 // Exit 0 on success, 1 when the element is not found, 2 on usage errors.
 import AppKit
 import ApplicationServices
@@ -58,6 +60,12 @@ let arguments = CommandLine.arguments
 guard arguments.count >= 3, let pid = pid_t(arguments[1]) else {
     FileHandle.standardError.write("usage: ax.swift <pid> <command> [label]\n".data(using: .utf8)!)
     exit(2)
+}
+// A locked screen hides new windows from Accessibility, so every check would fail misleadingly.
+if let session = CGSessionCopyCurrentDictionary() as? [String: Any],
+   (session["CGSSessionScreenIsLocked"] as? Bool) == true {
+    FileHandle.standardError.write("the screen is locked\n".data(using: .utf8)!)
+    exit(3)
 }
 guard AXIsProcessTrusted() else {
     FileHandle.standardError.write("accessibility access is not granted to this terminal\n".data(using: .utf8)!)

@@ -885,6 +885,23 @@
         }
       }
     },
+    "menu.openFile": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを開く…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open File…"
+          }
+        }
+      }
+    },
     "menu.quit": {
       "extractionState": "manual",
       "localizations": {
@@ -1051,6 +1068,261 @@
           "stringUnit": {
             "state": "translated",
             "value": "There's no text on the clipboard"
+          }
+        }
+      }
+    },
+    "notice.note.failed.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを読めませんでした"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t read the file"
+          }
+        }
+      }
+    },
+    "notice.note.loading.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウドのフォルダにあるファイルは、手元に届くまで時間がかかることがあります。しばらく待っても届かないときは中止します。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files in a cloud folder can take a while to arrive. Reading stops if it does not arrive in time."
+          }
+        }
+      }
+    },
+    "notice.note.loading.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを取得しています"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fetching the file"
+          }
+        }
+      }
+    },
+    "notice.note.missingTarget.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リンクにノートの指定がありません。Obsidian の「Obsidian URL をコピー」でノートのリンクをコピーしてください。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The link names no note. Use “Copy Obsidian URL” on the note in Obsidian."
+          }
+        }
+      }
+    },
+    "notice.note.notFound.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルが見つかりません。パスが正しいか、ファイルが移動・削除されていないかを確かめてください。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file was not found. Check the path and whether the file was moved or deleted."
+          }
+        }
+      }
+    },
+    "notice.note.notUTF8.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字コードが UTF-8 ではないため読めません。UTF-8 で保存し直してください。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is not UTF-8 text. Save it as UTF-8 and try again."
+          }
+        }
+      }
+    },
+    "notice.note.nothingReadable.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YAML や記号、URL を取り除くと、読める本文が残りませんでした。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing readable is left after removing front matter, markup and URLs."
+          }
+        }
+      }
+    },
+    "notice.note.outsideVault.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リンクが保管庫の外を指しているため、読みません。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The link points outside the vault, so it is not read."
+          }
+        }
+      }
+    },
+    "notice.note.permissionDenied.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このファイルを読む権限がありません。Finder の「情報を見る」で読み取りの権限を確かめてください。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You don’t have permission to read this file. Check its permissions in Finder’s Get Info."
+          }
+        }
+      }
+    },
+    "notice.note.timedOut.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時間内にファイルを読めなかったので中止しました。クラウドのフォルダにある場合は、同期が終わってからもう一度試してください。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file could not be read in time. If it is in a cloud folder, wait for it to sync and try again."
+          }
+        }
+      }
+    },
+    "notice.note.tooLarge.message %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルが大きすぎます。読めるのは %lld MB までです。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is too large. Files up to %lld MB can be read."
+          }
+        }
+      }
+    },
+    "notice.note.unreadable.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを読み込めませんでした。クラウドのフォルダにある場合は、オンラインかどうかと、同期アプリが動いているかを確かめてください。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file could not be read. If it is in a cloud folder, check that you are online and the sync app is running."
+          }
+        }
+      }
+    },
+    "notice.note.unsupportedType.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読めるのは拡張子が .md か .txt のファイルだけです。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only .md and .txt files can be read."
+          }
+        }
+      }
+    },
+    "notice.note.vaultConfigUnreadable.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obsidian の保管庫の一覧を読めませんでした。この Mac で Obsidian を一度開いてから、もう一度試してください。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obsidian’s vault list could not be read. Open Obsidian on this Mac once, then try again."
+          }
+        }
+      }
+    },
+    "notice.note.vaultNotFound.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リンクの保管庫が Obsidian に登録されていません。Obsidian でその保管庫を開いてから、もう一度試してください。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The link’s vault is not registered in Obsidian. Open that vault in Obsidian, then try again."
           }
         }
       }

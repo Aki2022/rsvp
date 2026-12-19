@@ -5,7 +5,7 @@ status: active
 priority: high
 due: none
 created_at: 2026-12-13
-updated_at: 2026-12-17
+updated_at: 2026-12-19
 branch: "WS-20261213-rsvp-mac-standalone-phase1"
 pr: ""
 human_boundary_confirmed_at: 2026-12-13
@@ -68,6 +68,7 @@ related_guides: [GUIDE-rsvp-clipboard]
 | ISSUE-09-codex-adapter | complete | ISSUE-08 | Codex のアダプターと安全の条件 |
 | ISSUE-10-onboarding | in_progress | ISSUE-07 | オンボーディングと App Translocation の検知 |
 | ISSUE-11-distribution-cleanup | in_progress | ISSUE-09, ISSUE-10 | 配布物・Raycast と JS の削除・verify の置き換え・ガイド |
+| ISSUE-12-file-note-reading | in_progress | ISSUE-04 | `.md`・`.txt` のファイルと Obsidian のリンクから読み、YAML と Obsidian の書き方を外す |
 
 ### ISSUE-01-docs-supersede-raycast-era
 
@@ -412,6 +413,38 @@ as of 2026-12-19 — 機械で確かめられる部分は完了。人間ゲー�
 
 - 所有者が `dist/RSVP-Clipboard-0.1.0-beta.zip` を別の Mac で確かめる（ゲート `beta-distribution-check`）。確かめる点：quarantine の付いた zip で「このまま開く」から起動できるか。同じ ID で署名した新しい版に入れ替えたとき、クリップボードの「常に許可」とログイン時の起動が保たれるか。
 - 使い勝手の 5 点は直した（ISSUE-10 の Current Status）。残りは 5 点目の保存項目の追加（言語・単語数）で、限定ベータの声を見て判断する。
+
+### ISSUE-12-file-note-reading
+
+- status: in_progress
+- depends_on: [ISSUE-04]
+- runnability: ready
+- guide_impact: required
+- related_guides: [GUIDE-rsvp-clipboard]
+- guide_impact_reason: "ファイル・Obsidian のリンク・「ファイルを開く…」からの読み方、整形の規則、失敗の表示を GUIDE-rsvp-clipboard に書く"
+
+#### Goal
+
+- 仕様の「ファイルとノートから読む」を実装する（2026-12-19 所有者決定：入口 3 つすべて、`#タグ` は `#` だけ外す）。
+- 判定と整形（パス・`obsidian://`・YAML・Markdown・Obsidian の書き方）はコアに置き、架空のノートでテストする。実際のパスやアカウント名はテストと docs に書かない。
+
+#### Acceptance
+
+- コアのテストで、パスと `obsidian://` の判定、保管庫の外を指すパスの拒否、YAML と Obsidian の書き方の除去を確かめる。アプリのテストで、クリップボードのパス・ファイル URL・Obsidian の URL・「ファイルを開く…」から整えた本文が Reader に渡ること、失敗ごとの表示を確かめる。
+- `mise run verify` と `mise run ui-smoke -- en`・`-- ja` が exit 0。
+- verify: machine — `mise run verify` が exit 0 で新しいテストを含み、`mise run ui-smoke -- en` と `-- ja` が全項目 PASS
+
+#### Current Status
+
+as of 2026-12-19 — 実装とテストは完了。画面テスト（`ui-smoke`）だけ、画面のロック中で未実行。
+- コア（`RSVPCore/Sources/RSVPCore/AppSupport/NoteSource.swift`）：`ClipboardFileReference`（パス・`file://`・`obsidian://`）、`ObsidianVaultResolver`（`obsidian.json`、保管庫の外を拒否）、`NoteTextCleaner`（YAML・Markdown・Obsidian の書き方）、`NoteFileLoader`（2 MB 上限・UTF-8・失敗の区別）、`NoteReferenceLoader`。テスト 26 件。保管庫の境界の判定を壊すと 2 件が赤になることを確かめた。
+- アプリ：`ClipboardReader` がファイルの参照（Finder でコピーしたファイルの URL を含む）を返し、`AppState.readNote` がメインスレッドの外で読む。0.5 秒で「取得中」、20 秒で打ち切る。メニュー「ファイルを開く…」。失敗 12 種に日英の文言。テスト 15 件。時間切れを壊すと赤（以前は待ち続けたので、2 秒後に読み込みを解放して赤で終わるようにした）、Finder のファイル URL の分岐を壊すと赤になることを確かめた。
+- `mise run verify`：exit 0（コア 149 件、アプリ 302 件・2 件 skip）。
+- `ui-smoke`：ノートのパス・`obsidian://`・未登録の保管庫の 3 項目を足した（全 16 項目）。この日の実行は、画面がロックされていて新しいウィンドウが見えず失敗した。原因の調査中に、起動待ちが切れた後に遅れて起動したテスト用のアプリが残る問題を見つけ、後片付けで自分のビルドを止めるようにした。起動待ちを 30 秒にし（`RSVP_SMOKE_LAUNCH_TIMEOUT`）、ロック中は最初に止めて理由を示すようにした（`ax` の終了コード 3）。
+
+#### Next Actions
+
+- 画面のロックを解いた状態で `mise run ui-smoke -- en` と `-- ja` を実行し、全 16 項目の PASS を確かめてから PR をマージする。
 
 ## Split Issues
 

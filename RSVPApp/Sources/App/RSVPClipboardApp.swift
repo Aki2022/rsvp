@@ -12,7 +12,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return AppState(
             settingsStore: SettingsStore(defaults: location.makeDefaults() ?? .standard),
             historyCoordinator: HistoryCoordinator(store: ReadingHistoryStore(fileURL: location.historyFileURL)),
-            promptStore: PromptStore(baseDirectory: location.supportDirectory)
+            promptStore: PromptStore(baseDirectory: location.supportDirectory),
+            noteLoader: NoteReferenceLoader(obsidianConfigURL: location.obsidianConfigURL)
         )
     }
 
@@ -73,6 +74,10 @@ struct MenuBarContent: View {
             keyCode: hotkeyManager.keyCode,
             carbonModifiers: hotkeyManager.carbonModifiers
         ))
+        Button("menu.openFile") {
+            appState.openNoteFile()
+        }
+        .keyboardShortcut("o")
 
         if case let .failed(status)? = hotkeyManager.registrationStatus {
             Divider()
