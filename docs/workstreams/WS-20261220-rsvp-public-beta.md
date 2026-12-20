@@ -7,7 +7,7 @@ due: 2027-01-09
 created_at: 2026-12-20
 updated_at: 2026-12-20
 branch: "WS-20261220-rsvp-public-beta"
-pr: ""
+pr: "https://github.com/Aki2022/rsvp/pull/24"
 human_boundary_confirmed_at: 2026-12-20
 next_human_gate: beta-review
 related_specs: [SPEC-rsvp-mac-standalone-app]
@@ -38,6 +38,12 @@ related_guides: [GUIDE-rsvp-clipboard]
 - Start gate: confirmed on 2026-12-20（独立AIレビューで Critical・Block なしを条件に所有者承認、条件充足）
 - Next gate: beta-review（説明案の承認、実機確認、一般公開に向けた利用条件の確認）
 - Stop conditions: 要確認操作、重大指摘、費用リスク、証拠不足、同一原因3回、範囲拡大。
+
+## 2026-12-20 公開前の検証
+
+- 所有者はpushとPR作成まで承認。実配信、LP公開、計測送信は対象外。PR作成時にGitHubのチェックは0件で、CI成功の証拠はない。
+- verify はCore 156件、公開スクリプト42件成功。アプリ327件中失敗0、実AI 2件と実音声1件をスキップ。英語のUI試験は画面ロックで終了コード2、日本語は未実行。解除後に両言語を再実行する。
+- 手元の試験版0.1.4（28）は配布・更新用ZIPとも展開後の署名検証成功。配布用のSHA-256と同梱の案内も照合済み。Gatekeeperの評価は拒否。正式版番号は公開時に再決定し、統合後に再ビルドする。
 
 ## Issue Queue
 
@@ -171,7 +177,7 @@ AppState のショートカット・URL・ファイル参照経路と ProviderRo
 
 #### Current Status
 
-既存WSに隔離環境で9001から9002への更新成功記録あり。今回は再実行なし。ガイドに復旧案を追加。
+隔離環境で mise run update-test を再実行し、9001から9002への自動更新と更新後の署名検証が成功。ガイドに復旧案を追加。
 
 #### Next Actions
 
