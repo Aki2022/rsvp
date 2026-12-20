@@ -1,6 +1,159 @@
 {
   "sourceLanguage": "ja",
   "strings": {
+    "metrics.quiz": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正答数 / 出題数"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correct / Questions"
+          }
+        }
+      }
+    },
+    "metrics.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "うち音声あり"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With speech enabled"
+          }
+        }
+      }
+    },
+    "metrics.readings": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読了回数（末尾への移動を含む）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completed readings (including skips to end)"
+          }
+        }
+      }
+    },
+    "metrics.enable": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacで集計する"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Count on this Mac"
+          }
+        }
+      }
+    },
+    "metrics.notice": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次に開く読書から、読了回数・音声での読了回数・クイズの正答数と出題数を日別に集計します。練習は除外し、外部には送りません。直近90日分（UTC）を保存し、オフにすると統計を削除します。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Count completed readings, readings with speech, correct answers and questions by day starting with the next reading. Practice is excluded. Nothing is uploaded. Only the last 90 UTC days are kept. Turning this off deletes the statistics."
+          }
+        }
+      }
+    },
+    "metrics.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "利用統計（このMacのみ）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage statistics (this Mac only)"
+          }
+        }
+      }
+    },
+    "reader.speech.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み上げが止まりました。音声を確認し、スペースで再試行してください。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speech stopped. Check your voice settings and press Space to retry."
+          }
+        }
+      }
+    },
+    "settings.reading.speech.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次に開く本文と要約を自動で読み上げます。周囲に聞こえることに注意してください。速度と時間は目安です。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New readings and summaries will play aloud. Others may hear the text. Speed and times are estimates."
+          }
+        }
+      }
+    },
+    "settings.reading.speech": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字に合わせて読み上げる"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read aloud with synchronized text"
+          }
+        }
+      }
+    },
     "ai.codex.unavailablePlaceholder": {
       "extractionState": "manual",
       "localizations": {
@@ -415,13 +568,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "保存された読書履歴はすべて消えます。この操作は取り消せません。"
+            "value": "保存された読書履歴はすべて消えます。この操作は取り消せません。 端末内の利用統計も削除し、集計をオフにします。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All saved reading history will be deleted. This cannot be undone."
+            "value": "All saved reading history will be deleted. This cannot be undone. This also deletes local statistics and turns counting off."
           }
         }
       }
@@ -3220,13 +3373,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この操作は取り消せません。"
+            "value": "この操作は取り消せません。 端末内の利用統計も削除し、集計をオフにします。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This cannot be undone."
+            "value": "This cannot be undone. This also deletes local statistics and turns counting off."
           }
         }
       }

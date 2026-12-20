@@ -11,6 +11,7 @@ import RSVPCore
 final class SettingsStore {
     /// UserDefaults keys. Prefixed `rsvp.` so they never collide with localization keys.
     enum Key: String, CaseIterable {
+        case speechEnabled = "rsvp.settings.speechEnabled"
         case initialWPM = "rsvp.settings.initialWPM"
         case fontSize = "rsvp.settings.fontSize"
         case theme = "rsvp.settings.theme"
@@ -34,12 +35,17 @@ final class SettingsStore {
     static let defaultAppLanguage: AppLanguage = .system
     static let defaultProvider: AIProviderKind = .appleFoundationModels
 
+    let metrics: LocalMetrics
     @ObservationIgnored private let defaults: UserDefaults
 
     /// Observed backing values. The public properties clamp before storing, instead of
     /// reassigning inside a `didSet`, which would recurse under `@Observable`.
     private var storedInitialWPM: Int
     private var storedFontSize: CGFloat
+
+    var speechEnabled: Bool {
+        didSet { defaults.set(speechEnabled, forKey: Key.speechEnabled.rawValue) }
+    }
 
     /// Reading speed in words per minute, clamped to `30...1200`.
     var initialWPM: Int {
@@ -105,6 +111,8 @@ final class SettingsStore {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        metrics = LocalMetrics(defaults: defaults)
+        speechEnabled = defaults.bool(forKey: Key.speechEnabled.rawValue)
         storedInitialWPM = ReadingTiming.clamped(
             defaults.object(forKey: Key.initialWPM.rawValue) as? Int ?? Self.defaultInitialWPM
         )

@@ -1,23 +1,46 @@
-RSVP Clipboard — limited beta / 限定ベータ版
+RSVP Clipboard — public beta / 公開ベータ版
+
+個人の私的・非営利利用限定。業務・組織利用、転売、再配布は禁止です。詳細と例外は同梱の RSVP-LICENSE.txt をご覧ください。
+Personal use only. No work or organizational use, resale or redistribution. See RSVP-LICENSE.txt for terms and exceptions.
 
 日本語
-1. この zip を展開し、「RSVP Clipboard.app」を「アプリケーション」フォルダへドラッグします。
+Appleシリコン搭載のMac、macOS 26.4以降が必要です。自己署名・未公証です。
+配布元のGitHub Releasesで公開されたSHA-256とzipの照合結果が一致しない場合や、出所が不明な場合は開かないでください。破損やマルウェアの警告が出た場合も中止してください。
+1. この 配布元と公開された SHA-256 を確認し、一致しなければ開かないでください。zip を展開し、「RSVP Clipboard.app」を「アプリケーション」フォルダへドラッグします。
 2. アプリケーションフォルダの「RSVP Clipboard」をダブルクリックします。
    「開けません」「確認できません」と表示されたら「完了」（または「キャンセル」）を押し、
    システム設定 › プライバシーとセキュリティ を開いて、下の方の「このまま開く」を押します。
    もう一度確認が出たら「開く」を押し、Mac のパスワードを入れます。（初回だけ必要です）
 3. 画面の案内（5 ステップ）に沿って進めます。アプリはメニューバー（本のアイコン）に常駐します。
+初回は機密情報を含まない短文をコピーして Control + Option + R で試してください。
+読取リンクや「ファイルを開く」でもクリップボードを参照します。履歴には本文を保存しません。
+履歴画面で全件削除できます。書き出したCSVは別途削除してください。任意の利用統計は初期オフで、直近90日分をこのMacにのみ保存し、オフにすると消去します。
+既定のAIは端末内で動作します。Claude Code・CodexでAI機能を使うと本文と指示をそれぞれAnthropic・OpenAIに送信します。図解は一時HTMLをブラウザで開きます。
+更新確認はGitHubに接続します。自動確認は設定で停止できます。更新に失敗した場合は旧版と設定を残し、配布元を確認してから再インストールしてください。
 アンインストール：メニューバーのアイコン › 終了 のあと、アプリケーションフォルダから削除します。
-  設定と読書履歴も消すなら ~/Library/Application Support/RSVP Clipboard を削除します。
+  削除前に利用統計をオフにし、履歴画面で全件削除してください。アプリを削除しても設定はMacに残ります。
+  設定は com.rsvpclipboard.app のユーザ設定、編集した指示文と履歴は Application Support 内の RSVP Clipboard に保存されます。
 このベータ版は Apple の公証を受けていない、作者の自己署名の版です。
 
 English
+Requires Apple silicon and macOS 26.4 or later. Self-signed and not notarized.
+Verify the zip against the SHA-256 published on the project's GitHub Releases page.
+Stop if the source is uncertain, the checksum differs, or macOS reports damage or malware.
 1. Unzip, then drag "RSVP Clipboard.app" into the Applications folder.
 2. Double-click RSVP Clipboard in Applications.
    If macOS says it cannot be opened or verified, click Done (or Cancel), open
    System Settings › Privacy & Security, and click "Open Anyway" near the bottom.
    Confirm with Open and your Mac password. (Needed only the first time.)
 3. Follow the 5-step welcome. The app lives in the menu bar (book icon).
+Try Control + Option + R with a short, non-sensitive sentence first.
+Read links and Open File also access the clipboard. History excludes source text.
+Delete all entries in History and remove exported CSV files separately. Optional statistics
+are off by default, stay on this Mac for up to 90 days and are deleted when turned off.
+AI runs on device by default. Using AI with Claude Code or Codex sends text and instructions
+to Anthropic or OpenAI respectively. Diagrams open as temporary HTML in your browser.
+Update checks contact GitHub. Disable automatic checks in Settings. If an update fails,
+keep the previous copy and settings and verify the source before reinstalling.
 Uninstall: menu bar icon › Quit, then delete the app from Applications.
-  To also remove settings and reading history, delete ~/Library/Application Support/RSVP Clipboard.
+  Before quitting, turn off statistics and delete all history in History. Removing the app leaves
+  preferences in com.rsvpclipboard.app and custom prompts in Application Support under RSVP Clipboard.
 This beta is self-signed by the author and is not notarized by Apple.

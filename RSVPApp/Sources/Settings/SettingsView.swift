@@ -65,7 +65,7 @@ struct SettingsView: View {
             .tabItem { Label("settings.tab.ai", systemImage: "sparkles") }
             PromptSettingsTab(prompts: promptModel)
                 .tabItem { Label("settings.tab.prompts", systemImage: "text.quote") }
-            HistorySettingsTab(actions: actions)
+            HistorySettingsTab(actions: actions, metrics: settings.metrics)
                 .tabItem { Label("settings.tab.history", systemImage: "clock.arrow.circlepath") }
             AboutSettingsTab(appInfo: appInfo, updater: updater)
                 .tabItem { Label("settings.tab.about", systemImage: "info.circle") }
@@ -96,6 +96,11 @@ private struct ReadingSettingsTab: View {
                         .labelsHidden()
                     }
                 }
+
+                Toggle("settings.reading.speech", isOn: $settings.speechEnabled)
+                Text("settings.reading.speech.note")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
 
                 LabeledContent("settings.reading.fontSize") {
                     HStack(spacing: 8) {
@@ -473,6 +478,7 @@ private struct PromptSettingsTab: View {
 
 private struct HistorySettingsTab: View {
     let actions: SettingsActions
+    let metrics: LocalMetrics
     @State private var confirmDelete = false
 
     var body: some View {
@@ -486,6 +492,19 @@ private struct HistorySettingsTab: View {
                 }
                 Button("settings.history.deleteAll", role: .destructive) {
                     confirmDelete = true
+                }
+            }
+            Section("metrics.title") {
+                Text("metrics.notice").font(.callout)
+                Toggle("metrics.enable", isOn: Binding(
+                    get: { metrics.enabled },
+                    set: { metrics.setEnabled($0) }
+                ))
+                if metrics.enabled {
+                    let counts = metrics.total
+                    LabeledContent("metrics.readings", value: String(counts.readings))
+                    LabeledContent("metrics.spoken", value: String(counts.spoken))
+                    LabeledContent("metrics.quiz", value: "\(counts.correct) / \(counts.questions)")
                 }
             }
         }

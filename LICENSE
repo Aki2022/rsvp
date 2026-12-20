@@ -1,21 +1,24 @@
-MIT License
+RSVP Clipboard Personal Use License 1.0
 
-Copyright (c) 2026 aki okimoto
+Copyright (c) 2026 aki okimoto. All rights reserved except as granted below.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This license applies to the author's new contributions distributed with these
+terms after the MIT baseline identified below. An individual may download,
+install, run, inspect, compile and privately modify the covered material on
+devices they control, free of charge, solely for their own personal,
+non-commercial use. Private backup copies are permitted.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+No permission is granted for work, professional, business or organizational
+use, including internal use, or for resale, sublicensing, redistribution of
+original or modified copies, or incorporating covered material into products
+or services for others. Share the official download link instead.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+These restrictions do not limit rights granted by applicable law, GitHub's
+terms for public repositories, or separate licenses. Material previously
+released under MIT through commit a0f9bf1fc61b3f25f80533002b21a6107c5045dd
+remains available under MIT (see licenses/RSVP-MIT.txt or RSVP-MIT.txt in
+the app). Third-party components including Sparkle and BudouX remain under
+their respective licenses. These terms do not apply to your reading material.
+
+The software is provided as is, without warranty. To the extent permitted
+by law, the author disclaims liability for damages arising from its use.

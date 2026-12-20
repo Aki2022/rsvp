@@ -269,7 +269,7 @@ struct HistoryRow: Identifiable {
         self.id = id
         finishedAt = session.finishedAt
         characterCount = "\(session.characterCount)"
-        wordsPerMinute = "\(session.wordsPerMinute)"
+        wordsPerMinute = "\(session.wordsPerMinute)" + (session.speechEnabled == true ? " 🔊" : "")
         effectiveCharactersPerMinute = session.effectiveCharactersPerMinute.map { "\($0)" } ?? "—"
         readingSeconds = session.readingSeconds.formatted(.number.precision(.fractionLength(0...1)))
         skippedCharacterCount = "\(session.skippedCharacterCount)"

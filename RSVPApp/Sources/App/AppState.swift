@@ -111,6 +111,9 @@ final class AppState {
             await resolvedRouter?.availabilityMap() ?? [:]
         }
 
+        resolvedHistory.onDeleteAll = { [weak resolvedSettings] in
+            resolvedSettings?.metrics.setEnabled(false)
+        }
         resolvedHistory.bundleProvider = { [weak self] in
             self?.localizedBundle ?? .main
         }
@@ -265,14 +268,25 @@ final class AppState {
             return nil
         }
 
+        if settingsStore.speechEnabled {
+            viewModel.speech = AppleReaderSpeech()
+        }
         viewModel.locale = settingsStore.locale
         viewModel.localizedBundle = localizedBundle
         viewModel.aiHooks = aiHooks
+        let metrics = settingsStore.metrics
+        let consent = isOnboardingSample ? nil : metrics.consent
         viewModel.onSessionCompleted = { [weak self] result in
+            if let consent, !result.isOnboardingSample {
+                metrics.recordReading(speech: result.session.speechEnabled == true, consent: consent)
+            }
             self?.historyCoordinator.recordSessionCompletion(result)
             self?.onSessionCompleted?(result)
         }
         viewModel.onQuizCompleted = { [weak self] attempt in
+            if let consent {
+                metrics.recordQuiz(correct: attempt.correctCount, questions: attempt.questionCount, consent: consent)
+            }
             self?.historyCoordinator.recordQuizAttempt(attempt)
             self?.onQuizCompleted?(attempt)
         }

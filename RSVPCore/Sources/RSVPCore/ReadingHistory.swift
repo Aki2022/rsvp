@@ -21,6 +21,8 @@ public struct ReadingSession: Codable, Equatable, Sendable {
     public let readingSeconds: Double
     /// Characters skipped by seeking forward.
     public let skippedCharacterCount: Int
+    /// Absent for legacy and text-only sessions.
+    public let speechEnabled: Bool?
     public var quizAttempts: [QuizAttempt]
 
     public init(
@@ -29,13 +31,15 @@ public struct ReadingSession: Codable, Equatable, Sendable {
         wordsPerMinute: Int,
         readingSeconds: Double,
         skippedCharacterCount: Int,
-        quizAttempts: [QuizAttempt]
+        quizAttempts: [QuizAttempt],
+        speechEnabled: Bool = false
     ) {
         self.finishedAt = finishedAt
         self.characterCount = characterCount
         self.wordsPerMinute = wordsPerMinute
         self.readingSeconds = readingSeconds
         self.skippedCharacterCount = skippedCharacterCount
+        self.speechEnabled = speechEnabled ? true : nil
         self.quizAttempts = quizAttempts
     }
 

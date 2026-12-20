@@ -671,3 +671,132 @@ final class OpenReaderTests: XCTestCase {
         XCTAssertEqual(harness.state.historyCoordinator.sessions.count, 1)
     }
 }
+
+@MainActor
+private final class SpeechProbe: ReaderSpeech {
+    var events: [@MainActor @Sendable (SpeechEvent) -> Void] = []
+    func speak(_ phrase: SpeechPhrase, wpm: Int, onEvent: @escaping @MainActor @Sendable (SpeechEvent) -> Void) {
+        events.append(onEvent)
+    }
+    func stop() {}
+}
+
+extension ReaderViewModelTests {
+    func testSpeechFollowsUTF16AndWaitsForFinish() {
+        let (model, clock) = makeViewModel(chunks: ["😀朝", "です。", "次"])
+        let speech = SpeechProbe()
+        var completed: ReadingSession?
+        model.onSessionCompleted = { completed = $0.session }
+        model.speech = speech
+        model.start()
+        XCTAssertEqual(clock.pendingTimerCount, 0)
+        guard let first = speech.events.first else { return XCTFail() }
+        first(.position(3))
+        XCTAssertEqual(model.displayText, "です。")
+        first(.finished)
+        XCTAssertEqual(model.displayText, "次")
+        XCTAssertEqual(model.playbackMode, .original)
+        model.togglePause()
+        speech.events.last?(.finished)
+        XCTAssertEqual(model.playbackMode, .original)
+        model.togglePause()
+        model.changeSpeed(by: 25)
+        XCTAssertEqual(speech.events.count, 4)
+        XCTAssertNil(completed)
+        first(.finished)
+        XCTAssertEqual(model.playbackMode, .original)
+        speech.events.last?(.finished)
+        XCTAssertEqual(completed?.speechEnabled, true)
+        XCTAssertEqual(model.playbackMode, .originalFinished)
+    }
+
+    func testSpeechRateIncreasesAcrossTheReaderRange() {
+        let rates = stride(from: ReadingTiming.minimumWordsPerMinute,
+                           through: ReadingTiming.maximumWordsPerMinute,
+                           by: ReadingTiming.speedStep).map { AppleReaderSpeech.rate(for: $0) }
+        XCTAssertTrue(zip(rates, rates.dropFirst()).allSatisfy { $0 < $1 })
+    }
+
+    func testSpeechFailurePausesAndCanRetry() {
+        let (model, _) = makeViewModel(chunks: ["one", "two"])
+        let speech = SpeechProbe()
+        model.speech = speech
+        model.start()
+        speech.events.first?(.failed)
+        XCTAssertTrue(model.isPaused)
+        XCTAssertFalse(model.statusText.isEmpty)
+        model.togglePause()
+        XCTAssertEqual(model.statusText, "")
+        speech.events.last?(.position(4))
+        XCTAssertEqual(model.displayText, "two")
+    }
+
+    func testSpeechSeekAndCloseDiscardPriorEvents() {
+        let (model, _) = makeViewModel(chunks: Array(repeating: "word", count: 100))
+        let speech = SpeechProbe()
+        model.speech = speech
+        model.start()
+        model.seek(by: 10)
+        let index = model.currentIndex
+        XCTAssertGreaterThan(index, 0)
+        speech.events.first?(.finished)
+        XCTAssertEqual(model.currentIndex, index)
+        model.close()
+        speech.events.last?(.finished)
+        XCTAssertEqual(model.playbackMode, .closed)
+    }
+}
+
+extension OpenReaderTests {
+    func testMetricsRequireConsentAtOpenAndCompletion() throws {
+        let h = makeHarness()
+        let metrics = h.state.settingsStore.metrics
+        XCTAssertFalse(metrics.enabled)
+        let old = try XCTUnwrap(h.state.openReader(for: "before"))
+        metrics.setEnabled(true)
+        old.start()
+        XCTAssertEqual(metrics.total.readings, 0)
+        h.presenters().last?.close()
+        let sample = try XCTUnwrap(h.state.openReader(for: "practice", isOnboardingSample: true))
+        sample.start()
+        sample.onQuizCompleted?(QuizAttempt(correctCount: 1, questionCount: 1))
+        XCTAssertEqual(metrics.total, .init())
+        h.presenters().last?.close()
+        let reader = try XCTUnwrap(h.state.openReader(for: "private"))
+        reader.start()
+        reader.onQuizCompleted?(QuizAttempt(correctCount: 1, questionCount: 2))
+        XCTAssertEqual(metrics.total.readings, 1)
+        XCTAssertEqual(metrics.total.questions, 2)
+        metrics.setEnabled(false)
+        metrics.setEnabled(true)
+        reader.onQuizCompleted?(QuizAttempt(correctCount: 1, questionCount: 1))
+        XCTAssertEqual(metrics.total, .init())
+        try h.state.historyCoordinator.deleteAll()
+        XCTAssertFalse(metrics.enabled)
+    }
+
+    func testLocalMetricsRetentionAndRevocation() throws {
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var date = Date()
+        let metrics = LocalMetrics(defaults: defaults, now: { date })
+        metrics.setEnabled(true)
+        let id = try XCTUnwrap(metrics.consent)
+        metrics.recordReading(speech: true, consent: id)
+        let saved = try XCTUnwrap(defaults.data(forKey: LocalMetrics.key))
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: saved) as? [String: [String: Int]])
+        XCTAssertEqual(json.count, 1)
+        XCTAssertEqual(Set(try XCTUnwrap(json.values.first).keys), ["readings","spoken","correct","questions"])
+        date.addTimeInterval(89 * 86400)
+        XCTAssertEqual(LocalMetrics(defaults: defaults, now: { date }).total.spoken, 1)
+        date.addTimeInterval(86400)
+        metrics.prune()
+        XCTAssertEqual(metrics.total, .init())
+        metrics.setEnabled(false)
+        XCTAssertNil(defaults.data(forKey: LocalMetrics.key))
+        XCTAssertFalse(LocalMetrics(defaults: defaults).enabled)
+        metrics.setEnabled(true)
+        XCTAssertNotEqual(id, metrics.consent)
+    }
+}

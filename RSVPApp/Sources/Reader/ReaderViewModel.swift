@@ -265,7 +265,7 @@ final class ReaderViewModel {
             return
         }
 
-        guard timerHandle != nil else { return }
+        guard timerHandle != nil || speaking else { return }
         currentIntervalElapsed = currentIntervalElapsedNow()
         cancelTimer()
         endRunningInterval()
@@ -274,9 +274,68 @@ final class ReaderViewModel {
         progressOverride = nil
     }
 
+    @ObservationIgnored var speech: (any ReaderSpeech)?
+    @ObservationIgnored private var speechGeneration = 0
+    @ObservationIgnored private var speaking = false
+
+    private func speak(_ output: any ReaderSpeech) {
+        cancelTimer()
+        endRunningInterval()
+        let phrase = SpeechPhrase(tokens: tokens, start: currentIndex,
+                                  fallback: locale.language.languageCode?.identifier == "ja" ? .japanese : .english)
+        let generation = speechGeneration
+        if statusText == localized("reader.speech.failed") { statusText = "" }
+        speaking = true
+        intervalStartedAt = clock.now
+        currentIntervalElapsed = 0
+        progressOverride = nil
+        output.speak(phrase, wpm: wordsPerMinute) { [weak self] event in
+            guard let self, self.speechGeneration == generation else { return }
+            switch event {
+            case .position(let offset):
+                self.showSpokenToken(phrase.index(at: offset))
+            case .finished:
+                self.showSpokenToken(phrase.end - 1)
+                if phrase.end < self.tokens.count {
+                    self.advanceToken()
+                } else {
+                    self.finishReading()
+                }
+            case .failed:
+                self.cancelTimer()
+                self.endRunningInterval()
+                self.statusText = self.localized("reader.speech.failed")
+                self.isPaused = true
+                self.showsPausedIndicator = true
+            }
+        }
+    }
+
+    private func showSpokenToken(_ index: Int) {
+        guard index >= currentIndex else { return }
+        currentIndex = index
+        maximumShownIndex = max(maximumShownIndex, index)
+        displayText = tokens[index]
+        currentIntervalDuration = tokenIntervals[index]
+    }
+
+    private func finishReading() {
+        cancelTimer()
+        endRunningInterval()
+        let isSummary = playbackMode == .summary
+        playbackMode = isSummary ? .summaryFinished : .originalFinished
+        progressOverride = nil
+        if !isSummary { reportSessionCompleted() }
+    }
+
     // MARK: Timeline
 
     private func cancelTimer() {
+        speechGeneration += 1
+        if speaking {
+            speaking = false
+            speech?.stop()
+        }
         timerHandle?.cancel()
         timerHandle = nil
     }
@@ -294,13 +353,12 @@ final class ReaderViewModel {
     private func scheduleCurrentToken() {
         guard playbackMode == .original || playbackMode == .summary else { return }
         guard !isPaused else { return }
+        if let speech {
+            speak(speech)
+            return
+        }
         guard currentIndex + 1 < tokens.count else {
-            cancelTimer()
-            endRunningInterval()
-            let isSummary = playbackMode == .summary
-            playbackMode = isSummary ? .summaryFinished : .originalFinished
-            progressOverride = nil
-            if !isSummary { reportSessionCompleted() }
+            finishReading()
             return
         }
 
@@ -347,6 +405,7 @@ final class ReaderViewModel {
     }
 
     private func currentIntervalElapsedNow() -> TimeInterval {
+        if speaking { return 0 }
         let activeTime = intervalStartedAt.map { clock.now.timeIntervalSince($0) } ?? 0
         return min(currentIntervalDuration, max(0, currentIntervalElapsed + activeTime))
     }
@@ -372,7 +431,7 @@ final class ReaderViewModel {
         let oldFraction = currentIntervalDuration > 0
             ? currentIntervalElapsedNow() / currentIntervalDuration
             : 0
-        let shouldResumeTimer = timerHandle != nil
+        let shouldResumeTimer = timerHandle != nil || speaking
         cancelTimer()
         endRunningInterval()
 
@@ -445,7 +504,8 @@ final class ReaderViewModel {
             wordsPerMinute: wordsPerMinute,
             readingSeconds: activeReadingSeconds,
             skippedCharacterCount: skippedCharacterCount,
-            quizAttempts: []
+            quizAttempts: [],
+            speechEnabled: speech != nil
         )
         onSessionCompleted?(ReaderSessionResult(session: session, isOnboardingSample: isOnboardingSample))
     }

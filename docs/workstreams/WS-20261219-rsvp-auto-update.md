@@ -5,7 +5,7 @@ status: active
 priority: high
 due: 2027-01-09
 created_at: 2026-12-19
-updated_at: 2026-12-19
+updated_at: 2026-12-20
 branch: "WS-20261219-rsvp-auto-update"
 pr: ""
 human_boundary_confirmed_at: 2026-12-19
@@ -173,6 +173,8 @@ Issue files in docs/issues/ that declare `workstream: <this id>`. Generated from
 <!-- own-doc-update:generated split-issues end -->
 
 ## Decisions
+
+- 2026-12-20: 当面の予算は0円。有料登録、課金されるAPI、追加契約を伴う検証は行わない。0.1.1（24）は両ZIPとも署名整合性を確認したが Gatekeeper は拒否。自己署名版の検証は手元で続ける。公開リポジトリの Releases は第三者も取得できるため、ISSUE-03 の公開承認は保留。一般配布前に外部AIへの送信説明、依存関係の安全性、初回起動と更新の実機検証を確認する。
 
 Record only decisions that are difficult to reverse or surprising without context.
 

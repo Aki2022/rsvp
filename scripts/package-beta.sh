@@ -32,6 +32,12 @@ fi
 APP="$WORK/dd/Build/Products/Release/RSVP Clipboard.app"
 [ -d "$APP" ] || fail "built app not found: $APP"
 
+# Both archives carry the same terms inside the signed bundle.
+RESOURCES="$APP/Contents/Resources"
+cp "$REPO/LICENSE" "$RESOURCES/RSVP-LICENSE.txt"
+cp "$REPO/licenses/RSVP-MIT.txt" "$RESOURCES/RSVP-MIT.txt"
+cp "$WORK/dd/SourcePackages/artifacts/sparkle/Sparkle/LICENSE" "$RESOURCES/Sparkle-LICENSE.txt"
+
 echo "== Signing the app and Sparkle's helpers with the beta identity"
 "$REPO/scripts/sign-app.sh" "$APP" "$IDENTITY"
 
@@ -55,6 +61,7 @@ echo "== Packaging $VERSION ($BUILD)"
 STAGE="$WORK/stage"
 mkdir -p "$STAGE" "$DIST"
 ditto "$APP" "$STAGE/RSVP Clipboard.app"
+cp "$REPO/LICENSE" "$STAGE/RSVP-LICENSE.txt"
 cp "$REPO/RSVPApp/Distribution/INSTALL.txt" "$STAGE/INSTALL.txt"
 ZIP="$DIST/RSVP-Clipboard-$VERSION-beta.zip"
 [ -f "$ZIP" ] && /bin/rm "$ZIP"
@@ -64,6 +71,10 @@ ZIP="$DIST/RSVP-Clipboard-$VERSION-beta.zip"
 # The zip must unpack to an app whose signature still verifies.
 CHECK="$WORK/unzipped"
 ditto -x -k "$ZIP" "$CHECK"
+cmp "$REPO/RSVPApp/Distribution/INSTALL.txt" "$CHECK/INSTALL.txt"
+bash "$REPO/scripts/tests/beta-notice.sh" "$CHECK/INSTALL.txt"
+cmp "$REPO/LICENSE" "$CHECK/RSVP-LICENSE.txt"
+cmp "$REPO/LICENSE" "$CHECK/RSVP Clipboard.app/Contents/Resources/RSVP-LICENSE.txt"
 codesign --verify --deep --strict "$CHECK/RSVP Clipboard.app" || fail "signature broken after zip round trip"
 
 if [ -n "${RSVP_SPARKLE_ZIP_DIR:-}" ]; then
