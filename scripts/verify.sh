@@ -1,6 +1,6 @@
 #!/bin/bash
 # The repository check, run by `mise run verify` (also from reinstall's post:project-restore).
-# Always runs the RSVPCore tests. With Xcode, also builds the app and runs its unit tests.
+# Always runs the RSVPCore tests and the release script tests (scripts/tests/release-test.sh). With Xcode, also builds the app and runs its unit tests.
 # Without Xcode (Command Line Tools only) the app step is skipped, and the skip is printed.
 #
 # Env: RSVP_VERIFY_APP=build  build the app without running its unit tests (faster).
@@ -10,6 +10,9 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 
 echo "== RSVPCore tests"
 "$REPO/RSVPCore/Scripts/test.sh"
+
+echo "== release script tests"
+"$REPO/scripts/tests/release-test.sh"
 
 if ! xcodebuild -version >/dev/null 2>&1; then
   echo "== SKIPPED: app build and app tests (xcodebuild needs Xcode; only Command Line Tools found)."

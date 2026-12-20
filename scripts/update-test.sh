@@ -16,6 +16,7 @@ IDENTITY="${RSVP_SIGNING_IDENTITY:-RSVP Clipboard Beta Signing}"
 BUNDLE_ID="com.rsvpclipboard.app.updatetest"
 OLD_VERSION="0.0.1"; OLD_BUILD="9001"
 NEW_VERSION="0.0.2"; NEW_BUILD="9002"
+KEEP_WORK="${RSVP_UPDATE_TEST_WORK:-}"
 WORK="${RSVP_UPDATE_TEST_WORK:-$(mktemp -d "${TMPDIR:-/tmp}/rsvp-update-test.XXXXXX")}"
 mkdir -p "$WORK"
 WORK="$(cd "$WORK" && pwd -P)"
@@ -34,8 +35,10 @@ cleanup() {
   defaults delete "$BUNDLE_ID" >/dev/null 2>&1 || true
   [ -d "$HOME/Library/Caches/$BUNDLE_ID" ] && /bin/rm -r "$HOME/Library/Caches/$BUNDLE_ID" || true
   [ -d "$HOME/Library/HTTPStorages/$BUNDLE_ID" ] && /bin/rm -r "$HOME/Library/HTTPStorages/$BUNDLE_ID" || true
+  # Keep the builds and logs after a failure, or when the caller chose the folder.
+  if [ "$1" -eq 0 ] && [ -z "$KEEP_WORK" ]; then /bin/rm -r "$WORK"; fi
 }
-trap cleanup EXIT
+trap 'cleanup $?' EXIT
 
 security find-identity -p codesigning | grep -Fq "\"$IDENTITY\"" \
   || fail "signing identity \"$IDENTITY\" not found; run: mise run create-signing-cert"
