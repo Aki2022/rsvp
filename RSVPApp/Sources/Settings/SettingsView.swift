@@ -40,6 +40,7 @@ struct SettingsView: View {
     let availability: [AIProviderKind: ProviderAvailability]
     let refreshAvailability: (@MainActor () async -> [AIProviderKind: ProviderAvailability])?
     let actions: SettingsActions
+    var updater: any AppUpdating = InactiveUpdater()
     var appInfo: AppInfo = .current
 
     var body: some View {
@@ -66,7 +67,7 @@ struct SettingsView: View {
                 .tabItem { Label("settings.tab.prompts", systemImage: "text.quote") }
             HistorySettingsTab(actions: actions)
                 .tabItem { Label("settings.tab.history", systemImage: "clock.arrow.circlepath") }
-            AboutSettingsTab(appInfo: appInfo)
+            AboutSettingsTab(appInfo: appInfo, updater: updater)
                 .tabItem { Label("settings.tab.about", systemImage: "info.circle") }
         }
         .environment(\.locale, settings.locale)
@@ -508,9 +509,35 @@ private struct HistorySettingsTab: View {
 
 private struct AboutSettingsTab: View {
     let appInfo: AppInfo
+    let updater: any AppUpdating
+    @State private var automaticChecks = false
+    @State private var earlyUpdates = false
 
     var body: some View {
         Form {
+            if updater.isActive {
+                Section("settings.update.section") {
+                    Toggle("settings.update.automatic", isOn: Binding(
+                        get: { automaticChecks },
+                        set: { automaticChecks = $0; updater.automaticallyChecksForUpdates = $0 }
+                    ))
+                    Toggle("settings.update.early", isOn: Binding(
+                        get: { earlyUpdates },
+                        set: { earlyUpdates = $0; updater.receivesEarlyUpdates = $0 }
+                    ))
+                    Text("settings.update.disclosure")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                    Button("menu.checkForUpdates") {
+                        updater.checkForUpdates()
+                    }
+                }
+                .onAppear {
+                    automaticChecks = updater.automaticallyChecksForUpdates
+                    earlyUpdates = updater.receivesEarlyUpdates
+                }
+            }
+
             Section {
                 LabeledContent("settings.about.version") {
                     Text(verbatim: appInfo.version)

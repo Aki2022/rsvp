@@ -3,7 +3,8 @@
 # (scripts/create-signing-cert.sh), signature and bundled-resource checks, then a zip with
 # the install notes. Output: dist/RSVP-Clipboard-<version>-beta.zip and its .sha256.
 #
-# Env: RSVP_SIGNING_IDENTITY (default "RSVP Clipboard Beta Signing").
+# Env: RSVP_SIGNING_IDENTITY (default "RSVP Clipboard Beta Signing");
+#      RSVP_VERSION and RSVP_BUILD override the version and build number (mise run release sets them).
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,12 +22,16 @@ echo "== Building Release (log: $WORK/build.log)"
 if ! xcodebuild -project "$REPO/RSVPApp/RSVPClipboard.xcodeproj" -scheme RSVPClipboard -configuration Release \
   -destination 'platform=macOS,arch=arm64' -derivedDataPath "$WORK/dd" \
   CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$IDENTITY" DEVELOPMENT_TEAM="" OTHER_CODE_SIGN_FLAGS="--timestamp=none" \
+  ${RSVP_VERSION:+MARKETING_VERSION="$RSVP_VERSION"} ${RSVP_BUILD:+CURRENT_PROJECT_VERSION="$RSVP_BUILD"} \
   build > "$WORK/build.log" 2>&1; then
   grep -E '\.swift:[0-9]+:[0-9]+: error:|error: |BUILD FAILED' "$WORK/build.log" | head -20 || true
   fail "build failed (log: $WORK/build.log)"
 fi
 APP="$WORK/dd/Build/Products/Release/RSVP Clipboard.app"
 [ -d "$APP" ] || fail "built app not found: $APP"
+
+echo "== Signing the app and Sparkle's helpers with the beta identity"
+"$REPO/scripts/sign-app.sh" "$APP" "$IDENTITY"
 
 echo "== Checking the app"
 codesign --verify --deep --strict "$APP" || fail "signature does not verify"
@@ -41,6 +46,8 @@ done
 if otool -L "$APP/Contents/MacOS/RSVP Clipboard" | grep -q '\.debug\.dylib'; then fail "Debug build packaged"; fi
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")"
 BUILD="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Contents/Info.plist")"
+[ -z "${RSVP_VERSION:-}" ] || [ "$VERSION" = "$RSVP_VERSION" ] || fail "built version $VERSION, expected $RSVP_VERSION"
+[ -z "${RSVP_BUILD:-}" ] || [ "$BUILD" = "$RSVP_BUILD" ] || fail "built build number $BUILD, expected $RSVP_BUILD"
 
 echo "== Packaging $VERSION ($BUILD)"
 STAGE="$WORK/stage"

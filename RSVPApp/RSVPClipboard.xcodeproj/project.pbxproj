@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		C3CCDCB272F7D33A921FA567 /* RSVPCore in Frameworks */ = {isa = PBXBuildFile; productRef = 41585875006B18C3039161AF /* RSVPCore */; };
+		5A9C1E0B7D2F4A6B8C3E1F20 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 5A9C1E0B7D2F4A6B8C3E1F21 /* Sparkle */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,6 +58,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C3CCDCB272F7D33A921FA567 /* RSVPCore in Frameworks */,
+				5A9C1E0B7D2F4A6B8C3E1F20 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -109,6 +111,7 @@
 			name = RSVPClipboard;
 			packageProductDependencies = (
 				41585875006B18C3039161AF /* RSVPCore */,
+				5A9C1E0B7D2F4A6B8C3E1F21 /* Sparkle */,
 			);
 			productName = RSVPClipboard;
 			productReference = 81918909E83595C8F4212CCC /* RSVP Clipboard.app */;
@@ -168,6 +171,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				4A2381B11E94060630713172 /* XCLocalSwiftPackageReference "../RSVPCore" */,
+				5A9C1E0B7D2F4A6B8C3E1F22 /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 1BADDC1D73C1A20F347483E1 /* Products */;
@@ -301,6 +305,7 @@
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks");
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.rsvpclipboard.app;
+				RSVP_UPDATE_FEED_URL = "https://github.com/Aki2022/rsvp/releases/latest/download/appcast.xml";
 				PRODUCT_MODULE_NAME = RSVPClipboard;
 				PRODUCT_NAME = "RSVP Clipboard";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -322,6 +327,7 @@
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks");
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.rsvpclipboard.app;
+				RSVP_UPDATE_FEED_URL = "https://github.com/Aki2022/rsvp/releases/latest/download/appcast.xml";
 				PRODUCT_MODULE_NAME = RSVPClipboard;
 				PRODUCT_NAME = "RSVP Clipboard";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -404,11 +410,27 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		5A9C1E0B7D2F4A6B8C3E1F22 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.6.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		41585875006B18C3039161AF /* RSVPCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 4A2381B11E94060630713172 /* XCLocalSwiftPackageReference "../RSVPCore" */;
 			productName = RSVPCore;
+		};
+		5A9C1E0B7D2F4A6B8C3E1F21 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A9C1E0B7D2F4A6B8C3E1F22 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

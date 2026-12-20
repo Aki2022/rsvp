@@ -6,7 +6,7 @@ priority: high
 due: 2027-01-09
 created_at: 2026-12-19
 updated_at: 2026-12-19
-branch: ""
+branch: "WS-20261219-rsvp-auto-update"
 pr: ""
 human_boundary_confirmed_at: 2026-12-19
 next_human_gate: release-publish-approval
@@ -48,13 +48,13 @@ related_guides: [GUIDE-rsvp-clipboard]
 
 | Issue | Status | Depends on | Outcome |
 | --- | --- | --- | --- |
-| ISSUE-01-auto-update-app | pending | none | アプリに Sparkle の自動更新・メニュー・設定・通信の説明と、更新用の鍵を入れる |
-| ISSUE-02-release-command | pending | ISSUE-01 | `mise run release` と、手元の一覧での古い版→新しい版の更新試験 |
+| ISSUE-01-auto-update-app | complete | none | アプリに Sparkle の自動更新・メニュー・設定・通信の説明と、更新用の鍵を入れる |
+| ISSUE-02-release-command | in_progress | ISSUE-01 | `mise run release` と、手元の一覧での古い版→新しい版の更新試験 |
 | ISSUE-03-first-publish | pending | ISSUE-02 | 最初の版を GitHub Releases に公開し、所有者の Mac が自動で上がる |
 
 ### ISSUE-01-auto-update-app
 
-- status: pending
+- status: complete
 - depends_on: []
 - runnability: ready
   <!-- `ready`, or `gated on <the human decision / missing input>` — executors treat a missing value as gated and stop -->
@@ -75,15 +75,19 @@ related_guides: [GUIDE-rsvp-clipboard]
 
 #### Current Status
 
-as of 2026-12-19 — 未着手。
+as of 2026-12-20 — 完了。`mise run ui-smoke -- en` と `-- ja` が 17/17 PASS（exit 0）。PR でマージする。
+- Sparkle 2.11.0 を Swift Package で追加（`Package.resolved` を commit）。更新用の鍵はログインキーチェーンのアカウント `rsvp-clipboard` に作成し、公開鍵を `Info.plist` の `SUPublicEDKey` に入れた。
+- `AppUpdating`（`SparkleUpdater`・`InactiveUpdater`）、メニュー「アップデートを確認…」、設定の「このアプリについて」に自動確認・先行版・通信の説明・確認ボタン。Sparkle は本物のアプリでだけ動かし、テストと `RSVP_DATA_ROOT` のビルドでは `InactiveUpdater`（所有者の更新設定と通信に触れない）。テスト 6 件。テスト用ビルドでも Sparkle が動く形に壊すと赤になることを確かめた。
+- `package-beta`：Xcode は Sparkle の中の補助プログラム（`Downloader.xpc`・`Installer.xpc`・`Autoupdate`・`Updater.app`）を ad hoc 署名のままにする。全部を同じ証明書で署名し直し、そうでなければ失敗する検査を足した（足した検査が今のビルドで赤になることを確かめてから直した）。
+- `mise run verify`：exit 0（コア 156 件、アプリ 319 件・2 件 skip）。
 
 #### Next Actions
 
-- `WS-20261219-rsvp-auto-update` のブランチを切り、Sparkle を Swift Package で足して、更新用の鍵をキーチェーンに作る。
+- なし（ISSUE-02 の途中の変更も同じ PR に入る）。
 
 ### ISSUE-02-release-command
 
-- status: pending
+- status: in_progress
 - depends_on: [ISSUE-01]
 - runnability: ready
 - guide_impact: required
@@ -102,11 +106,15 @@ as of 2026-12-19 — 未着手。
 
 #### Current Status
 
-as of 2026-12-19 — 未着手。
+as of 2026-12-20 — 手元の更新試験は完了。`scripts/release.sh` が残り。
+- `Info.plist` の版・ビルド番号・一覧の場所をビルド設定（`MARKETING_VERSION`・`CURRENT_PROJECT_VERSION`・`RSVP_UPDATE_FEED_URL`）から取るようにした（テスト 1 件、先に赤を確認）。`UpdaterPolicy.startsSparkle` は、所有者と別の bundle ID なら `RSVP_DATA_ROOT` 付きでも Sparkle を動かす（更新試験のため。テストを更新）。
+- `scripts/sign-app.sh`：Sparkle の補助プログラム・フレームワーク・アプリを内側から同じ証明書で署名し、全部を確かめる。`package-beta` はこれを使い、`RSVP_VERSION`・`RSVP_BUILD` で版を指定でき、出来た版が違えば失敗する。
+- `scripts/update-test.sh`（下書き）：別の bundle ID（`com.rsvpclipboard.app.updatetest`）で古い版（0.0.1・9001）と新しい版（0.0.2・9002）を作り、127.0.0.1 の一覧で Sparkle に更新させ、終了後にディスク上の版が 9002 になったかを確かめる。1 回目は画面のロック中に `generate_appcast` のキーチェーン確認画面で止まり中止した。2026-12-20、ロックを解いた状態で `mise run update-test` に相当する実行が exit 0：Sparkle が一覧から 9002 を見つけてダウンロードし、終了後にディスク上の版が 9001 → 9002 に替わり署名も通った。`UpdaterPolicy.startsSparkle` を常に false に壊すと「60 秒以内にダウンロードしない」で exit 1 になることを確かめ、元に戻した。mise タスク `update-test` を追加。
+- `scripts/release.sh` は未作成。
 
 #### Next Actions
 
-- ISSUE-01 の完了後に、`scripts/release.sh` と `mise run release` を作る。
+- `scripts/release.sh` と mise タスク `release` を作る（前提の検査・版とビルド番号・verify と ui-smoke・package-beta・更新内容・前回の appcast の取得・`generate_appcast`・公開の直前で止まって `gh release create` の内容を示す）。
 
 ### ISSUE-03-first-publish
 
