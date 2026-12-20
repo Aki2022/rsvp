@@ -4,7 +4,9 @@
 # the install notes. Output: dist/RSVP-Clipboard-<version>-beta.zip and its .sha256.
 #
 # Env: RSVP_SIGNING_IDENTITY (default "RSVP Clipboard Beta Signing");
-#      RSVP_VERSION and RSVP_BUILD override the version and build number (mise run release sets them).
+#      RSVP_VERSION and RSVP_BUILD override the version and build number (mise run release sets them);
+#      RSVP_SPARKLE_ZIP_DIR=<folder> also writes <folder>/RSVP-Clipboard-<version>.zip, the app alone,
+#      for Sparkle (mise run release sets it).
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -63,6 +65,16 @@ ZIP="$DIST/RSVP-Clipboard-$VERSION-beta.zip"
 CHECK="$WORK/unzipped"
 ditto -x -k "$ZIP" "$CHECK"
 codesign --verify --deep --strict "$CHECK/RSVP Clipboard.app" || fail "signature broken after zip round trip"
+
+if [ -n "${RSVP_SPARKLE_ZIP_DIR:-}" ]; then
+  mkdir -p "$RSVP_SPARKLE_ZIP_DIR"
+  SPARKLE_ZIP="$RSVP_SPARKLE_ZIP_DIR/RSVP-Clipboard-$VERSION.zip"
+  (cd "$(dirname "$APP")" && ditto -c -k --sequesterRsrc --keepParent "$(basename "$APP")" "$SPARKLE_ZIP")
+  ditto -x -k "$SPARKLE_ZIP" "$WORK/sparkle-unzipped"
+  [ "$(ls "$WORK/sparkle-unzipped")" = "RSVP Clipboard.app" ] || fail "Sparkle zip must hold only the app"
+  codesign --verify --deep --strict "$WORK/sparkle-unzipped/RSVP Clipboard.app" || fail "Sparkle zip signature broken after round trip"
+  echo "== Sparkle zip: $SPARKLE_ZIP"
+fi
 
 echo "== OK: $ZIP"
 cat "$ZIP.sha256"

@@ -28,3 +28,7 @@ run = "scripts/package-beta.sh"
 [tasks.update-test]
 description = "Prove a Sparkle update from an old to a new build on this Mac, with a local feed (no GitHub)"
 run = "scripts/update-test.sh"
+
+[tasks.release]
+description = "Prepare a release (gates, zip, Sparkle signature, appcast) and stop before publishing; pass --version X.Y.Z or --early"
+run = "scripts/release.sh"

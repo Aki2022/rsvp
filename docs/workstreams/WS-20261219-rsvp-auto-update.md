@@ -49,7 +49,7 @@ related_guides: [GUIDE-rsvp-clipboard]
 | Issue | Status | Depends on | Outcome |
 | --- | --- | --- | --- |
 | ISSUE-01-auto-update-app | complete | none | アプリに Sparkle の自動更新・メニュー・設定・通信の説明と、更新用の鍵を入れる |
-| ISSUE-02-release-command | in_progress | ISSUE-01 | `mise run release` と、手元の一覧での古い版→新しい版の更新試験 |
+| ISSUE-02-release-command | complete | ISSUE-01 | `mise run release` と、手元の一覧での古い版→新しい版の更新試験 |
 | ISSUE-03-first-publish | pending | ISSUE-02 | 最初の版を GitHub Releases に公開し、所有者の Mac が自動で上がる |
 
 ### ISSUE-01-auto-update-app
@@ -87,7 +87,7 @@ as of 2026-12-20 — 完了。`mise run ui-smoke -- en` と `-- ja` が 17/17 PA
 
 ### ISSUE-02-release-command
 
-- status: in_progress
+- status: complete
 - depends_on: [ISSUE-01]
 - runnability: ready
 - guide_impact: required
@@ -106,15 +106,34 @@ as of 2026-12-20 — 完了。`mise run ui-smoke -- en` と `-- ja` が 17/17 PA
 
 #### Current Status
 
-as of 2026-12-20 — 手元の更新試験は完了。`scripts/release.sh` が残り。
+as of 2026-12-20 — 完了。予行（このブランチを main とした使い捨ての複製）で `scripts/release.sh` の 7 手順がすべて通り、exit 0 で公開の直前に止まった。
+  - 前提の検査を通り、版は 0.1.1（ビルド 25）になった。公開済みの Release がまだ無いので、最初の一覧として作った。
+  - verify と ui-smoke（英日 17/17）が通った。
+  - zip・更新内容・appcast ができた。
+  - できた物：一覧に 0.1.1（25）が、ダウンロード先 `…/releases/download/v0.1.1/`、EdDSA 署名、Markdown の更新内容付きで載った。Sparkle 用の zip はアプリだけで、版は 0.1.1（25）、一覧の場所は本番、署名が通り、補助プログラムまで beta の証明書だった。
+  - 1 回目の予行は、Info.plist の場所の誤りで鍵の確認ができず、手順 1 で止まった（安全側）。直してから 2 回目を流した。
 - `Info.plist` の版・ビルド番号・一覧の場所をビルド設定（`MARKETING_VERSION`・`CURRENT_PROJECT_VERSION`・`RSVP_UPDATE_FEED_URL`）から取るようにした（テスト 1 件、先に赤を確認）。`UpdaterPolicy.startsSparkle` は、所有者と別の bundle ID なら `RSVP_DATA_ROOT` 付きでも Sparkle を動かす（更新試験のため。テストを更新）。
 - `scripts/sign-app.sh`：Sparkle の補助プログラム・フレームワーク・アプリを内側から同じ証明書で署名し、全部を確かめる。`package-beta` はこれを使い、`RSVP_VERSION`・`RSVP_BUILD` で版を指定でき、出来た版が違えば失敗する。
 - `scripts/update-test.sh`（下書き）：別の bundle ID（`com.rsvpclipboard.app.updatetest`）で古い版（0.0.1・9001）と新しい版（0.0.2・9002）を作り、127.0.0.1 の一覧で Sparkle に更新させ、終了後にディスク上の版が 9002 になったかを確かめる。1 回目は画面のロック中に `generate_appcast` のキーチェーン確認画面で止まり中止した。2026-12-20、ロックを解いた状態で `mise run update-test` に相当する実行が exit 0：Sparkle が一覧から 9002 を見つけてダウンロードし、終了後にディスク上の版が 9001 → 9002 に替わり署名も通った。`UpdaterPolicy.startsSparkle` を常に false に壊すと「60 秒以内にダウンロードしない」で exit 1 になることを確かめ、元に戻した。mise タスク `update-test` を追加。
-- `scripts/release.sh` は未作成。
+- `scripts/release.sh`（`mise run release [--version X.Y.Z] [--early]`）：7 手順。
+  1. 前提：変更の無い main が origin/main と同じか。gh・証明書があるか。Sparkle の道具を `Package.resolved` から取り出し、キーチェーンの更新用の鍵が `SUPublicEDKey` と一致するか。
+  2. 版：指定、または最後の `v*` タグ（無ければ `MARKETING_VERSION`）のパッチを 1 つ上げる。ビルド番号は main のコミット数で、公開済みの appcast の最大より大きいこと。前回の appcast は最新の Release から取る。
+  3. verify と ui-smoke（英日）を通す。
+  4. package-beta：版とビルド番号を指定し、Sparkle 用にアプリだけの zip も作る。
+  5. feat と fix の PR 題名から更新内容を作る。
+  6. `generate_appcast`：`--maximum-versions 0` で過去の項目を全部残し、`--early` なら early チャンネルに載せる。そのあと一覧を検査する。
+  7. `dist/release-v<版>/` に置いて止まり、`gh release create … --latest` の内容を示す。
+
+  止まると「STOPPED at step N」と出る。判断の関数は `scripts/tests/release-test.sh`（42 件、`mise run verify` に追加）で確かめ、8 通りに壊すとどれも赤になることも確かめた。
+
+  実物での確認：
+  - 過去の一覧＋新しい zip＋`.md` の更新内容＋`--channel early` で `generate_appcast` を流すと、前の項目が残った。新しい項目には early・Markdown の更新内容・署名が付いた。キーチェーンの確認画面は出なかった。
+  - main でないときと、使い方を誤ったときに止まることを確かめた。
+- `update-test` は、成功したら作業フォルダを消すようにした。
 
 #### Next Actions
 
-- `scripts/release.sh` と mise タスク `release` を作る（前提の検査・版とビルド番号・verify と ui-smoke・package-beta・更新内容・前回の appcast の取得・`generate_appcast`・公開の直前で止まって `gh release create` の内容を示す）。
+- なし（ISSUE-03 へ）。
 
 ### ISSUE-03-first-publish
 
@@ -141,7 +160,9 @@ as of 2026-12-19 — 未着手。
 
 #### Next Actions
 
-- ISSUE-02 の完了後に `mise run release` を実行し、公開の直前で所有者に承認を求める。
+- main のきれいな複製で `mise run release` を公開の直前まで流し、示された `gh release create` の実行を所有者に頼む。`gh release create` はエージェントの禁止リストにあるので、実行するのは所有者。
+- 所有者の Mac にいま入っている 0.1.0（ビルド 1）には Sparkle が入っていないので、自動では上がらない。最初の公開版は、zip から一度だけ手で入れ替える。
+- 自動で上がることを確かめるのは次の版から。小さな変更のあとに `mise run release -- --early` で 2 つ目を出し、所有者の Mac が自動で上がるのを見る。
 
 ## Split Issues
 
