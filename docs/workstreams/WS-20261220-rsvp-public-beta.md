@@ -5,7 +5,7 @@ status: active
 priority: high
 due: 2027-01-09
 created_at: 2026-12-20
-updated_at: 2026-12-20
+updated_at: 2026-12-21
 branch: "WS-20261220-rsvp-public-beta"
 pr: "https://github.com/Aki2022/rsvp/pull/24"
 human_boundary_confirmed_at: 2026-12-20
@@ -42,8 +42,13 @@ related_guides: [GUIDE-rsvp-clipboard]
 ## 2026-12-20 公開前の検証
 
 - 所有者はpushとPR作成まで承認。実配信、LP公開、計測送信は対象外。PR作成時にGitHubのチェックは0件で、CI成功の証拠はない。
-- verify はCore 156件、公開スクリプト42件成功。アプリ327件中失敗0、実AI 2件と実音声1件をスキップ。英語のUI試験は画面ロックで終了コード2、日本語は未実行。解除後に両言語を再実行する。
+- verify はCore 156件、公開スクリプト42件成功。アプリ327件中失敗0、実AI 2件と実音声1件をスキップ。英語のUI試験は画面ロックで終了コード2、日本語は未実行。
 - 手元の試験版0.1.4（28）は配布・更新用ZIPとも展開後の署名検証成功。配布用のSHA-256と同梱の案内も照合済み。Gatekeeperの評価は拒否。正式版番号は公開時に再決定し、統合後に再ビルドする。
+### 2026-12-21 追加検証と承認範囲
+
+- 画面ロック解除後、クリップボードを空にして実行した `mise run ui-smoke en` と `mise run ui-smoke ja` は各17/17件成功（各終了コード0）。
+- `TEST_RUNNER_RSVP_LIVE_SPEECH=1` で `LocalSpeechCheck.testJapaneseSpeechPositions` を1回実行。macOS の AVSpeechSynthesizer による日本語の実音声と表示位置の同期を確認。5.583秒で成功（失敗0、スキップ0、終了コード0）。
+- 所有者の指示「音声も実装された？ それなら先に進めて」により、PR #24 のマージと、その後の `mise run release` は公開直前の停止地点まで承認済み。`gh release create`、LP公開、外部計測基盤（Cloudflare Workers / D1）の配備は未実施で、所有者の操作を待つ。
 
 ## Issue Queue
 
