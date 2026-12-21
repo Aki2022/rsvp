@@ -1,12 +1,30 @@
 ---
 id: GUIDE-rsvp-clipboard
-updated_at: 2026-12-19
+updated_at: 2026-12-20
 source_issues: [ISSUE-20260926-rsvp-clipboard-overlay, ISSUE-20260927-rsvp-japanese-light-chunking, ISSUE-20260927-rsvp-window-escape, ISSUE-20260927-raycast-speed-preference, ISSUE-20260929-rsvp-clipboard-summary, ISSUE-20261001-rsvp-html-infographic-hjkl-shortcuts-cleanup, ISSUE-20261001-rsvp-clipboard-quiz]
-source_workstreams: [WS-20261213-rsvp-mac-standalone-phase1, WS-20261219-rsvp-auto-update]
+source_workstreams: [WS-20261213-rsvp-mac-standalone-phase1, WS-20261219-rsvp-auto-update, WS-20261220-rsvp-public-beta]
 related_specs: [SPEC-rsvp-mac-standalone-app, SPEC-rsvp-clipboard-summary, SPEC-rsvp-html-infographic, SPEC-rsvp-clipboard-quiz]
 ---
 
 # RSVP Clipboard
+
+## Read aloud with synchronized text
+
+Enable **Settings → Reading → Read aloud with synchronized text** before opening a reading. It is off by default. The next text and its summary play automatically using a Japanese or English system voice. This includes readings opened from a link. Use headphones for private material. The quiz stays silent.
+
+Space pauses and resumes from the current chunk. Changing speed also restarts that chunk. WPM adjusts the voice rate relative to its default at 300. Elapsed time and 10-second seeks use the estimated text timeline. A speaker icon beside WPM marks spoken readings in History. CSV exports retain their existing columns.
+
+## Optional statistics on this Mac
+
+Under Settings → History, turn on **Count on this Mac** to see totals for the current UTC day and the preceding 89 days. The default is off. This trial never uploads data and has no persistent installation identifier. Readings opened before opt-in and onboarding practice are excluded. A jump to the end counts as completion. The speech count records whether speech was enabled. Quizzes count on completion, even before the text is finished.
+
+Counts are stored per macOS user in app preferences. People sharing a login share these totals. Reinstalling may preserve preferences. Expired days are removed on launch, at UTC rollover while running, and on recording. Turning counting off clears statistics only. Deleting all history also turns counting off and clears statistics. Neither action changes existing system backups or exported files.
+
+## Before reading confidential material
+
+The shortcut, Read Clipboard, and opening `rsvp-clipboard://read` can all read the clipboard. Open File also checks it for a file reference before showing the picker. A copied note link or file path can therefore load the note itself. Check the Reader content before requesting AI. When Claude Code or Codex is selected, AI requests send the text and prompt through that CLI. Apple's cloud consent setting does not control either CLI. Select Apple Foundation Models for on-device processing in this beta.
+
+For a first test, copy a harmless sentence. If access is denied, check System Settings → Privacy & Security → Pasteboard, allow the app if appropriate, then retry. If macOS blocks launch, verify the source and signature before proceeding. Do not disable Gatekeeper. If an update fails, quit the app, keep the last working copy and its settings, and check the release source before manually reinstalling a verified build. Report the version and error without including clipboard contents.
 
 ## Standalone macOS App (`RSVPApp/`)
 
@@ -50,7 +68,7 @@ related_specs: [SPEC-rsvp-mac-standalone-app, SPEC-rsvp-clipboard-summary, SPEC-
 - Apple Foundation Models (default) runs on the device. Phase 1 builds lack Apple's Private Cloud Compute entitlement, so nothing is sent to Apple's cloud.
 - Claude Code or Codex, when chosen in Settings › AI, receive the captured text (URLs removed) only when `s`, `q` or `f` is pressed, through the user's own subscription CLI; that service's policies then apply. Settings names the destination before use.
 
-## Limited Beta: Install, Update, Uninstall
+## Public Beta: Install, Update, Uninstall
 
 - **Build the zip (maintainer)**: once per Mac, `mise run create-signing-cert` creates the self-signed identity "RSVP Clipboard Beta Signing" in the login keychain (codesign asks once for the key; choose Always Allow). Then `mise run package-beta` builds Release (`RSVP_VERSION` and `RSVP_BUILD` override the version and build number and the build fails if the result differs), signs it with that identity (no timestamp), re-signs Sparkle's nested helpers (`XPCServices/*.xpc`, `Autoupdate`, `Updater.app`), the framework and then the app with the same identity through `scripts/sign-app.sh` because Xcode leaves the helpers ad hoc, fails unless every one of them carries that identity, checks the signature, the BudouX resources and both localizations, rejects a Debug build, and writes `dist/RSVP-Clipboard-<version>-beta.zip` with `INSTALL.txt` (`RSVPApp/Distribution/INSTALL.txt`, Japanese and English) and a `.sha256`. It re-verifies the signature after unzipping.
 - **Install (tester)**: unzip, drag the app to Applications, open it. The app is self-signed and not notarized, so macOS blocks the first open; the tester allows it once in System Settings › Privacy & Security › Open Anyway. `INSTALL.txt` gives these steps.

@@ -146,8 +146,11 @@ final class HistoryCoordinator {
         }
     }
 
+    @ObservationIgnored var onDeleteAll: (() -> Void)?
+
     /// Removes every stored session. A Reader that is still open no longer attaches to a saved session.
     func deleteAll() throws {
+        onDeleteAll?()
         try store.deleteAll()
         sessions = []
         activeSessionIndex = nil

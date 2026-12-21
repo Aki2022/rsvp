@@ -70,6 +70,7 @@ final class SettingsTests: XCTestCase {
     func testFreshStoreHasTheSpecifiedDefaults() {
         let store = SettingsStore(defaults: defaults)
 
+        XCTAssertFalse(store.speechEnabled)
         XCTAssertEqual(store.initialWPM, 300)
         XCTAssertEqual(store.fontSize, 128)
         XCTAssertEqual(store.theme, .system)
@@ -88,6 +89,7 @@ final class SettingsTests: XCTestCase {
 
     func testEveryValueSurvivesANewStoreOnTheSameDefaults() {
         let store = SettingsStore(defaults: defaults)
+        store.speechEnabled = true
         store.initialWPM = 450
         store.fontSize = 72
         store.theme = .dark
@@ -103,6 +105,7 @@ final class SettingsTests: XCTestCase {
         store.promptMigrationNoticeShown = true
 
         let reloaded = SettingsStore(defaults: defaults)
+        XCTAssertTrue(reloaded.speechEnabled)
         XCTAssertEqual(reloaded.initialWPM, 450)
         XCTAssertEqual(reloaded.fontSize, 72)
         XCTAssertEqual(reloaded.theme, .dark)

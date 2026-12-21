@@ -14,14 +14,28 @@ RSVP Clipboard is a macOS menu bar app that shows the text on your clipboard one
 
 See the [guide](docs/guides/GUIDE-rsvp-clipboard.md) for keyboard controls, where text is sent, and limitations.
 
+## Read along
+
+Turn on **Settings → Reading → Read aloud with synchronized text** to hear new readings and summaries with a Mac system voice. This is off by default. Text opened from a link can also play aloud. Press Space to pause or resume and use the up and down arrows to adjust speed. Resuming or changing speed restarts the displayed chunk.
+
+## Text handling and network access
+
+Optional usage statistics in Settings → History start off. Enabling them counts completed readings, speech use and quiz results on this Mac for the last 90 UTC days, starting with the next reading. Turning them off removes the counts without deleting reading history. No statistics are sent.
+
+- Open File checks the clipboard for a note reference. Opening `rsvp-clipboard://read` also starts reading. Check which note is displayed before using AI.
+- Reading runs locally without an AI subscription. Reading history excludes the source text. Diagrams open in your browser as temporary HTML files.
+- To keep text on your Mac, leave the AI provider set to Apple Foundation Models, the default. Apple cloud processing is unavailable in this beta.
+- If you select Claude Code or Codex and request a summary, quiz, or diagram, the CLI sends the text and prompt to Anthropic or OpenAI, respectively. Your account’s terms and usage limits apply. Avoid these providers for confidential text.
+- Update checks contact GitHub. You can turn off automatic checks in Settings.
+
 ## Requirements
 
 - macOS 26.4 or later, Apple silicon
 - To build: Xcode (the `RSVPCore` package alone builds with the Command Line Tools)
 
-## Install the limited beta
+## Install the public beta
 
-Unzip the beta, drag **RSVP Clipboard.app** to Applications and open it. It is self-signed and not notarized, so allow it once in System Settings › Privacy & Security › Open Anyway. `INSTALL.txt` in the zip has the steps and the uninstall instructions.
+Verify the source and published SHA-256 first. Stop if they do not match. Unzip the beta, drag **RSVP Clipboard.app** to Applications and open it. It is self-signed and not notarized, so allow it once in System Settings › Privacy & Security › Open Anyway. `INSTALL.txt` in the zip has the steps and the uninstall instructions.
 
 ## Develop
 
@@ -40,4 +54,4 @@ mise run package-beta  # signed beta zip in dist/ (after: mise run create-signin
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE). The bundled BudouX model is Apache-2.0 (see its LICENSE and NOTICE in `RSVPCore`).
+[Personal use only](LICENSE). Free for individuals outside work. No business or organizational use, resale or redistribution of this version. [Previously released MIT material](licenses/RSVP-MIT.txt) and third-party components retain their own terms.
