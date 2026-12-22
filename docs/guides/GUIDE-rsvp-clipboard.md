@@ -24,7 +24,7 @@ Counts are stored per macOS user in app preferences. People sharing a login shar
 
 The shortcut, Read Clipboard, and opening `rsvp-clipboard://read` can all read the clipboard. Open File also checks it for a file reference before showing the picker. A copied note link or file path can therefore load the note itself. Check the Reader content before requesting AI. When Claude Code or Codex is selected, AI requests send the text and prompt through that CLI. Apple's cloud consent setting does not control either CLI. Select Apple Foundation Models for on-device processing in this beta.
 
-For a first test, copy a harmless sentence. If access is denied, check System Settings → Privacy & Security → Pasteboard, allow the app if appropriate, then retry. If macOS blocks launch, verify the source and signature before proceeding. Do not disable Gatekeeper. If an update fails, quit the app, keep the last working copy and its settings, and check the release source before manually reinstalling a verified build. Report the version and error without including clipboard contents.
+For a first test, copy a harmless sentence. If access is denied, check System Settings → Privacy & Security → Paste from Other Apps, allow the app if appropriate, then retry. If macOS blocks launch, verify the source and signature before proceeding. Do not disable Gatekeeper. If an update fails, quit the app, keep the last working copy and its settings, and check the release source before manually reinstalling a verified build. Report the version and error without including clipboard contents.
 
 ## Standalone macOS App (`RSVPApp/`)
 
@@ -78,7 +78,7 @@ For a first test, copy a harmless sentence. If access is denied, check System Se
   2. Picks the version: `--version`, or the last `v*` tag (`MARKETING_VERSION` when there is none) with the patch number raised. The build number is main's commit count and must exceed every build in the appcast of the latest GitHub Release.
   3. Runs `mise run verify` and `ui-smoke` en and ja.
   4. Runs `package-beta` with that version and build; `RSVP_SPARKLE_ZIP_DIR` also writes an app-only zip for Sparkle.
-  5. Writes release notes from the feat and fix PR subjects since the last tag.
+  5. Writes release notes from the feat and fix PR subjects since the last tag. If there is no `v*` tag, the first release uses `RSVPApp/Distribution/RELEASE-NOTES-FIRST.md` when present and nonempty.
   6. Runs `generate_appcast --account rsvp-clipboard --maximum-versions 0 --embed-release-notes` on top of the previous appcast; `--early` adds `--channel early`. Then it checks the new item: build, download URL, signature, channel, and that no older item was lost.
   7. Writes `dist/release-v<version>/` (Sparkle zip, `appcast.xml`, notes, beta zip and `.sha256`) and prints the `gh release create v<version> --latest …` command.
 

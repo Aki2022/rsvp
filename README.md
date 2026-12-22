@@ -37,6 +37,8 @@ Optional usage statistics in Settings → History start off. Enabling them count
 
 Verify the source and published SHA-256 first. Stop if they do not match. Unzip the beta, drag **RSVP Clipboard.app** to Applications and open it. It is self-signed and not notarized, so allow it once in System Settings › Privacy & Security › Open Anyway. `INSTALL.txt` in the zip has the steps and the uninstall instructions.
 
+Issues and contact: https://github.com/Aki2022/rsvp/issues (include version and error details, without clipboard text).
+
 ## Develop
 
 ```sh

@@ -117,6 +117,15 @@ git_q "$TMP/work" switch -q main
 
 # --- release_notes <repo> <last tag> ------------------------------------------------------------
 eq "- First version with automatic updates." release_notes "$TMP/work" ""
+dist="$TMP/work/RSVPApp/Distribution"
+mkdir -p "$dist"
+first_notes="$dist/RELEASE-NOTES-FIRST.md"
+: > "$first_notes"
+eq "- First version with automatic updates." release_notes "$TMP/work" ""
+printf '%s\n' '公開ベータ' 'Public beta' > "$first_notes"
+eq "$(cat "$first_notes")" release_notes "$TMP/work" ""
+rm "$first_notes"
+rmdir "$dist"
 git_q "$TMP/work" tag v0.1.1
 commit "$TMP/work" "feat(reader): faster start (#30)"
 commit "$TMP/work" "docs(ws): record progress (#31)"

@@ -6,7 +6,7 @@ Personal use only. No work or organizational use, resale or redistribution. See 
 日本語
 Appleシリコン搭載のMac、macOS 26.4以降が必要です。自己署名・未公証です。
 配布元のGitHub Releasesで公開されたSHA-256とzipの照合結果が一致しない場合や、出所が不明な場合は開かないでください。破損やマルウェアの警告が出た場合も中止してください。
-1. この 配布元と公開された SHA-256 を確認し、一致しなければ開かないでください。zip を展開し、「RSVP Clipboard.app」を「アプリケーション」フォルダへドラッグします。
+1. この zip を展開し、「RSVP Clipboard.app」を「アプリケーション」フォルダへドラッグします。
 2. アプリケーションフォルダの「RSVP Clipboard」をダブルクリックします。
    「開けません」「確認できません」と表示されたら「完了」（または「キャンセル」）を押し、
    システム設定 › プライバシーとセキュリティ を開いて、下の方の「このまま開く」を押します。
@@ -20,6 +20,8 @@ Appleシリコン搭載のMac、macOS 26.4以降が必要です。自己署名�
 アンインストール：メニューバーのアイコン › 終了 のあと、アプリケーションフォルダから削除します。
   削除前に利用統計をオフにし、履歴画面で全件削除してください。アプリを削除しても設定はMacに残ります。
   設定は com.rsvpclipboard.app のユーザ設定、編集した指示文と履歴は Application Support 内の RSVP Clipboard に保存されます。
+不具合報告・お問い合わせ：https://github.com/Aki2022/rsvp/issues （本文やクリップボードの内容は含めず、バージョンと症状をお知らせください）
+
 このベータ版は Apple の公証を受けていない、作者の自己署名の版です。
 
 English
@@ -43,4 +45,6 @@ keep the previous copy and settings and verify the source before reinstalling.
 Uninstall: menu bar icon › Quit, then delete the app from Applications.
   Before quitting, turn off statistics and delete all history in History. Removing the app leaves
   preferences in com.rsvpclipboard.app and custom prompts in Application Support under RSVP Clipboard.
+Issues and contact: https://github.com/Aki2022/rsvp/issues (include version and error details, without clipboard text).
+
 This beta is self-signed by the author and is not notarized by Apple.

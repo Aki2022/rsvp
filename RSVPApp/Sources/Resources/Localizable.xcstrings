@@ -568,7 +568,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "保存された読書履歴はすべて消えます。この操作は取り消せません。 端末内の利用統計も削除し、集計をオフにします。"
+            "value": "保存された読書履歴はすべて消えます。この操作は取り消せません。端末内の利用統計も削除し、集計をオフにします。"
           }
         },
         "en": {
@@ -1180,13 +1180,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "クリップボードへのアクセスが許可されませんでした。もう一度実行して「許可」を選ぶか、システム設定の「プライバシーとセキュリティ」でペーストボードへのアクセスを許可してください。"
+            "value": "クリップボードへのアクセスが許可されませんでした。もう一度実行して「許可」を選ぶか、システム設定の「プライバシーとセキュリティ」›「ほかのアプリからのペースト」で許可してください。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Access to the clipboard wasn't allowed. Try again and choose Allow, or allow Pasteboard access in System Settings under Privacy & Security."
+            "value": "Access to the clipboard wasn't allowed. Try again and choose Allow, or allow this app in System Settings › Privacy & Security › Paste from Other Apps."
           }
         }
       }
@@ -3373,7 +3373,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この操作は取り消せません。 端末内の利用統計も削除し、集計をオフにします。"
+            "value": "この操作は取り消せません。端末内の利用統計も削除し、集計をオフにします。"
           }
         },
         "en": {
