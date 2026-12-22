@@ -62,6 +62,8 @@ For a first test, copy a harmless sentence. If access is denied, check System Se
 | `s` | Summary of the captured text, read in the same window (not counted in history) |
 | `q` | Comprehension quiz; answer with `a` / `b` / `c` |
 | `f` | Static HTML diagram opened in the default browser (Claude Code or Codex only) |
+| `v` | Voice on or off for this reading (the default is in Settings › Reading) |
+| `?` | List of keys; reading waits while it is open. The Reader always shows a small “? Shortcuts” button |
 | `d` | Redacted error excerpt after an AI failure |
 | `Esc` | Close the Reader and cancel AI work; the app stays in the menu bar |
 

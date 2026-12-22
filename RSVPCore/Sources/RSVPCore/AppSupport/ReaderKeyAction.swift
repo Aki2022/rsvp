@@ -8,6 +8,8 @@ public enum ReaderKeyAction: Equatable, Sendable {
     case diagram
     case quiz
     case diagnostics
+    case speech
+    case help
     case quizAnswer(QuizChoice)
     case speedChange(Int)
     case seek(TimeInterval)
@@ -26,6 +28,10 @@ public enum ReaderKeyAction: Equatable, Sendable {
             return .quiz
         case 2:
             return .diagnostics
+        case 9:
+            return .speech
+        case 44:
+            return .help
         case 0:
             return .quizAnswer(.a)
         case 11:

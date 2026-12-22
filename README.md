@@ -16,7 +16,7 @@ See the [guide](docs/guides/GUIDE-rsvp-clipboard.md) for keyboard controls, wher
 
 ## Read along
 
-Turn on **Settings → Reading → Read aloud with synchronized text** to hear new readings and summaries with a Mac system voice. This is off by default. Text opened from a link can also play aloud. Press Space to pause or resume and use the up and down arrows to adjust speed. Resuming or changing speed restarts the displayed chunk.
+Turn on **Settings → Reading → Read aloud with synchronized text** to hear new readings and summaries with a Mac system voice. This is off by default. While reading, press `V` to switch the voice for that reading only, or `?` to list every key. Text opened from a link can also play aloud. Press Space to pause or resume and use the up and down arrows to adjust speed. Resuming or changing speed restarts the displayed chunk.
 
 ## Text handling and network access
 

@@ -10,6 +10,8 @@ struct ReaderKeyActionTests {
         (3, .diagram),
         (12, .quiz),
         (2, .diagnostics),
+        (9, .speech),
+        (44, .help),
         (0, .quizAnswer(.a)),
         (11, .quizAnswer(.b)),
         (8, .quizAnswer(.c)),
