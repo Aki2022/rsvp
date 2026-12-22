@@ -43,8 +43,8 @@ final class KeyMappingTests: XCTestCase {
         }
     }
 
-    func testEveryMappedKeyCodeIsExactlyTheLegacySet() {
+    func testEveryMappedKeyCodeIsListed() {
         let mapped = (UInt16(0)...200).filter { ReaderKeyAction.action(for: $0) != nil }
-        XCTAssertEqual(Set(mapped), [53, 49, 1, 3, 12, 2, 0, 11, 8, 126, 40, 125, 38, 123, 4, 124, 37])
+        XCTAssertEqual(Set(mapped), [53, 49, 1, 3, 12, 2, 9, 44, 0, 11, 8, 126, 40, 125, 38, 123, 4, 124, 37])
     }
 }

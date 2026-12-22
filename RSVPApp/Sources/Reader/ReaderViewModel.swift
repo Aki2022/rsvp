@@ -201,6 +201,11 @@ final class ReaderViewModel {
     @discardableResult
     func handleKeyCode(_ keyCode: UInt16, isARepeat: Bool) -> Bool {
         guard let action = ReaderKeyAction.action(for: keyCode) else { return false }
+        if showsHelp, action != .help {
+            if !isARepeat { toggleHelp() }
+            // Esc and Space only dismiss the help; any other key also does its own job.
+            if action == .escape || action == .pause { return true }
+        }
         switch action {
         case .escape:
             requestClose()
@@ -216,6 +221,10 @@ final class ReaderViewModel {
             if !isARepeat { answerQuiz(with: choice) }
         case .diagnostics:
             if !isARepeat { toggleQuizDiagnostic() }
+        case .speech:
+            if !isARepeat { toggleSpeech() }
+        case .help:
+            if !isARepeat { toggleHelp() }
         case let .speedChange(change):
             changeSpeed(by: change)
         case let .seek(seconds):
@@ -229,6 +238,25 @@ final class ReaderViewModel {
             onCloseRequested()
         } else {
             close()
+        }
+    }
+
+    // MARK: Shortcut help
+
+    /// The list of keys, shown over the text. Reading waits while it is open.
+    private(set) var showsHelp = false
+    @ObservationIgnored private var helpPausedReading = false
+
+    func toggleHelp() {
+        guard playbackMode != .closed else { return }
+        showsHelp.toggle()
+        if showsHelp {
+            guard playbackMode == .original || playbackMode == .summary, !isPaused else { return }
+            togglePause()
+            helpPausedReading = isPaused
+        } else {
+            if helpPausedReading, isPaused { togglePause() }
+            helpPausedReading = false
         }
     }
 
@@ -275,8 +303,21 @@ final class ReaderViewModel {
     }
 
     @ObservationIgnored var speech: (any ReaderSpeech)?
+    @ObservationIgnored var speechFactory: () -> any ReaderSpeech = { AppleReaderSpeech() }
     @ObservationIgnored private var speechGeneration = 0
     @ObservationIgnored private var speaking = false
+
+    /// Turns the voice on or off for this Reader, like the speed keys. The setting stays as it is.
+    func toggleSpeech() {
+        guard isPlaybackMode else { return }
+        let shouldResume = timerHandle != nil || speaking
+        cancelTimer()
+        endRunningInterval()
+        currentIntervalElapsed = 0
+        speech = speech == nil ? speechFactory() : nil
+        statusText = localized(speech == nil ? "reader.speech.off" : "reader.speech.on")
+        if shouldResume { scheduleCurrentToken() }
+    }
 
     private func speak(_ output: any ReaderSpeech) {
         cancelTimer()

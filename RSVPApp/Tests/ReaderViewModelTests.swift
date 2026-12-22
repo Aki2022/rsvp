@@ -812,3 +812,83 @@ extension OpenReaderTests {
         XCTAssertNotEqual(id, metrics.consent)
     }
 }
+
+// MARK: - Voice key and shortcut help
+
+extension ReaderViewModelTests {
+    func testVoiceKeySwitchesSpeechWithoutLosingThePlace() {
+        let (model, clock) = makeViewModel(chunks: ["one", "two", "three"])
+        let speech = SpeechProbe()
+        model.speechFactory = { speech }
+        model.start()
+        XCTAssertEqual(clock.pendingTimerCount, 1)
+
+        XCTAssertTrue(model.handleKeyCode(9, isARepeat: false))
+        XCTAssertEqual(speech.events.count, 1)
+        XCTAssertEqual(clock.pendingTimerCount, 0)
+        speech.events.last?(.position(4))
+        XCTAssertEqual(model.displayText, "two")
+
+        model.handleKeyCode(9, isARepeat: true)
+        XCTAssertNotNil(model.speech, "holding the key must not flip it back")
+        model.handleKeyCode(9, isARepeat: false)
+        XCTAssertNil(model.speech)
+        XCTAssertEqual(model.displayText, "two")
+        XCTAssertEqual(clock.pendingTimerCount, 1)
+    }
+
+    func testVoiceKeyWhilePausedStaysPaused() {
+        let (model, clock) = makeViewModel(chunks: ["one", "two", "three"])
+        let speech = SpeechProbe()
+        model.speechFactory = { speech }
+        model.start()
+        model.togglePause()
+        model.handleKeyCode(9, isARepeat: false)
+        XCTAssertTrue(model.isPaused)
+        XCTAssertTrue(speech.events.isEmpty)
+        XCTAssertEqual(clock.pendingTimerCount, 0)
+        model.togglePause()
+        XCTAssertEqual(speech.events.count, 1)
+    }
+
+    func testHelpPausesReadingAndResumesWhenClosed() {
+        let (model, clock) = makeViewModel(chunks: ["one", "two", "three"])
+        var closeRequests = 0
+        model.onCloseRequested = { closeRequests += 1 }
+        model.start()
+
+        for closingKey: UInt16 in [44, 53, 49] {
+            XCTAssertTrue(model.handleKeyCode(44, isARepeat: false))
+            XCTAssertTrue(model.showsHelp)
+            XCTAssertTrue(model.isPaused)
+            XCTAssertEqual(clock.pendingTimerCount, 0)
+            model.handleKeyCode(closingKey, isARepeat: false)
+            XCTAssertFalse(model.showsHelp, "keyCode \(closingKey)")
+            XCTAssertFalse(model.isPaused, "keyCode \(closingKey)")
+            XCTAssertEqual(clock.pendingTimerCount, 1)
+        }
+        XCTAssertEqual(closeRequests, 0, "Esc closes the help first, not the Reader")
+        model.handleKeyCode(53, isARepeat: false)
+        XCTAssertEqual(closeRequests, 1)
+    }
+
+    func testHelpKeepsAPauseTheReaderAlreadyHad() {
+        let (model, _) = makeViewModel(chunks: ["one", "two", "three"])
+        model.start()
+        model.togglePause()
+        model.toggleHelp()
+        model.toggleHelp()
+        XCTAssertTrue(model.isPaused)
+    }
+
+    func testAnotherKeyClosesHelpAndStillActs() {
+        let (model, _) = makeViewModel(chunks: ["one", "two", "three"])
+        model.start()
+        let speed = model.wordsPerMinute
+        model.toggleHelp()
+        model.handleKeyCode(126, isARepeat: false)
+        XCTAssertFalse(model.showsHelp)
+        XCTAssertFalse(model.isPaused)
+        XCTAssertEqual(model.wordsPerMinute, speed + 25)
+    }
+}

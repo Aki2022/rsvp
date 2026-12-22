@@ -117,7 +117,71 @@ private struct ReaderSurface: View {
                 }
             }
         }
+        .overlay {
+            if viewModel.showsHelp { ShortcutHelpView(palette: palette) }
+        }
+        .overlay(alignment: .topTrailing) {
+            Button { viewModel.toggleHelp() } label: {
+                Text("reader.help.hint")
+                    .font(.system(size: 11))
+                    .foregroundStyle(palette.secondaryText)
+                    .padding(8)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .focusable(false)
+            .padding(.horizontal, 8)
+        }
         .frame(minWidth: 320, minHeight: 200)
+    }
+}
+
+/// Every Reader key. Shown with `?`.
+private struct ShortcutHelpView: View {
+    let palette: ReaderPalette
+
+    private static let rows: [(keys: String, description: LocalizedStringKey)] = [
+        ("Space", "reader.help.pause"),
+        ("↑ ↓  /  K J", "reader.help.speed"),
+        ("← →  /  H L", "reader.help.seek"),
+        ("V", "reader.help.speech"),
+        ("S", "reader.help.summary"),
+        ("Q", "reader.help.quiz"),
+        ("A B C", "reader.help.answer"),
+        ("F", "reader.help.diagram"),
+        ("D", "reader.help.diagnostics"),
+        ("?", "reader.help.toggle"),
+        ("Esc", "reader.help.close"),
+    ]
+
+    var body: some View {
+        ZStack {
+            // The palette's background is slightly see-through: two layers hide the text behind the list.
+            palette.background.background(palette.background).ignoresSafeArea()
+            // Small windows shrink the list instead of cutting it off.
+            ViewThatFits {
+                list(size: 14, spacing: 9)
+                list(size: 11, spacing: 3)
+                ScrollView { list(size: 11, spacing: 3) }
+            }
+            .padding(.vertical, 28)
+            .padding(.horizontal, 16)
+        }
+    }
+
+    private func list(size: CGFloat, spacing: CGFloat) -> some View {
+        Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: spacing) {
+            ForEach(Self.rows, id: \.keys) { row in
+                GridRow {
+                    Text(verbatim: row.keys)
+                        .font(.system(size: size, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(palette.focus)
+                    Text(row.description)
+                        .font(.system(size: size))
+                        .foregroundStyle(palette.primaryText)
+                }
+            }
+        }
     }
 }
 

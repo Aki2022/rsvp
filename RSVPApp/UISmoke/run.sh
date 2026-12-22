@@ -270,6 +270,11 @@ open "$APP"
 wait_until "Reopen starts the Reader" 10 reader_open
 wait_until "Reopen reads the new clipboard" 30 window_shows "$READER" "reopenwordend"
 pass "Opening the running app reads the clipboard"
+press "$(L reader.help.hint)"
+wait_until "Shortcut list opens" 5 window_shows "$READER" "$(L reader.help.speech)"
+press "$(L reader.help.hint)"
+wait_until "Shortcut list closes" 5 bash -c "! '$AX' $PID text '$READER' | grep -Fxq '$(L reader.help.speech)'"
+pass "The Reader shows and hides its shortcut list"
 "$AX" "$PID" close "$READER" || fail "could not close the Reader"
 wait_until "Reader closes" 5 reader_closed
 
