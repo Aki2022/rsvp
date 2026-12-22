@@ -5,7 +5,7 @@ status: active
 priority: high
 due: 2027-01-09
 created_at: 2026-12-19
-updated_at: 2026-12-20
+updated_at: 2026-12-22
 branch: "WS-20261219-rsvp-auto-update"
 pr: ""
 human_boundary_confirmed_at: 2026-12-19
@@ -50,7 +50,7 @@ related_guides: [GUIDE-rsvp-clipboard]
 | --- | --- | --- | --- |
 | ISSUE-01-auto-update-app | complete | none | アプリに Sparkle の自動更新・メニュー・設定・通信の説明と、更新用の鍵を入れる |
 | ISSUE-02-release-command | complete | ISSUE-01 | `mise run release` と、手元の一覧での古い版→新しい版の更新試験 |
-| ISSUE-03-first-publish | pending | ISSUE-02 | 最初の版を GitHub Releases に公開し、所有者の Mac が自動で上がる |
+| ISSUE-03-first-publish | in_progress | ISSUE-02 | 最初の版を GitHub Releases に公開し、所有者の Mac が自動で上がる |
 
 ### ISSUE-01-auto-update-app
 
@@ -137,9 +137,9 @@ as of 2026-12-20 — 完了。予行（このブランチを main とした使�
 
 ### ISSUE-03-first-publish
 
-- status: pending
+- status: in_progress
 - depends_on: [ISSUE-02]
-- runnability: gated on 所有者による GitHub Releases への公開の承認（ゲート `release-publish-approval`）
+- runnability: gated on 2 つ目の版の公開の承認と、所有者の Mac での自動更新の確認（ゲート `release-publish-approval`）
 - guide_impact: required
 - related_guides: [GUIDE-rsvp-clipboard]
 - guide_impact_reason: "実際の公開で分かった手順の補足と、所有者の Mac での更新の確認結果を GUIDE-rsvp-clipboard に反映する"
@@ -156,12 +156,13 @@ as of 2026-12-20 — 完了。予行（このブランチを main とした使�
 
 #### Current Status
 
-as of 2026-12-19 — 未着手。
+as of 2026-12-22 — 最初の版 v0.1.1（ビルド 27、commit 17cc1e5）を公開済み（Latest、先行版の扱いではない）。自動更新の確認は未実施。
+- 公開後に 4 ファイル（更新用 zip・`appcast.xml`・配布用 zip・`.sha256`）を取得し、手元のビルドと同一であること、両 zip のアプリがビルド 27 で署名の検証を通ることを確かめた。
+- `releases/latest/download/appcast.xml` はログインなしで取得でき、ビルド 27 を指す。
+- 未確認: GitHub からの実際の自動更新、別の Mac での初回起動、更新後の「常に許可」とログイン時の起動。
 
 #### Next Actions
 
-- main のきれいな複製で `mise run release` を公開の直前まで流し、示された `gh release create` の実行を所有者に頼む。`gh release create` はエージェントの禁止リストにあるので、実行するのは所有者。
-- 所有者の Mac にいま入っている 0.1.0（ビルド 1）には Sparkle が入っていないので、自動では上がらない。最初の公開版は、zip から一度だけ手で入れ替える。
 - 自動で上がることを確かめるのは次の版から。小さな変更のあとに `mise run release -- --early` で 2 つ目を出し、所有者の Mac が自動で上がるのを見る。
 
 ## Split Issues
