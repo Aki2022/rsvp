@@ -260,8 +260,10 @@ private struct AISettingsTab: View {
                         Button {
                             settings.selectedProvider = alternative
                         } label: {
-                            let name = Text(LocalizedStringKey(SettingsPresentation.providerNameKey(alternative)))
-                            Text("settings.ai.switch.button \(name)")
+                            let bundle = SettingsPresentation.bundle(for: settings.resolvedLanguage())
+                            let key = String.LocalizationValue(SettingsPresentation.providerNameKey(alternative))
+                            Text(String(format: String(localized: "settings.ai.switch.button", bundle: bundle),
+                                        String(localized: key, bundle: bundle)))
                         }
                     }
                 }
