@@ -80,10 +80,12 @@ final class ProviderRouter {
                 uiLanguage: { box.read().language }
             )
             let claude = ClaudeCodeProvider(
-                commandProvider: { box.read().claudeCLIPath }
+                commandProvider: { box.read().claudeCLIPath },
+                uiLanguage: { box.read().language }
             )
             let codex = CodexProvider(
-                commandProvider: { box.read().codexCLIPath }
+                commandProvider: { box.read().codexCLIPath },
+                uiLanguage: { box.read().language }
             )
             self.providers = [
                 .appleFoundationModels: afm,

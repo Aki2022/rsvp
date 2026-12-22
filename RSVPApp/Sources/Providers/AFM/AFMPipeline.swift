@@ -20,6 +20,7 @@ struct AFMPipeline {
     let request: AIRequest
     /// Measured tokens per character of the whole source; sizes sections before they are verified.
     let tokensPerCharacter: Double
+    var messageLanguage: ResolvedLanguage = .japanese
 
     private var language: ResolvedLanguage { request.language }
 
@@ -148,7 +149,7 @@ struct AFMPipeline {
         do {
             _ = try DiagramHTMLValidator.prepare(output)
         } catch let error as DiagramHTMLError {
-            throw AIError.other(AFMMessages.invalidDiagram(error, language: language))
+            throw AIError.other(AFMMessages.invalidDiagram(error, language: messageLanguage))
         }
         return output
     }
@@ -158,7 +159,7 @@ struct AFMPipeline {
     private func callText(instructions: String, prompt: String, target: AFMModelTarget) async throws -> String {
         try Task.checkCancellation()
         guard usage.reserve(target) else {
-            throw AIError.other(AFMMessages.cloudCallCeiling(language: language))
+            throw AIError.other(AFMMessages.cloudCallCeiling(language: messageLanguage))
         }
         do {
             return try await backend.generateText(AFMGenerationRequest(instructions: instructions, prompt: prompt, target: target))
@@ -170,7 +171,7 @@ struct AFMPipeline {
     private func callQuiz(instructions: String, prompt: String, count: Int, target: AFMModelTarget) async throws -> [QuizQuestion] {
         try Task.checkCancellation()
         guard usage.reserve(target) else {
-            throw AIError.other(AFMMessages.cloudCallCeiling(language: language))
+            throw AIError.other(AFMMessages.cloudCallCeiling(language: messageLanguage))
         }
         let questions: [QuizQuestion]
         do {
@@ -192,7 +193,7 @@ struct AFMPipeline {
 
     private func nonEmpty(_ output: String) throws -> String {
         let trimmed = output.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { throw AIError.other(AFMMessages.emptyOutput(language: language)) }
+        guard !trimmed.isEmpty else { throw AIError.other(AFMMessages.emptyOutput(language: messageLanguage)) }
         return trimmed
     }
 

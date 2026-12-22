@@ -1,6 +1,57 @@
 {
   "sourceLanguage": "ja",
   "strings": {
+    "settings.ai.switch.reason": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択中の接続先は利用できません。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The selected provider is unavailable."
+          }
+        }
+      }
+    },
+    "settings.ai.switch.external": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この接続先で AI を使うと、本文が Mac の外に送信されます。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Using AI with this provider sends your text off this Mac."
+          }
+        }
+      }
+    },
+    "settings.ai.switch.button %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ に切り替える"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch to %@"
+          }
+        }
+      }
+    },
     "metrics.quiz": {
       "extractionState": "manual",
       "localizations": {
@@ -245,13 +296,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "設定画面で %@ に切り替えられます（自動では切り替えません）。"
+            "value": "設定 → AI で %@ に切り替えられます（自動では切り替えません）。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You can switch to %@ in Settings (the app does not switch automatically)."
+            "value": "You can switch to %@ in Settings → AI (the app does not switch automatically)."
           }
         }
       }
@@ -302,7 +353,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The AI request failed. If another provider is ready, you can switch in Settings (the app does not switch automatically)."
+            "value": "The AI request failed. If another provider is ready, you can switch in Settings → AI (the app does not switch automatically)."
           }
         }
       }

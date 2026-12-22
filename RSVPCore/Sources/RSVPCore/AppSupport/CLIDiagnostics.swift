@@ -62,19 +62,20 @@ public enum CLIDiagnostics {
         requestByteCount: Int,
         standardOutputByteCount: Int,
         standardErrorByteCount: Int,
-        authenticationContext: String
+        authenticationContext: String,
+        language: ResolvedLanguage = .japanese
     ) -> String {
         let message = (standardError.isEmpty ? standardOutput : standardError).lowercased()
         let measurements = "stdin \(byteCount(requestByteCount)) / stdout \(byteCount(standardOutputByteCount)) / stderr \(byteCount(standardErrorByteCount))"
 
         if inputFailed {
-            return "CLIへの入力送信に失敗しました · \(measurements)"
+            return (language == .english ? "Could not send input to the CLI." : "CLIへの入力送信に失敗しました") + " · \(measurements)"
         }
         if contains(message, anyOf: [
             "keychain", "unable to obtain authorization", "securityd", "errsec",
             "not permitted to access credentials", "credential store",
         ]) {
-            return "\(providerName)からキーチェーンを利用できません。アプリとTerminalの環境差を確認してください · \(authenticationContext)"
+            return (language == .english ? "\(providerName) could not access Keychain. Check how the app environment differs from Terminal." : "\(providerName)からキーチェーンを利用できません。アプリとTerminalの環境差を確認してください") + " · \(authenticationContext)"
         }
         if contains(message, anyOf: [
             "not logged in", "not signed in", "not authenticated", "authentication failed",
@@ -82,29 +83,29 @@ public enum CLIDiagnostics {
             "sign-in is missing", "auth not active", "no credentials", "login required",
             "run /login", "oauth token", "subscription authentication",
         ]) {
-            return "\(providerName)の認証設定を確認してください。アプリとTerminalの環境差が考えられます · \(authenticationContext)"
+            return (language == .english ? "Check your \(providerName) sign-in and compare the app environment with Terminal." : "\(providerName)の認証設定を確認してください。アプリとTerminalの環境差が考えられます") + " · \(authenticationContext)"
         }
         if contains(message, anyOf: [
             "prompt is too long", "input is too long", "request is too large",
             "maximum context length", "context window exceeded", "context length exceeded",
             "payload too large", "request entity too large",
         ]) {
-            return "入力が長すぎてCLIが処理できませんでした · \(measurements)"
+            return (language == .english ? "The input was too long for the CLI." : "入力が長すぎてCLIが処理できませんでした") + " · \(measurements)"
         }
         if contains(message, anyOf: ["permission denied", "operation not permitted", "eacces"]) {
-            return "CLIまたは設定ファイルへのアクセスが拒否されました · \(measurements)"
+            return (language == .english ? "Access to the CLI or its configuration was denied." : "CLIまたは設定ファイルへのアクセスが拒否されました") + " · \(measurements)"
         }
         if contains(message, anyOf: ["unknown option", "unrecognized option", "invalid option", "unknown argument", "unknown tool"]) {
-            return "\(providerName)のバージョンまたは設定を確認してください · \(measurements)"
+            return (language == .english ? "Check the \(providerName) version and settings." : "\(providerName)のバージョンまたは設定を確認してください") + " · \(measurements)"
         }
         if contains(message, anyOf: ["rate limit", "usage limit", "overloaded", "quota"]) {
-            return "\(providerName)の利用制限を確認してください · \(measurements)"
+            return (language == .english ? "Check your \(providerName) usage limit." : "\(providerName)の利用制限を確認してください") + " · \(measurements)"
         }
         if contains(message, anyOf: ["network", "connection", "socket", "dns", "timed out", "tls", "certificate"]) {
-            return "\(providerName)の接続状態を確認してください · \(measurements)"
+            return (language == .english ? "Check your connection to \(providerName)." : "\(providerName)の接続状態を確認してください") + " · \(measurements)"
         }
 
-        return "CLI終了コード: \(status) · \(measurements)"
+        return (language == .english ? "CLI exit code: \(status)" : "CLI終了コード: \(status)") + " · \(measurements)"
     }
 
     /// Names of authentication-related environment variables that are set, never their values.

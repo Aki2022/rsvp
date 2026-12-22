@@ -5,13 +5,16 @@ import RSVPCore
 struct CodexProvider: RSVPCore.AIProvider {
     let kind: AIProviderKind = .codex
     private let commandProvider: @Sendable () -> String
+    private let uiLanguage: @Sendable () -> ResolvedLanguage
     private let resolver: CodexLoginShellResolver
 
     init(
         commandProvider: @escaping @Sendable () -> String,
+        uiLanguage: @escaping @Sendable () -> ResolvedLanguage = { .japanese },
         baseEnvironment: [String: String] = ProcessInfo.processInfo.environment,
         loginShell: URL = URL(fileURLWithPath: "/bin/zsh")
     ) {
+        self.uiLanguage = uiLanguage
         self.commandProvider = commandProvider
         resolver = CodexLoginShellResolver(loginShell: loginShell, baseEnvironment: baseEnvironment)
     }
@@ -21,9 +24,9 @@ struct CodexProvider: RSVPCore.AIProvider {
             _ = try await resolver.resolve(command: configuredCommand)
             return .available
         } catch let error as CLICommandError {
-            return .unavailable(reason: error.userMessage)
+            return .unavailable(reason: error.userMessage(uiLanguage()))
         } catch {
-            return .unavailable(reason: "CodexのCLIを確認できませんでした。")
+            return .unavailable(reason: uiLanguage() == .english ? "Could not check the Codex CLI." : "CodexのCLIを確認できませんでした。")
         }
     }
 
@@ -32,11 +35,11 @@ struct CodexProvider: RSVPCore.AIProvider {
         do {
             resolved = try await resolver.resolve(command: configuredCommand)
         } catch let error as CLICommandError {
-            throw AIError.cliOrAuth(detail: error.userMessage, safeDiagnostic: nil)
+            throw AIError.cliOrAuth(detail: error.userMessage(uiLanguage()), safeDiagnostic: nil)
         } catch is CancellationError {
             throw CancellationError()
         } catch {
-            throw AIError.cliOrAuth(detail: CLICommandError.resolutionFailed.userMessage, safeDiagnostic: nil)
+            throw AIError.cliOrAuth(detail: CLICommandError.resolutionFailed.userMessage(uiLanguage()), safeDiagnostic: nil)
         }
 
         let prompt = PromptStore.assembledRequest(
@@ -49,7 +52,7 @@ struct CodexProvider: RSVPCore.AIProvider {
             do {
                 isolation = try CodexIsolation(resolved: resolved)
             } catch {
-                throw AIError.other("Codexの実行用一時フォルダを準備できませんでした。")
+                throw AIError.other(uiLanguage() == .english ? "Could not prepare a temporary folder for Codex." : "Codexの実行用一時フォルダを準備できませんでした。")
             }
             defer { isolation.remove() }
 
@@ -63,12 +66,12 @@ struct CodexProvider: RSVPCore.AIProvider {
                     standardErrorLimit: 8 * 1024, session: session
                 )
             } catch CLIProcessError.launchFailed {
-                throw AIError.cliOrAuth(detail: CLICommandError.commandNotExecutable.userMessage, safeDiagnostic: nil)
+                throw AIError.cliOrAuth(detail: CLICommandError.commandNotExecutable.userMessage(uiLanguage()), safeDiagnostic: nil)
             }
-            let output = try Self.outputText(
+            let output = try outputText(
                 from: result, request: request, prompt: prompt, resolved: resolved, isolation: isolation
             )
-            return try Self.validate(output, for: request)
+            return try validate(output, for: request)
         }
     }
 
@@ -85,12 +88,12 @@ struct CodexProvider: RSVPCore.AIProvider {
         }
     }
 
-    private static func outputText(
+    private func outputText(
         from result: CLIProcessResult, request: AIRequest, prompt: String,
         resolved: ResolvedCLICommand, isolation: CodexIsolation
     ) throws -> String {
         if result.standardOutputTruncated {
-            throw AIError.other("Codexの出力がサイズ上限を超えました。")
+            throw AIError.other(uiLanguage() == .english ? "Codex output exceeded the size limit." : "Codexの出力がサイズ上限を超えました。")
         }
         let decoder = JSONDecoder()
         let events = result.standardOutput.split(separator: 0x0A).map { try? decoder.decode(Event.self, from: $0) }
@@ -105,8 +108,8 @@ struct CodexProvider: RSVPCore.AIProvider {
         if result.status == 0, !result.inputFailed, events.allSatisfy({ $0 != nil }),
            events.last.flatMap({ $0 })?.type == "turn.completed",
            let final = events.reversed().compactMap({ $0?.finalMessage }).first {
-            guard final.utf8.count <= maximumOutputBytes(for: request.feature) else {
-                throw AIError.other("Codexの出力がサイズ上限を超えました。")
+            guard final.utf8.count <= Self.maximumOutputBytes(for: request.feature) else {
+                throw AIError.other(uiLanguage() == .english ? "Codex output exceeded the size limit." : "Codexの出力がサイズ上限を超えました。")
             }
             let output = final.trimmingCharacters(in: .whitespacesAndNewlines)
             if !output.isEmpty { return output }
@@ -129,7 +132,10 @@ struct CodexProvider: RSVPCore.AIProvider {
             inputFailed: result.inputFailed, requestByteCount: prompt.utf8.count,
             standardOutputByteCount: result.standardOutputByteCount,
             standardErrorByteCount: result.standardErrorByteCount,
-            authenticationContext: isolation.hasOAuthFile ? "OAuthファイルあり" : "OAuthファイルなし"
+            authenticationContext: uiLanguage() == .english
+                ? (isolation.hasOAuthFile ? "OAuth file present" : "No OAuth file")
+                : (isolation.hasOAuthFile ? "OAuthファイルあり" : "OAuthファイルなし"),
+            language: uiLanguage()
         )
         let message = sanitized.lowercased()
         if result.status != 0, !result.inputFailed {
@@ -170,7 +176,7 @@ struct CodexProvider: RSVPCore.AIProvider {
         }
     }
 
-    private static func validate(_ output: String, for request: AIRequest) throws -> String {
+    private func validate(_ output: String, for request: AIRequest) throws -> String {
         switch request.feature {
         case .summary:
             return output
@@ -178,22 +184,22 @@ struct CodexProvider: RSVPCore.AIProvider {
             do {
                 return try DiagramHTMLValidator.prepare(output)
             } catch {
-                throw AIError.other("図解の形式が正しくないため表示できませんでした。")
+                throw AIError.other(uiLanguage() == .english ? "The diagram format is invalid." : "図解の形式が正しくないため表示できませんでした。")
             }
         case .quiz:
             let quiz: Quiz
             do {
                 quiz = try Quiz.decode(output)
             } catch {
-                throw AIError.other("クイズの形式が正しくないため表示できませんでした。")
+                throw AIError.other(uiLanguage() == .english ? "The quiz format is invalid." : "クイズの形式が正しくないため表示できませんでした。")
             }
             switch QuizQuestionCount.outcome(target: request.targetQuizCount, generated: quiz.questions.count) {
             case .insufficient:
-                throw AIError.other("本文に根拠のある問題が足りないため、クイズを作れませんでした。")
+                throw AIError.other(uiLanguage() == .english ? "Too few questions were supported by the text to make a quiz." : "本文に根拠のある問題が足りないため、クイズを作れませんでした。")
             case .accept(let count):
                 let limited = Quiz(questions: Array(quiz.questions.prefix(count)))
                 guard let data = try? JSONEncoder().encode(limited) else {
-                    throw AIError.other("クイズの形式が正しくないため表示できませんでした。")
+                    throw AIError.other(uiLanguage() == .english ? "The quiz format is invalid." : "クイズの形式が正しくないため表示できませんでした。")
                 }
                 return String(decoding: data, as: UTF8.self)
             }

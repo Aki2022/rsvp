@@ -248,6 +248,23 @@ private struct AISettingsTab: View {
                     AvailabilityRow(kind: kind, availability: (refreshed ?? availability)[kind])
                 }
 
+                let statuses = refreshed ?? availability
+                if case .unavailable? = statuses[settings.selectedProvider],
+                   let alternative = AIProviderKind.allCases.first(where: { statuses[$0] == .available }) {
+                    VStack(alignment: .leading) {
+                        Text("settings.ai.switch.reason")
+                        if alternative != .appleFoundationModels {
+                            Text("settings.ai.switch.external").font(.callout)
+                        }
+                        Button {
+                            settings.selectedProvider = alternative
+                        } label: {
+                            let name = Text(LocalizedStringKey(SettingsPresentation.providerNameKey(alternative)))
+                            Text("settings.ai.switch.button \(name)")
+                        }
+                    }
+                }
+
                 if let refresh {
                     Button("settings.ai.recheck") {
                         Task { refreshed = await refresh() }
@@ -321,7 +338,7 @@ private struct AISettingsTab: View {
             }
         }
         .formStyle(.grouped)
-        .task {
+        .task(id: settings.resolvedLanguage()) {
             if let refresh {
                 refreshed = await refresh()
             }
