@@ -77,13 +77,13 @@ final class AppleFoundationModelsProvider: AIProvider {
         let language = request.language
         let source = TextCleaner.removingURLs(from: request.sourceText)
         guard !source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw AIError.other(AFMMessages.emptySource(language: language))
+            throw AIError.other(AFMMessages.emptySource(language: uiLanguage()))
         }
 
         // Token counting needs the on-device model, so it must be usable for every route.
         let onDevice = backend.onDeviceAvailability()
         guard onDevice == .available else {
-            throw AIError.other(AFMMessages.onDeviceUnavailable(onDevice, language: language))
+            throw AIError.other(AFMMessages.onDeviceUnavailable(onDevice, language: uiLanguage()))
         }
 
         let tokensPerCharacter = try await measureTokensPerCharacter(source)
@@ -92,7 +92,8 @@ final class AppleFoundationModelsProvider: AIProvider {
             usage: usage,
             configuration: configuration,
             request: request,
-            tokensPerCharacter: tokensPerCharacter
+            tokensPerCharacter: tokensPerCharacter,
+            messageLanguage: uiLanguage()
         )
         let onDeviceBudget = AFMTargetBudget(target: .onDevice, contextSize: backend.onDeviceContextSize, safetyFactor: 1.0)
 
@@ -120,7 +121,7 @@ final class AppleFoundationModelsProvider: AIProvider {
             let cloudBudget = AFMTargetBudget(target: .cloud, contextSize: contextSize, safetyFactor: configuration.cloudTokenSafetyFactor)
             return try await run(request, source: source, pipeline: pipeline, budget: cloudBudget)
         case .declinedDiagramCloudUnavailable:
-            throw diagramDeclined(cloud, language: language)
+            throw diagramDeclined(cloud, language: uiLanguage())
         }
     }
 
@@ -133,12 +134,12 @@ final class AppleFoundationModelsProvider: AIProvider {
             let batches = try await pipeline.quizBatches(source, count: target, budget: budget)
             switch QuizQuestionDeduplicator.merge(batches, targetCount: target) {
             case .failure(.insufficient(let generated)):
-                throw AIError.other(AFMMessages.insufficientQuestions(generated: generated, language: request.language))
+                throw AIError.other(AFMMessages.insufficientQuestions(generated: generated, language: uiLanguage()))
             case .success(let questions):
                 do {
                     return try AFMQuizValidation.validatedJSON(for: questions)
                 } catch {
-                    throw AIError.other(AFMMessages.invalidQuiz(language: request.language))
+                    throw AIError.other(AFMMessages.invalidQuiz(language: uiLanguage()))
                 }
             }
         case .diagram:

@@ -8,16 +8,18 @@ enum CLICommandError: Error, Equatable, Sendable {
     case commandNotExecutable
     case resolutionFailed
 
-    var userMessage: String {
+    var userMessage: String { userMessage(.japanese) }
+
+    func userMessage(_ language: ResolvedLanguage) -> String {
         switch self {
         case .invalidCommand:
-            "CLIのパスの形式が正しくありません。コマンド名か、実行可能ファイルの絶対パスを入力してください。"
+            language == .english ? "Enter a command name or the absolute path to an executable." : "CLIのパスの形式が正しくありません。コマンド名か、実行可能ファイルの絶対パスを入力してください。"
         case .commandNotFound:
-            "ログインシェルのPATHにCLIが見つかりません。設定画面でCLIの絶対パスを指定してください。"
+            language == .english ? "CLI not found on the login shell PATH. Enter its absolute path in Settings → AI." : "ログインシェルのPATHにCLIが見つかりません。設定画面でCLIの絶対パスを指定してください。"
         case .commandNotExecutable:
-            "CLIを実行できません。設定画面のパスと実行権限を確認してください。"
+            language == .english ? "Cannot run the CLI. Check its path and execute permission." : "CLIを実行できません。設定画面のパスと実行権限を確認してください。"
         case .resolutionFailed:
-            "ログインシェルからCLIの実行環境を取得できませんでした。"
+            language == .english ? "Could not load the CLI environment from the login shell." : "ログインシェルからCLIの実行環境を取得できませんでした。"
         }
     }
 }

@@ -110,7 +110,15 @@ check_clean_main() {
 # release_notes <repo> <last tag or "">: feat and fix subjects since the tag, as a Markdown list.
 release_notes() {
   local repo="$1" tag="$2" notes
-  if [ -z "$tag" ]; then echo "- First version with automatic updates."; return 0; fi
+  if [ -z "$tag" ]; then
+    local first="$repo/RSVPApp/Distribution/RELEASE-NOTES-FIRST.md"
+    if [ -s "$first" ]; then
+      cat "$first"
+    else
+      echo "- First version with automatic updates."
+    fi
+    return
+  fi
   notes="$(git -C "$repo" log --first-parent --format='%s' "$tag..HEAD" | grep -E '^(feat|fix)(\(|:|!)' | sed 's/^/- /' || true)"
   if [ -n "$notes" ]; then echo "$notes"; else echo "- Maintenance release."; fi
 }

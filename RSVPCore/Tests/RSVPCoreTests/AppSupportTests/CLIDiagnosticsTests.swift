@@ -81,7 +81,8 @@ struct CLIDiagnosticsTests {
         stdout: String = "",
         status: Int32 = 1,
         inputFailed: Bool = false,
-        providerName: String = "CLI"
+        providerName: String = "CLI",
+        language: ResolvedLanguage = .japanese
     ) -> String {
         CLIDiagnostics.detail(
             providerName: providerName,
@@ -92,7 +93,8 @@ struct CLIDiagnosticsTests {
             requestByteCount: 2_048,
             standardOutputByteCount: 500,
             standardErrorByteCount: 10,
-            authenticationContext: "認証用の環境変数: なし"
+            authenticationContext: "認証用の環境変数: なし",
+            language: language
         )
     }
 
@@ -115,6 +117,12 @@ struct CLIDiagnosticsTests {
 
         #expect(message.contains(expectedFragment))
         #expect(!message.contains("CLI終了コード"))
+    }
+
+    @Test func englishFailureDoesNotExposeStderr() {
+        let message = Self.detail(stderr: "permission denied: private example", language: .english)
+        #expect(message.contains("Access"))
+        #expect(!message.contains("private example"))
     }
 
     @Test func inputFailureTakesPrecedenceOverStderrCategory() {

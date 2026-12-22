@@ -22,6 +22,7 @@ Turn on **Settings → Reading → Read aloud with synchronized text** to hear n
 
 Optional usage statistics in Settings → History start off. Enabling them counts completed readings, speech use and quiz results on this Mac for the last 90 UTC days, starting with the next reading. Turning them off removes the counts without deleting reading history. No statistics are sent.
 
+- After setup, opening or reopening the app from Finder or Raycast reads the clipboard locally by default. Turn this off in Settings → Launch. Opening the app never sends text to AI.
 - Open File checks the clipboard for a note reference. Opening `rsvp-clipboard://read` also starts reading. Check which note is displayed before using AI.
 - Reading runs locally without an AI subscription. Reading history excludes the source text. Diagrams open in your browser as temporary HTML files.
 - To keep text on your Mac, leave the AI provider set to Apple Foundation Models, the default. Apple cloud processing is unavailable in this beta.
@@ -36,6 +37,8 @@ Optional usage statistics in Settings → History start off. Enabling them count
 ## Install the public beta
 
 Verify the source and published SHA-256 first. Stop if they do not match. Unzip the beta, drag **RSVP Clipboard.app** to Applications and open it. It is self-signed and not notarized, so allow it once in System Settings › Privacy & Security › Open Anyway. `INSTALL.txt` in the zip has the steps and the uninstall instructions.
+
+Issues and contact: https://github.com/Aki2022/rsvp/issues (include version and error details, without clipboard text).
 
 ## Develop
 

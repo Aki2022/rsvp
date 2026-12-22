@@ -456,7 +456,8 @@ final class ReaderViewModelTests: XCTestCase {
 private final class MockPasteboard: PasteboardProviding {
     var accessBehavior: NSPasteboard.AccessBehavior = .default
     var string: String?
-    var types: [NSPasteboard.PasteboardType]? { string == nil ? nil : [.string] }
+    var markers: [NSPasteboard.PasteboardType] = []
+    var types: [NSPasteboard.PasteboardType]? { string == nil ? nil : [.string] + markers }
     private(set) var readCount = 0
 
     func string(forType dataType: NSPasteboard.PasteboardType) -> String? {
@@ -531,6 +532,17 @@ final class OpenReaderTests: XCTestCase {
             try? FileManager.default.removeItem(at: tempDir)
         }
         return Harness(state: state, pasteboard: pasteboard, notices: notices, presenters: { created })
+    }
+
+    func testProtectedClipboardIsSkippedOnlyOnOpen() {
+        let harness = makeHarness()
+        harness.pasteboard.string = "one two three"
+        harness.pasteboard.markers = [.init("org.nspasteboard.ConcealedType")]
+        harness.state.readClipboard(onOpen: true)
+        XCTAssertEqual(harness.pasteboard.readCount, 0)
+        XCTAssertEqual(harness.notices.notices, [.protected])
+        harness.state.readClipboard()
+        XCTAssertTrue(harness.state.isReaderOpen)
     }
 
     func testReadingTheClipboardOpensOneReader() throws {

@@ -111,7 +111,8 @@ private struct Harness {
         cloudEnabled: Bool = true,
         consentAnswer: Bool = true,
         alreadyConsented: Bool = false,
-        cloudCallCeiling: Int? = nil
+        cloudCallCeiling: Int? = nil,
+        screenLanguage: ResolvedLanguage = .japanese
     ) {
         configure(backend)
         let counter = AFMUsageCounter(cloudCallCeiling: cloudCallCeiling)
@@ -126,7 +127,7 @@ private struct Harness {
                 requests.withValue { $0 += 1 }
                 return consentAnswer
             },
-            uiLanguage: { .japanese }
+            uiLanguage: { screenLanguage }
         )
     }
 
@@ -559,12 +560,16 @@ final class AFMProviderCloudGatingTests: XCTestCase {
         XCTAssertGreaterThan(harness.usage.onDeviceCalls, 0)
 
         for language in [ResolvedLanguage.japanese, .english] {
+            let diagram = Harness(configure: { $0.cloud = .missingEntitlement }, screenLanguage: language)
+            let content: ResolvedLanguage = language == .english ? .japanese : .english
             do {
-                _ = try await harness.provider.generate(harness.request("本文。", feature: .diagram, language: language))
+                _ = try await diagram.provider.generate(diagram.request("本文。", feature: .diagram, language: content))
                 XCTFail("expected diagram decline")
             } catch {
                 XCTAssertEqual(error as? AIError, .other(AFMMessages.diagramDeclined(.missingCloudEntitlement, language: language)))
             }
+            XCTAssertEqual(diagram.consentRequests.value, 0)
+            XCTAssertEqual(diagram.usage.cloudCalls, 0)
         }
         XCTAssertEqual(harness.consentRequests.value, 0)
         XCTAssertEqual(harness.usage.cloudCalls, 0)

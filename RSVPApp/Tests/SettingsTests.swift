@@ -83,6 +83,7 @@ final class SettingsTests: XCTestCase {
         XCTAssertFalse(store.cloudConsentGranted)
         XCTAssertEqual(store.claudeCLIPath, "")
         XCTAssertEqual(store.codexCLIPath, "")
+        XCTAssertTrue(store.readOnOpen)
         XCTAssertFalse(store.onboardingCompleted)
         XCTAssertFalse(store.promptMigrationNoticeShown)
     }
@@ -101,6 +102,7 @@ final class SettingsTests: XCTestCase {
         store.cloudConsentGranted = true
         store.claudeCLIPath = "/opt/tools/claude"
         store.codexCLIPath = "/opt/tools/codex"
+        store.readOnOpen = false
         store.onboardingCompleted = true
         store.promptMigrationNoticeShown = true
 
@@ -117,6 +119,7 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(reloaded.cloudConsentGranted)
         XCTAssertEqual(reloaded.claudeCLIPath, "/opt/tools/claude")
         XCTAssertEqual(reloaded.codexCLIPath, "/opt/tools/codex")
+        XCTAssertFalse(reloaded.readOnOpen)
         XCTAssertTrue(reloaded.onboardingCompleted)
         XCTAssertTrue(reloaded.promptMigrationNoticeShown)
     }

@@ -23,14 +23,50 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
     }
 
+    private var receivedURL = false
+    private var loginLaunch = false
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        loginLaunch = OpenPolicy.isLogin(NSAppleEventManager.shared().currentAppleEvent)
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Unit tests host this app; they register their own shortcuts.
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        let login = loginLaunch || OpenPolicy.isLogin(event)
+        let url = event?.eventID == AEEventID(kAEGetURL)
+        let update = SparkleUpdater.consumeRelaunch()
         appState.start()
+        guard appState.settingsStore.onboardingCompleted else { return }
+        // Let AppKit dispatch the initial URL before considering an ordinary open.
+        DispatchQueue.main.async { [self] in
+            handleOpen(login: login, update: update, url: url || receivedURL)
+        }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        handleOpen()
+        return false
+    }
+
+    private func handleOpen(login: Bool = false, update: Bool = false, url: Bool = false) {
+        let policy = OpenPolicy(
+            testing: ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil,
+            login: login, update: update, url: url,
+            onboarding: !appState.settingsStore.onboardingCompleted,
+            disabled: !appState.settingsStore.readOnOpen, reader: appState.isReaderOpen
+        )
+        switch policy.action {
+        case .skip:
+            if policy.onboarding && !policy.testing && !login && !update && !url { appState.openOnboarding() }
+        case .focus, .read: appState.readClipboard(onOpen: true)
+        }
     }
 
     /// `rsvp-clipboard://read` from Raycast Quicklinks or `open`. Delivered after launch finishes.
     func application(_ application: NSApplication, open urls: [URL]) {
+        receivedURL = true
         for url in urls {
             appState.handleOpenURL(url)
         }
@@ -170,5 +206,29 @@ enum HotkeyDisplay {
     /// Human readable form, delegating to `HotkeyFormatter`.
     static func text(keyCode: UInt32, carbonModifiers: UInt32) -> String {
         HotkeyFormatter.text(keyCode: keyCode, carbonModifiers: carbonModifiers)
+    }
+}
+
+struct OpenPolicy {
+    enum Action { case skip, focus, read }
+    var testing = false, login = false, update = false, url = false
+    var onboarding = false, disabled = false, reader = false
+
+    var action: Action {
+        if testing || login || update || url || onboarding { return .skip }
+        if reader { return .focus }
+        return disabled ? .skip : .read
+    }
+
+    static func protected(_ types: [NSPasteboard.PasteboardType]) -> Bool {
+        types.contains { ["org.nspasteboard.ConcealedType", "org.nspasteboard.TransientType"].contains($0.rawValue) }
+    }
+
+    static func isLogin(_ event: NSAppleEventDescriptor?) -> Bool {
+        guard let event, event.eventID == AEEventID(kAEOpenApplication) else { return false }
+        let key = AEKeyword(keyAELaunchedAsLogInItem)
+        let data = event.paramDescriptor(forKeyword: AEKeyword(keyAEPropData))
+        return event.paramDescriptor(forKeyword: key) != nil
+            || data?.forKeyword(key) != nil || data?.enumCodeValue == key
     }
 }

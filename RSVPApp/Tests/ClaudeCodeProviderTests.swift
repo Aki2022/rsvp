@@ -130,18 +130,22 @@ final class ClaudeCodeProviderTests: XCTestCase {
 
     // MARK: - Availability (no model call)
 
-    func testAvailabilityIsUnavailableWhenCommandIsBlank() async {
-        let provider = ClaudeCodeProvider(commandProvider: { "   " }, baseEnvironment: [:])
-
-        let availability = await provider.availability()
-
-        guard case .unavailable(let reason) = availability else {
-            return XCTFail("blank command reported as available")
-        }
-        XCTAssertTrue(reason.contains("設定"), reason)
+    func testBlankCommandUsesLoginShellForCheckAndGeneration() async throws {
+        let fixture = try makeFixture()
+        try fixture.writeResponse("ok")
+        try FileManager.default.copyItem(at: fixture.fakeCommand, to: fixture.bin.appendingPathComponent("claude"))
+        let provider = ClaudeCodeProvider(commandProvider: { " " }, baseEnvironment: fixture.baseEnvironment)
+        let status = await provider.availability()
+        XCTAssertEqual(status, .available)
+        guard status == .available else { return }
+        let output = try await provider.generate(sampleRequest(feature: .summary))
+        XCTAssertEqual(output, "ok")
     }
 
     func testAvailabilityIsUnavailableForInvalidOrMissingCommands() async throws {
+        let english = ClaudeCodeProvider(commandProvider: { "invalid command" }, uiLanguage: { .english })
+        guard case .unavailable(let message) = await english.availability() else { return XCTFail() }
+        XCTAssertTrue(message.contains("command"))
         let fixture = try makeFixture()
 
         let invalid = ClaudeCodeProvider(commandProvider: { "claude; rm -rf x" }, baseEnvironment: fixture.baseEnvironment)

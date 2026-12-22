@@ -53,6 +53,19 @@ final class InactiveUpdater: AppUpdating {
 final class SparkleUpdater: NSObject, AppUpdating, SPUUpdaterDelegate {
     nonisolated static let earlyDefaultsKey = "rsvp.update.receivesEarly"
 
+    private static let relaunchKey = "rsvp.update.relaunch"
+
+    func updaterWillRelaunchApplication(_ updater: SPUUpdater) {
+        AppDataLocation.current.makeDefaults()?.set(true, forKey: Self.relaunchKey)
+    }
+
+    static func consumeRelaunch() -> Bool {
+        let defaults = AppDataLocation.current.makeDefaults()
+        guard defaults?.bool(forKey: relaunchKey) == true else { return false }
+        defaults?.removeObject(forKey: relaunchKey)
+        return true
+    }
+
     private var controller: SPUStandardUpdaterController!
 
     override init() {

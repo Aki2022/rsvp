@@ -30,33 +30,33 @@ struct ClaudeCodeProvider: RSVPCore.AIProvider {
     private static let maximumDiagnosticBytes = 8 * 1024
 
     private let commandProvider: @Sendable () -> String
+    private let uiLanguage: @Sendable () -> ResolvedLanguage
     private let resolver: LoginShellResolver
 
     /// - Parameters:
-    ///   - commandProvider: The configured CLI command, read at each call. Blank means not configured.
+    ///   - commandProvider: The configured CLI command, read at each call. Blank uses claude.
     ///   - baseEnvironment: The environment the login shell and the CLI start from. Tests inject an isolated one.
     ///   - loginShell: The shell used to resolve the command and its environment.
     init(
         commandProvider: @escaping @Sendable () -> String,
+        uiLanguage: @escaping @Sendable () -> ResolvedLanguage = { .japanese },
         baseEnvironment: [String: String] = ProcessInfo.processInfo.environment,
         loginShell: URL = URL(fileURLWithPath: "/bin/zsh")
     ) {
+        self.uiLanguage = uiLanguage
         self.commandProvider = commandProvider
         self.resolver = LoginShellResolver(loginShell: loginShell, baseEnvironment: baseEnvironment)
     }
 
     func availability() async -> ProviderAvailability {
         let command = configuredCommand
-        guard !command.isEmpty else {
-            return .unavailable(reason: "Claude CodeのCLIパスが設定されていません。設定画面でパスを入力してください。")
-        }
         do {
             _ = try await resolver.resolve(command: command)
             return .available
         } catch let error as CLICommandError {
-            return .unavailable(reason: error.userMessage)
+            return .unavailable(reason: error.userMessage(uiLanguage()))
         } catch {
-            return .unavailable(reason: "Claude CodeのCLIを確認できませんでした。")
+            return .unavailable(reason: uiLanguage() == .english ? "Could not check the Claude Code CLI." : "Claude CodeのCLIを確認できませんでした。")
         }
     }
 
@@ -66,7 +66,7 @@ struct ClaudeCodeProvider: RSVPCore.AIProvider {
         do {
             resolved = try await resolver.resolve(command: command)
         } catch let error as CLICommandError {
-            throw AIError.cliOrAuth(detail: error.userMessage, safeDiagnostic: nil)
+            throw AIError.cliOrAuth(detail: error.userMessage(uiLanguage()), safeDiagnostic: nil)
         }
 
         let prompt = PromptStore.assembledRequest(
@@ -82,33 +82,38 @@ struct ClaudeCodeProvider: RSVPCore.AIProvider {
         defer { CLIWorkingDirectory.remove(workingDirectory) }
 
         let result = try await CLIProcessRunner.runInBackground { session in
-            try CLIProcessRunner.run(
-                executable: resolved.executable,
-                arguments: Self.arguments,
-                environment: resolved.environment,
-                currentDirectory: workingDirectory,
-                standardInput: promptData,
-                standardOutputLimit: outputLimit,
-                standardErrorLimit: Self.maximumDiagnosticBytes,
-                session: session
-            )
+            do {
+                return try CLIProcessRunner.run(
+                    executable: resolved.executable,
+                    arguments: Self.arguments,
+                    environment: resolved.environment,
+                    currentDirectory: workingDirectory,
+                    standardInput: promptData,
+                    standardOutputLimit: outputLimit,
+                    standardErrorLimit: Self.maximumDiagnosticBytes,
+                    session: session
+                )
+            } catch CLIProcessError.launchFailed {
+                throw AIError.cliOrAuth(detail: CLICommandError.commandNotExecutable.userMessage(uiLanguage()), safeDiagnostic: nil)
+            }
         }
 
-        let output = try Self.outputText(from: result, request: request, prompt: prompt, environment: resolved.environment)
-        return try Self.validated(output, for: request)
+        let output = try outputText(from: result, request: request, prompt: prompt, environment: resolved.environment)
+        return try validated(output, for: request)
     }
 
     // MARK: - Configuration
 
     private var configuredCommand: String {
-        commandProvider().trimmingCharacters(in: .whitespacesAndNewlines)
+        let command = commandProvider().trimmingCharacters(in: .whitespacesAndNewlines)
+        return command.isEmpty ? "claude" : command
     }
 
     private func makeWorkingDirectory() throws -> URL {
         do {
             return try CLIWorkingDirectory.makeEmpty()
         } catch {
-            throw AIError.other("作業用の一時フォルダを作れませんでした。")
+            throw AIError.other(uiLanguage() == .english ? "Could not create a temporary working folder." : "作業用の一時フォルダを作れませんでした。")
         }
     }
 
@@ -123,7 +128,7 @@ struct ClaudeCodeProvider: RSVPCore.AIProvider {
     // MARK: - Result mapping
 
     /// Returns the stdout text for a successful run. Every other outcome becomes an `AIError` with a redacted diagnostic.
-    private static func outputText(
+    private func outputText(
         from result: CLIProcessResult,
         request: AIRequest,
         prompt: String,
@@ -151,7 +156,8 @@ struct ClaudeCodeProvider: RSVPCore.AIProvider {
             requestByteCount: prompt.utf8.count,
             standardOutputByteCount: result.standardOutputByteCount,
             standardErrorByteCount: result.standardErrorByteCount,
-            authenticationContext: authenticationContext(from: environment)
+            authenticationContext: Self.authenticationContext(from: environment, language: uiLanguage()),
+            language: uiLanguage()
         )
         let excerpt = CLIDiagnostics.safeStandardErrorExcerpt(
             standardError,
@@ -161,14 +167,14 @@ struct ClaudeCodeProvider: RSVPCore.AIProvider {
         let safeDiagnostic = excerpt.isEmpty ? nil : excerpt
 
         let message = (standardError.isEmpty ? standardOutput : standardError).lowercased()
-        if containsAny(message, contextExceededTerms) { throw AIError.contextExceeded }
-        if containsAny(message, rateLimitedTerms) { throw AIError.rateLimited(resetAt: nil) }
-        if containsAny(message, networkTerms) { throw AIError.networkOrTimeout }
+        if Self.containsAny(message, Self.contextExceededTerms) { throw AIError.contextExceeded }
+        if Self.containsAny(message, Self.rateLimitedTerms) { throw AIError.rateLimited(resetAt: nil) }
+        if Self.containsAny(message, Self.networkTerms) { throw AIError.networkOrTimeout }
         throw AIError.cliOrAuth(detail: detail, safeDiagnostic: safeDiagnostic)
     }
 
     /// Checks the output for its feature. A partial or malformed result is never returned.
-    private static func validated(_ output: String, for request: AIRequest) throws -> String {
+    private func validated(_ output: String, for request: AIRequest) throws -> String {
         switch request.feature {
         case .summary:
             return output
@@ -176,22 +182,22 @@ struct ClaudeCodeProvider: RSVPCore.AIProvider {
             do {
                 return try DiagramHTMLValidator.prepare(output)
             } catch {
-                throw AIError.other("図解の形式が正しくないため表示できませんでした。")
+                throw AIError.other(uiLanguage() == .english ? "The diagram format is invalid." : "図解の形式が正しくないため表示できませんでした。")
             }
         case .quiz:
             let quiz: Quiz
             do {
                 quiz = try Quiz.decode(output)
             } catch {
-                throw AIError.other("クイズの形式が正しくないため表示できませんでした。")
+                throw AIError.other(uiLanguage() == .english ? "The quiz format is invalid." : "クイズの形式が正しくないため表示できませんでした。")
             }
             switch QuizQuestionCount.outcome(target: request.targetQuizCount, generated: quiz.questions.count) {
             case .insufficient:
-                throw AIError.other("本文に根拠のある問題が足りないため、クイズを作れませんでした。")
+                throw AIError.other(uiLanguage() == .english ? "Too few questions were supported by the text to make a quiz." : "本文に根拠のある問題が足りないため、クイズを作れませんでした。")
             case .accept(let count):
                 let limited = Quiz(questions: Array(quiz.questions.prefix(count)))
                 guard let data = try? JSONEncoder().encode(limited) else {
-                    throw AIError.other("クイズの形式が正しくないため表示できませんでした。")
+                    throw AIError.other(uiLanguage() == .english ? "The quiz format is invalid." : "クイズの形式が正しくないため表示できませんでした。")
                 }
                 return String(decoding: data, as: UTF8.self)
             }
@@ -199,7 +205,7 @@ struct ClaudeCodeProvider: RSVPCore.AIProvider {
     }
 
     /// Says where the login came from, never the names or values of the variables.
-    static func authenticationContext(from environment: [String: String]) -> String {
+    static func authenticationContext(from environment: [String: String], language: ResolvedLanguage = .japanese) -> String {
         let configDirectory = environment["CLAUDE_CONFIG_DIR"]?.isEmpty == false ? "custom" : "default"
         let hasAccessToken = environment["CLAUDE_CODE_OAUTH_TOKEN"]?.isEmpty == false
         let hasRefreshToken = environment["CLAUDE_CODE_OAUTH_REFRESH_TOKEN"]?.isEmpty == false
@@ -210,7 +216,7 @@ struct ClaudeCodeProvider: RSVPCore.AIProvider {
         case (false, true): oauth = "refresh-only"
         case (false, false): oauth = "none"
         }
-        return "login-zsh · config=\(configDirectory) · OAuth env=\(oauth) · Keychain=未確認"
+        return "login-zsh · config=\(configDirectory) · OAuth env=\(oauth) · Keychain=\(language == .english ? "unchecked" : "未確認")"
     }
 
     private static func containsAny(_ message: String, _ terms: [String]) -> Bool {

@@ -8,6 +8,7 @@ enum ClipboardNotice: Equatable {
     case denied
     case alwaysDenied
     case emptyText
+    case protected
     case urlsOnly
     /// A note file is taking long to read (typically a cloud file being downloaded).
     case noteLoading
@@ -28,6 +29,7 @@ enum ClipboardNotice: Equatable {
         case .denied: "notice.denied.title"
         case .alwaysDenied: "notice.alwaysDenied.title"
         case .emptyText: "notice.emptyText.title"
+        case .protected: "notice.protected.title"
         case .urlsOnly: "notice.urlsOnly.title"
         case .noteLoading: "notice.note.loading.title"
         case .noteFailed: "notice.note.failed.title"
@@ -39,6 +41,7 @@ enum ClipboardNotice: Equatable {
         case .denied: "notice.denied.message"
         case .alwaysDenied: "notice.alwaysDenied.message"
         case .emptyText: "notice.emptyText.message"
+        case .protected: "notice.protected.message"
         case .urlsOnly: "notice.urlsOnly.message"
         case .noteLoading: "notice.note.loading.message"
         case let .noteFailed(failure): Self.messageKey(for: failure)

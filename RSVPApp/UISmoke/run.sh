@@ -265,6 +265,14 @@ pass "rsvp-clipboard://read reads the clipboard in the running app"
 "$AX" "$PID" close "$READER" || fail "could not close the Reader"
 wait_until "Reader closes" 5 reader_closed
 
+printf 'November oscar reopenwordend' | pbcopy
+open "$APP"
+wait_until "Reopen starts the Reader" 10 reader_open
+wait_until "Reopen reads the new clipboard" 30 window_shows "$READER" "reopenwordend"
+pass "Opening the running app reads the clipboard"
+"$AX" "$PID" close "$READER" || fail "could not close the Reader"
+wait_until "Reader closes" 5 reader_closed
+
 # --- Quit ----------------------------------------------------------------------
 menu "$(L menu.quit)"
 wait_until "Quit ends the app" 10 bash -c "! kill -0 $PID"
