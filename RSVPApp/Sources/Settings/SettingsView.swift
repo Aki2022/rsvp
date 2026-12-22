@@ -160,6 +160,7 @@ private struct LaunchSettingsTab: View {
             }
 
             Section("settings.launch.section") {
+                Toggle("settings.launch.readOnOpen", isOn: $settings.readOnOpen)
                 Toggle("settings.launch.loginItem", isOn: Binding(
                     get: { loginEnabled },
                     set: { setLoginItem($0) }

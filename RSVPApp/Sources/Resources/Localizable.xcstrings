@@ -52,6 +52,57 @@
         }
       }
     },
+    "settings.launch.readOnOpen": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリを開いたときにクリップボードを読む"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read the clipboard when you open the app"
+          }
+        }
+      }
+    },
+    "notice.protected.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み取りをスキップしました"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clipboard skipped"
+          }
+        }
+      }
+    },
+    "notice.protected.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリップボードの内容は非公開または一時的なものとして指定されています。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The clipboard is marked private or temporary."
+          }
+        }
+      }
+    },
     "metrics.quiz": {
       "extractionState": "manual",
       "localizations": {

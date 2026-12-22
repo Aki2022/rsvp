@@ -756,3 +756,34 @@ final class OnboardingWindowControllerTests: XCTestCase {
         XCTAssertEqual(fixture?.recorder.finishes, 1)
     }
 }
+
+final class OpenPolicyTests: XCTestCase {
+    func testOpenDecisions() {
+        var policy = OpenPolicy()
+        XCTAssertEqual(policy.action, .read)
+        for key in [\OpenPolicy.testing, \.login, \.update, \.url, \.onboarding, \.disabled] {
+            var blocked = policy
+            blocked[keyPath: key] = true
+            XCTAssertEqual(blocked.action, .skip)
+        }
+        policy.reader = true
+        XCTAssertEqual(policy.action, .focus)
+        policy.disabled = true
+        XCTAssertEqual(policy.action, .focus)
+        for marker in ["ConcealedType", "TransientType"] {
+            XCTAssertTrue(OpenPolicy.protected([.init("org.nspasteboard." + marker)]))
+        }
+        XCTAssertFalse(OpenPolicy.protected([.string]))
+    }
+
+    func testLoginEvent() {
+        let event = NSAppleEventDescriptor(eventClass: AEEventClass(kCoreEventClass), eventID: AEEventID(kAEOpenApplication), targetDescriptor: nil, returnID: AEReturnID(kAutoGenerateReturnID), transactionID: AETransactionID(kAnyTransactionID))
+        XCTAssertFalse(OpenPolicy.isLogin(event))
+        event.setParam(.init(enumCode: OSType(keyAELaunchedAsLogInItem)), forKeyword: AEKeyword(keyAEPropData))
+        XCTAssertTrue(OpenPolicy.isLogin(event))
+        let data = NSAppleEventDescriptor.record()
+        data.setDescriptor(.init(boolean: true), forKeyword: AEKeyword(keyAELaunchedAsLogInItem))
+        event.setParam(data, forKeyword: AEKeyword(keyAEPropData))
+        XCTAssertTrue(OpenPolicy.isLogin(event))
+    }
+}

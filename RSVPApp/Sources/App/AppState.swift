@@ -152,7 +152,7 @@ final class AppState {
     }
 
     /// The menu item and the hotkey both end up here.
-    func readClipboard() {
+    func readClipboard(onOpen: Bool = false) {
         // An open Reader keeps its session: only bring it forward. The clipboard is
         // not even read, so no access prompt appears for a request that changes nothing.
         if let readerPresenter {
@@ -160,6 +160,11 @@ final class AppState {
             return
         }
 
+        if onOpen && clipboardReader.isProtected {
+            clipboardNotice = .protected
+            noticePresenter.show(.protected)
+            return
+        }
         let result = clipboardReader.read()
         if case let .fileReference(reference) = result {
             readNote(reference)

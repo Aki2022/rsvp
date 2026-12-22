@@ -13,6 +13,7 @@ Appleシリコン搭載のMac、macOS 26.4以降が必要です。自己署名�
    もう一度確認が出たら「開く」を押し、Mac のパスワードを入れます。（初回だけ必要です）
 3. 画面の案内（5 ステップ）に沿って進めます。アプリはメニューバー（本のアイコン）に常駐します。
 初回は機密情報を含まない短文をコピーして Control + Option + R で試してください。
+初期設定後は、Finder や Raycast からアプリを開くと、起動済みでも既定でクリップボードを端末内で読みます。設定 → 起動でオフにできます。開くだけで AI に本文を送ることはありません。
 読取リンクや「ファイルを開く」でもクリップボードを参照します。履歴には本文を保存しません。
 履歴画面で全件削除できます。書き出したCSVは別途削除してください。任意の利用統計は初期オフで、直近90日分をこのMacにのみ保存し、オフにすると消去します。
 既定のAIは端末内で動作します。Claude Code・CodexでAI機能を使うと本文と指示をそれぞれAnthropic・OpenAIに送信します。図解は一時HTMLをブラウザで開きます。
@@ -35,6 +36,7 @@ Stop if the source is uncertain, the checksum differs, or macOS reports damage o
    Confirm with Open and your Mac password. (Needed only the first time.)
 3. Follow the 5-step welcome. The app lives in the menu bar (book icon).
 Try Control + Option + R with a short, non-sensitive sentence first.
+After setup, opening or reopening the app from Finder or Raycast reads the clipboard locally by default. Turn this off in Settings → Launch. Opening the app never sends text to AI.
 Read links and Open File also access the clipboard. History excludes source text.
 Delete all entries in History and remove exported CSV files separately. Optional statistics
 are off by default, stay on this Mac for up to 90 days and are deleted when turned off.

@@ -40,6 +40,8 @@ struct ClipboardReader {
         self.homeDirectory = homeDirectory
     }
 
+    var isProtected: Bool { OpenPolicy.protected(pasteboard.types ?? []) }
+
     /// Reads the pasteboard. Reading text is what triggers the macOS clipboard
     /// access prompt, so call this only when a new session is about to start.
     func read() -> ClipboardReadResult {

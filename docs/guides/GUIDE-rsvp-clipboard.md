@@ -22,6 +22,8 @@ Counts are stored per macOS user in app preferences. People sharing a login shar
 
 ## Before reading confidential material
 
+After setup, opening or reopening the app from Finder or Raycast reads the clipboard locally by default. Turn this off in Settings → Launch. Opening the app never sends text to AI. An open Reader comes forward without restarting. Login, update relaunch and incomplete setup skip this action. A notice appears for concealed or transient clipboard items. Copied paths and note links work like the shortcut.
+
 The shortcut, Read Clipboard, and opening `rsvp-clipboard://read` can all read the clipboard. Open File also checks it for a file reference before showing the picker. A copied note link or file path can therefore load the note itself. Check the Reader content before requesting AI. When Claude Code or Codex is selected, AI requests send the text and prompt through that CLI. Apple's cloud consent setting does not control either CLI. Select Apple Foundation Models for on-device processing in this beta.
 
 For a first test, copy a harmless sentence. If access is denied, check System Settings → Privacy & Security → Paste from Other Apps, allow the app if appropriate, then retry. If macOS blocks launch, verify the source and signature before proceeding. Do not disable Gatekeeper. If an update fails, quit the app, keep the last working copy and its settings, and check the release source before manually reinstalling a verified build. Report the version and error without including clipboard contents.

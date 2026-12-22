@@ -23,6 +23,7 @@ final class SettingsStore {
         case cloudConsentGranted = "rsvp.settings.cloudConsentGranted"
         case claudeCLIPath = "rsvp.settings.claudeCLIPath"
         case codexCLIPath = "rsvp.settings.codexCLIPath"
+        case readOnOpen = "rsvp.settings.readOnOpen"
         case onboardingCompleted = "rsvp.settings.onboardingCompleted"
         case promptMigrationNoticeShown = "rsvp.settings.promptMigrationNoticeShown"
     }
@@ -101,6 +102,10 @@ final class SettingsStore {
         didSet { defaults.set(codexCLIPath, forKey: Key.codexCLIPath.rawValue) }
     }
 
+    var readOnOpen: Bool {
+        didSet { defaults.set(readOnOpen, forKey: Key.readOnOpen.rawValue) }
+    }
+
     var onboardingCompleted: Bool {
         didSet { defaults.set(onboardingCompleted, forKey: Key.onboardingCompleted.rawValue) }
     }
@@ -132,6 +137,7 @@ final class SettingsStore {
         cloudConsentGranted = defaults.object(forKey: Key.cloudConsentGranted.rawValue) as? Bool ?? false
         claudeCLIPath = defaults.string(forKey: Key.claudeCLIPath.rawValue) ?? ""
         codexCLIPath = defaults.string(forKey: Key.codexCLIPath.rawValue) ?? ""
+        readOnOpen = defaults.object(forKey: Key.readOnOpen.rawValue) as? Bool ?? true
         onboardingCompleted = defaults.object(forKey: Key.onboardingCompleted.rawValue) as? Bool ?? false
         promptMigrationNoticeShown = defaults.object(forKey: Key.promptMigrationNoticeShown.rawValue) as? Bool ?? false
     }
