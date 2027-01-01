@@ -2,7 +2,7 @@
 id: SPEC-rsvp-mac-standalone-app
 status: active
 created_at: 2026-12-12
-updated_at: 2026-12-20
+updated_at: 2027-01-01
 related_guides:
   - GUIDE-rsvp-clipboard
 affected_workstreams: [WS-20261213-rsvp-mac-standalone-phase1]
@@ -29,16 +29,16 @@ affected_workstreams: [WS-20261213-rsvp-mac-standalone-phase1]
 - UI に依存しないコア（分割・タイミング・クイズの解析・読書履歴の集計）を分け、ゴールデンフィクスチャで挙動を固定する。
 - AI の接続先を切り替えられるようにする。既定は Apple の Foundation Models（端末内モデルと、枠に収まらないときのクラウドモデル）で、Claude Code と Codex のサブスク CLI を選べる（[ADR-20261212-rsvp-llm-provider-adapters](../adrs/ADR-20261212-rsvp-llm-provider-adapters.md)）。
 - AI が使えない環境でも、読む機能は完全に動く。
-- Phase 1 の出口は、知人に配って使ってもらう限定ベータとする。ターミナルを使わずに、案内に沿ってインストールして読み始められることを条件にする。公開ベータは、限定ベータの反応を見てから次の段階で行う。
+- Phase 1 の出口は、ターミナルを使わずに、案内に沿ってインストールして読み始められるベータとする。配布は GitHub Releases の公開ベータで、誰でも取得できる（[WS-20261220-rsvp-public-beta](../workstreams/WS-20261220-rsvp-public-beta.md)）。
 
 ## Non-Goals
 
 - iPhone 版と Windows 版（Mac で需要を確かめてから判断する）。
 - Rust による共通コア。
 - 自社のバックエンドと有料課金。
-- ライセンスの変更（当面は MIT のまま）。
+- 仕事・組織での利用の許諾。新規の独自部分は個人の私的・非営利利用に限り、旧版の MIT と第三者の権利は保持する（`LICENSE`、[WS-20261220-rsvp-public-beta](../workstreams/WS-20261220-rsvp-public-beta.md)）。
 - Raycast 拡張。Phase 1 で廃止し、リポジトリは Swift のアプリだけにする。グローバルホットキーがあれば Raycast から起動する利点は小さく、保守対象を減らして Swift 側の作り直しに集中するため。必要になれば、アプリを起動するだけの薄い入口を後から足せる。2026-12-19 に所有者の要望で、その薄い入口として `rsvp-clipboard://read` を足した（下の「入口とクリップボード」）。拡張機能は戻さない。
-- 見知らぬ人への公開配布と、そのための LP・プライバシーポリシー・Developer ID 署名と公証（次の段階で扱う）。
+- LP の公開と、Developer ID 署名・公証（次の段階で扱う。公開ベータの準備は [WS-20261220-rsvp-public-beta](../workstreams/WS-20261220-rsvp-public-beta.md)）。
 - Intel Mac。Apple Foundation Models の対象外で、限定ベータの対象を Apple silicon に絞るため。
 
 ## Actors and Scenarios

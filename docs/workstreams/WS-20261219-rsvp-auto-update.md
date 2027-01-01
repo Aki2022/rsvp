@@ -5,7 +5,7 @@ status: active
 priority: high
 due: 2027-01-09
 created_at: 2026-12-19
-updated_at: 2026-12-22
+updated_at: 2027-01-01
 branch: "WS-20261219-rsvp-auto-update"
 pr: ""
 human_boundary_confirmed_at: 2026-12-19
@@ -139,7 +139,10 @@ as of 2026-12-20 — 完了。予行（このブランチを main とした使�
 
 - status: in_progress
 - depends_on: [ISSUE-02]
-- runnability: gated on 2 つ目の版の公開の承認と、所有者の Mac での自動更新の確認（ゲート `release-publish-approval`）
+- runnability: gated on 所有者の Mac での 0.1.2 への自動更新の実行と確認（ゲート `release-publish-approval`）
+- lane: owner
+- recommendation: 所有者が Mac の画面で先行版をオンにして 0.1.2 へ更新する。公開ファイルと更新一覧は照合済みで、残りは実機の操作だけのため
+- if_unanswered: 更新は行わず、v0.1.1 のまま使い続けられる。自動更新は未確認と記録したままにする
 - guide_impact: required
 - related_guides: [GUIDE-rsvp-clipboard]
 - guide_impact_reason: "実際の公開で分かった手順の補足と、所有者の Mac での更新の確認結果を GUIDE-rsvp-clipboard に反映する"
@@ -156,14 +159,22 @@ as of 2026-12-20 — 完了。予行（このブランチを main とした使�
 
 #### Current Status
 
-as of 2026-12-22 — 最初の版 v0.1.1（ビルド 27、commit 17cc1e5）を公開済み（Latest、先行版の扱いではない）。自動更新の確認は未実施。
-- 公開後に 4 ファイル（更新用 zip・`appcast.xml`・配布用 zip・`.sha256`）を取得し、手元のビルドと同一であること、両 zip のアプリがビルド 27 で署名の検証を通ることを確かめた。
-- `releases/latest/download/appcast.xml` はログインなしで取得でき、ビルド 27 を指す。
-- 未確認: GitHub からの実際の自動更新、別の Mac での初回起動、更新後の「常に許可」とログイン時の起動。
+as of 2027-01-01 — 2 つ目の版 v0.1.2（ビルド 28、commit cea74d6、early チャンネル）を公開済み。所有者の Mac はビルド 27 のままで、GitHub からの自動更新はまだ確かめていない。
+- v0.1.1（ビルド 27、commit 17cc1e5）と v0.1.2 は、公開後に 4 ファイル（更新用 zip・`appcast.xml`・配布用 zip・`.sha256`）を取得し、手元のビルドと同一であることを確かめた。両版とも、両 zip のアプリのビルド番号と署名の検証が通る。
+- `releases/latest/download/appcast.xml` はログインなしで取得でき、ビルド 28（early）と 27 を載せている。Latest は v0.1.2 なので、リリースのページから新しく入れる人は 0.1.2 を受け取る。
+- 更新前の所有者の Mac：ビルド 27、署名は正常、アプリは起動していない。先行版を受け取る設定（`rsvp.update.receivesEarly`）は未設定。ログイン時の起動とペーストの許可の状態は取得できていない。
+- 未確認: GitHub からの実際の自動更新、更新直後の再起動でクリップボードを読まないこと、更新後の「常に許可」とログイン時の起動、別の Mac での初回起動。
 
 #### Next Actions
 
-- 自動で上がることを確かめるのは次の版から。小さな変更のあとに `mise run release -- --early` で 2 つ目を出し、所有者の Mac が自動で上がるのを見る。
+- [ ] 所有者が Mac の画面で、更新前の「ログイン時に起動」と「ほかのアプリからのペースト」の設定を控え、設定 › このアプリについて ›「先行版を受け取る」をオンにして「アップデートを確認…」から 0.1.2 に上げる。
+- [ ] エージェントが、`/Applications` のアプリがビルド 28 で署名の検証を通ることを確かめる。所有者に、更新直後に読書画面が開かなかったか、ペーストの許可を聞き直されなかったか、控えた 2 つの設定が同じかを聞く。
+- [ ] 結果を GUIDE-rsvp-clipboard の Update の項に反映し、ISSUE-03 と Phase 1 のゲート `beta-distribution-check` の該当部分を閉じる。
+
+## Log
+
+- 2027-01-01: v0.1.2 を所有者が公開した（承認は毎回得る決まりのとおり）。エージェントの `gh release create` は権限設定で拒否された。SSH のターミナルでは `gh` がキーチェーンのトークンを読めず 401 になり、`security unlock-keychain` の後に成功した。
+- 2026-12-27: `mise run release -- --version 0.1.2 --early` が 3 回目で 7 手順すべて通った。1・2 回目は ui-smoke の途中で別のアプリが前面に来てデスクトップ（Space）が切り替わり、テスト用アプリのウインドウが Accessibility から見えなくなって止まった。対策は [ISSUE-20270101-improve-ui-smoke-space-switch](../issues/ISSUE-20270101-improve-ui-smoke-space-switch.md)。
 
 ## Split Issues
 
