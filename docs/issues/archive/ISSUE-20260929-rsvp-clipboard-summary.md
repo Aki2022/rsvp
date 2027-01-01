@@ -1,12 +1,14 @@
 ---
 schema_version: 2
 id: ISSUE-20260929-rsvp-clipboard-summary
-status: in_progress
+status: archived
+outcome: dropped
+outcome_reason: "受け入れ条件は Raycast 拡張での確認だったが、拡張は ADR-20261213-rsvp-retire-raycast-standalone-app で廃止され、満たせない（2027-01-01 所有者の決定）。要約は WS-20261213-rsvp-mac-standalone-phase1 の AI 接続先に置き換えた。実際の AI での確認は同じ workstream の ISSUE-11 の Next Actions に引き継いだ。"
 workstream: none
 priority: medium
 due: none
 created_at: 2026-09-29
-updated_at: 2026-10-24
+updated_at: 2027-01-01
 branch: ""
 pr: ""
 related_specs: [SPEC-rsvp-clipboard-summary]
@@ -92,5 +94,5 @@ as of 2026-09-30 — The reader is packaged as a signed app bundle and launched 
 - [ ] Guide impact classified before implementation
 - [ ] Guides updated in the same slice if implemented behavior changed
 - [ ] Branch merged and cleaned up (or intentionally kept — note why)
-- [ ] 00_index.md updated
-- [ ] Moved to docs/issues/archive/ when complete
+- [x] 00_index.md updated
+- [x] Moved to docs/issues/archive/ when complete

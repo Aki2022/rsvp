@@ -413,6 +413,7 @@ as of 2026-12-19 — 機械で確かめられる部分は完了。人間ゲー�
 #### Next Actions
 
 - 所有者が `dist/RSVP-Clipboard-0.1.0-beta.zip` を別の Mac で確かめる（ゲート `beta-distribution-check`）。確かめる点：quarantine の付いた zip で「このまま開く」から起動できるか。同じ ID で署名した新しい版に入れ替えたとき、クリップボードの「常に許可」とログイン時の起動が保たれるか。
+- 所有者が `/Applications` のアプリで、害のない文章を使って Claude Code か Codex の要約（`S`）・クイズ（`Q`）・図解（`F`）と、`V` の読み上げを確かめる。画面での操作と音の確認が要るため。取りやめた [ISSUE-20260929-rsvp-clipboard-summary](../issues/archive/ISSUE-20260929-rsvp-clipboard-summary.md) から引き継いだ。
 - 使い勝手の 5 点は直した（ISSUE-10 の Current Status）。残りは 5 点目の保存項目の追加（言語・単語数）で、限定ベータの声を見て判断する。
 
 ### ISSUE-12-file-note-reading

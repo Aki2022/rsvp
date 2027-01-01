@@ -1,12 +1,14 @@
 ---
 schema_version: 2
 id: ISSUE-20260927-rsvp-japanese-light-chunking
-status: active
+status: archived
+outcome: dropped
+outcome_reason: "受け入れ条件は Raycast 拡張での確認だったが、拡張は ADR-20261213-rsvp-retire-raycast-standalone-app で廃止され、満たせない（2027-01-01 所有者の決定）。日本語の区切りは WS-20261213-rsvp-mac-standalone-phase1 の ISSUE-03 で BudouX に置き換えた。"
 workstream: none
 priority: medium
 due: none
 created_at: 2026-09-27
-updated_at: 2026-10-24
+updated_at: 2027-01-01
 branch: ISSUE-20260927-rsvp-japanese-light-chunking
 pr: ""
 related_specs: []
@@ -49,7 +51,7 @@ as of 2026-09-28 — Native Japanese phrase grouping and pre-tokenization URL re
 
 ## Notes
 
-- The Japanese parser itself continues to use Apple's NaturalLanguage framework without a parser package. The Raycast API dependency for saved settings is recorded in [ADR-20260927-raycast-extension-speed-preferences](../adrs/ADR-20260927-raycast-extension-speed-preferences.md).
+- The Japanese parser itself continues to use Apple's NaturalLanguage framework without a parser package. The Raycast API dependency for saved settings is recorded in [ADR-20260927-raycast-extension-speed-preferences](../../adrs/ADR-20260927-raycast-extension-speed-preferences.md).
 - The supplied project folder has no Git repository, so no branch is available.
 
 ## Log
@@ -69,5 +71,5 @@ as of 2026-09-28 — Native Japanese phrase grouping and pre-tokenization URL re
 - [ ] Guide impact classified before implementation
 - [ ] Guides updated in the same slice if implemented behavior changed
 - [ ] Branch merged and cleaned up (or intentionally kept — note why)
-- [ ] 00_index.md updated
-- [ ] Moved to docs/issues/archive/ when complete
+- [x] 00_index.md updated
+- [x] Moved to docs/issues/archive/ when complete

@@ -43,5 +43,5 @@ Use the app-local key handler while the RSVP window is active. `Up` and `Down` c
 
 ## Links
 
-- Source issue: [ISSUE-20260927-rsvp-window-escape](../issues/ISSUE-20260927-rsvp-window-escape.md)
+- Source issue: [ISSUE-20260927-rsvp-window-escape](../issues/archive/ISSUE-20260927-rsvp-window-escape.md)
 - Current behavior: [GUIDE-rsvp-clipboard](../guides/GUIDE-rsvp-clipboard.md)

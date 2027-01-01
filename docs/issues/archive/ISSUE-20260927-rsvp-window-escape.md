@@ -1,12 +1,14 @@
 ---
 schema_version: 2
 id: ISSUE-20260927-rsvp-window-escape
-status: in_progress
+status: archived
+outcome: dropped
+outcome_reason: "受け入れ条件は Raycast 拡張での確認だったが、拡張は ADR-20261213-rsvp-retire-raycast-standalone-app で廃止され、満たせない（2027-01-01 所有者の決定）。ウインドウとキー操作は WS-20261213-rsvp-mac-standalone-phase1 の SwiftUI の Reader に置き換えた。"
 workstream: none
 priority: high
 due: none
 created_at: 2026-09-27
-updated_at: 2026-10-24
+updated_at: 2027-01-01
 branch: ISSUE-20260927-rsvp-window-escape
 pr: ""
 related_specs: []
@@ -51,8 +53,8 @@ as of 2026-09-29 — Space pause/resume, live arrow-key speed control and estima
 
 ## Notes
 
-- [ADR-20260927-resizable-rsvp-window-escape](../adrs/ADR-20260927-resizable-rsvp-window-escape.md) supersedes the full-screen presentation decision.
-- [ADR-20260929-rsvp-live-keyboard-controls](../adrs/ADR-20260929-rsvp-live-keyboard-controls.md) records the arrow-key speed and seek behavior.
+- [ADR-20260927-resizable-rsvp-window-escape](../../adrs/ADR-20260927-resizable-rsvp-window-escape.md) supersedes the full-screen presentation decision.
+- [ADR-20260929-rsvp-live-keyboard-controls](../../adrs/ADR-20260929-rsvp-live-keyboard-controls.md) records the arrow-key speed and seek behavior.
 - The supplied project folder has no Git repository, so no branch is available.
 
 ## Log
@@ -75,5 +77,5 @@ as of 2026-09-29 — Space pause/resume, live arrow-key speed control and estima
 - [ ] Guide impact classified before implementation
 - [ ] Guides updated in the same slice if implemented behavior changed
 - [ ] Branch merged and cleaned up (or intentionally kept — note why)
-- [ ] 00_index.md updated
-- [ ] Moved to docs/issues/archive/ when complete
+- [x] 00_index.md updated
+- [x] Moved to docs/issues/archive/ when complete

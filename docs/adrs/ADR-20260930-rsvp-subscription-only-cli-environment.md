@@ -45,6 +45,6 @@ Remove the separate authentication preflight and let the configured CLI perform 
 
 ## Links
 
-- Source issue: [ISSUE-20260929-rsvp-clipboard-summary](../issues/ISSUE-20260929-rsvp-clipboard-summary.md)
+- Source issue: [ISSUE-20260929-rsvp-clipboard-summary](../issues/archive/ISSUE-20260929-rsvp-clipboard-summary.md)
 - Current policy: [SPEC-rsvp-clipboard-summary](../specs/SPEC-rsvp-clipboard-summary.md)
 - Current behavior: [GUIDE-rsvp-clipboard](../guides/GUIDE-rsvp-clipboard.md)

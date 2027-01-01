@@ -42,5 +42,5 @@ Use a centered, titled, resizable `NSWindow`, sized up to 960 × 460 points with
 
 ## Links
 
-- Source issue: [ISSUE-20260927-rsvp-window-escape](../issues/ISSUE-20260927-rsvp-window-escape.md)
+- Source issue: [ISSUE-20260927-rsvp-window-escape](../issues/archive/ISSUE-20260927-rsvp-window-escape.md)
 - Current behavior: [GUIDE-rsvp-clipboard](../guides/GUIDE-rsvp-clipboard.md)
