@@ -1,5 +1,5 @@
 ---
-updated_at: 2026-12-20
+updated_at: 2027-01-01
 current_focus:
 ---
 
@@ -47,9 +47,6 @@ Read this file first. Do not scan all docs unless needed. Read the active workst
 ## Active Issues
 
 <!-- own-doc-update:generated active-issues begin -->
-- [ISSUE-20260927-rsvp-japanese-light-chunking](issues/ISSUE-20260927-rsvp-japanese-light-chunking.md) — Japanese RSVP chunking with native NaturalLanguage rules · medium
-- [ISSUE-20260927-rsvp-window-escape](issues/ISSUE-20260927-rsvp-window-escape.md) — Use a resizable RSVP window with keyboard controls · high
-- [ISSUE-20260929-rsvp-clipboard-summary](issues/ISSUE-20260929-rsvp-clipboard-summary.md) — Implement RSVP clipboard summary · medium
 - [ISSUE-20261001-rsvp-clipboard-quiz](issues/ISSUE-20261001-rsvp-clipboard-quiz.md) — Implement RSVP clipboard comprehension quiz · medium
 - [ISSUE-20261001-rsvp-html-infographic-hjkl-shortcuts-cleanup](issues/ISSUE-20261001-rsvp-html-infographic-hjkl-shortcuts-cleanup.md) — Add disposable clipboard infographic and HJKL shortcuts · high
 - [ISSUE-20270101-improve-ui-smoke-space-switch](issues/ISSUE-20270101-improve-ui-smoke-space-switch.md) — ui-smoke が Space の切り替わりを原因として報告する · low · due 2027-01-31

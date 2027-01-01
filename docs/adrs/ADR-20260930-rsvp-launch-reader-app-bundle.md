@@ -51,7 +51,7 @@ The reader continues to invoke only the user-configured Claude Code-compatible C
 
 ## Links
 
-- Source issue: [ISSUE-20260929-rsvp-clipboard-summary](../issues/ISSUE-20260929-rsvp-clipboard-summary.md)
+- Source issue: [ISSUE-20260929-rsvp-clipboard-summary](../issues/archive/ISSUE-20260929-rsvp-clipboard-summary.md)
 - Summary behavior: [SPEC-rsvp-clipboard-summary](../specs/SPEC-rsvp-clipboard-summary.md)
 - Usage guide: [GUIDE-rsvp-clipboard](../guides/GUIDE-rsvp-clipboard.md)
 
