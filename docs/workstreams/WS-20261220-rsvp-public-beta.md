@@ -5,7 +5,7 @@ status: active
 priority: high
 due: 2027-01-09
 created_at: 2026-12-20
-updated_at: 2026-12-21
+updated_at: 2026-12-22
 branch: "WS-20261220-rsvp-public-beta"
 pr: "https://github.com/Aki2022/rsvp/pull/24"
 human_boundary_confirmed_at: 2026-12-20
